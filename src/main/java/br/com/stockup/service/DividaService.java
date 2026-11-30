@@ -1,0 +1,12 @@
+package br.com.stockup.service;
+
+import br.com.stockup.dto.response.DividaResponseDTO;
+
+import java.util.List;
+
+public interface DividaService {
+    List<DividaResponseDTO> listarDividas(Long lojaId);
+    DividaResponseDTO buscarDivida(Long dividaId);
+    void pagarParcela(Long parcelaId);
+    void atualizarParcelasVencidas();
+}

@@ -4,12 +4,7 @@ import br.com.stockup.dto.request.CadastroItemVendaAtacadoDTO;
 import br.com.stockup.dto.request.CadastroItemVendaVarejoDTO;
 import br.com.stockup.dto.request.CadastroVendaDTO;
 import br.com.stockup.dto.response.VendaResponseDTO;
-import br.com.stockup.enums.FormaPagamento;
-import br.com.stockup.enums.PeriodicidadePagamento;
-import br.com.stockup.enums.StatusProduto;
-import br.com.stockup.enums.StatusVenda;
-import br.com.stockup.enums.TipoEstoque;
-import br.com.stockup.enums.TipoLoja;
+import br.com.stockup.enums.*;
 import br.com.stockup.model.Cliente;
 import br.com.stockup.model.Divida;
 import br.com.stockup.model.EstoqueProduto;
@@ -394,6 +389,8 @@ public class VendaServiceImpl implements VendaService {
             parcela.setValor(valoresParcelas.get(i));
             parcela.setDataVencimento(calcularVencimento(dataBase, divida.getPeriodicidade(), i));
             parcela.setPaga(false);
+            parcela.setStatusParcela(StatusParcela.PENDENTE);
+            parcela.setDataPagamento(null);
             parcela.setDivida(divida);
             divida.getParcelas().add(parcela);
         }

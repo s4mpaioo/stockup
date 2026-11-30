@@ -1,5 +1,6 @@
 package br.com.stockup.model;
 
+import br.com.stockup.enums.StatusParcela;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -30,6 +31,10 @@ public class Parcela {
     private Boolean paga = false;
 
     private LocalDate dataPagamento;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private StatusParcela statusParcela = StatusParcela.PENDENTE;
 
     @ManyToOne
     @JoinColumn(name = "divida_id", nullable = false)
