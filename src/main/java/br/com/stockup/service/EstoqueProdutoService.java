@@ -3,6 +3,9 @@ package br.com.stockup.service;
 import br.com.stockup.dto.request.CadastroEstoqueAtacadoDTO;
 import br.com.stockup.dto.request.CadastroEstoqueVarejoDTO;
 import br.com.stockup.dto.request.EditarEstoqueDTO;
+import br.com.stockup.dto.response.EstoqueProdutoResponseDTO;
+
+import java.util.List;
 
 public interface EstoqueProdutoService {
 
@@ -13,4 +16,6 @@ public interface EstoqueProdutoService {
     void editarAtacado(EditarEstoqueDTO editarEstoqueDTO);
 
     void editarVarejo(EditarEstoqueDTO editarEstoqueDTO);
+
+    List<EstoqueProdutoResponseDTO> buscarPorProduto(Long produtoId);
 }

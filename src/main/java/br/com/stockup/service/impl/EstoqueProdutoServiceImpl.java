@@ -4,6 +4,7 @@ import br.com.stockup.dto.request.CadastroEstoqueAtacadoDTO;
 import br.com.stockup.dto.request.CadastroEstoqueTamanhoDTO;
 import br.com.stockup.dto.request.CadastroEstoqueVarejoDTO;
 import br.com.stockup.dto.request.EditarEstoqueDTO;
+import br.com.stockup.dto.response.EstoqueProdutoResponseDTO;
 import br.com.stockup.enums.StatusProduto;
 import br.com.stockup.enums.TipoEstoque;
 import br.com.stockup.model.EstoqueProduto;
@@ -230,5 +231,16 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
         if(!possuiQuantidade){
             throw new RuntimeException("Informe pelo menos um tamanho.");
         }
+    }
+
+    @Override
+    @Transactional
+    public List<EstoqueProdutoResponseDTO> buscarPorProduto(Long produtoId) {
+        Produto produto = produtoRepository.findByIdAndExcluidoFalse(produtoId).orElseThrow(() -> new RuntimeException("Produto não encontrado."));
+
+        return estoqueProdutoRepository.findByProdutoId(produto.getId())
+                .stream()
+                .map(EstoqueProdutoResponseDTO::new)
+                .toList();
     }
 }
