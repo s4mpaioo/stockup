@@ -76,14 +76,14 @@ class UsuarioServiceImplTest {
         CadastroUsuarioPendente cadastroSalvo = cadastroCaptor.getValue();
 
         assertEquals("Proprietário Teste", cadastroSalvo.getNome());
-        assertEquals("proprietario@email.com", cadastroSalvo.getEmail());
+        assertEquals("proprietario@gmail.com", cadastroSalvo.getEmail());
         assertEquals("senha-criptografada", cadastroSalvo.getSenha());
         assertEquals("Loja Teste", cadastroSalvo.getNomeLoja());
         assertEquals(TipoLoja.VAREJO, cadastroSalvo.getTipoLoja());
         assertEquals(6, cadastroSalvo.getCodigoVerificacao().length());
 
         verify(emailServiceImpl).enviarCodigoVerificacao(
-                eq("proprietario@email.com"),
+                eq("proprietario@gmail.com"),
                 eq(cadastroSalvo.getCodigoVerificacao())
         );
 
