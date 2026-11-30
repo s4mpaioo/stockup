@@ -3,6 +3,8 @@ package br.com.stockup.repository;
 import br.com.stockup.enums.StatusProduto;
 import br.com.stockup.model.Produto;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -21,10 +23,17 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 
     List<Produto> findByExcluidoFalseAndStatus(StatusProduto status);
 
-    List<Produto> findByNomeContainingIgnoreCaseOrMarcaContainingIgnoreCaseOrCorContainingIgnoreCaseOrReferenciaContainingIgnoreCaseAndExcluidoFalse(
-            String nome,
-            String marca,
-            String cor,
-            String referencia
-    );
+    @Query("""
+        SELECT p
+        FROM Produto p
+        WHERE p.excluido = false
+          AND (
+                LOWER(p.nome) LIKE LOWER(CONCAT('%', :termo, '%'))
+                OR LOWER(p.marca) LIKE LOWER(CONCAT('%', :termo, '%'))
+                OR LOWER(p.cor) LIKE LOWER(CONCAT('%', :termo, '%'))
+                OR LOWER(p.referencia) LIKE LOWER(CONCAT('%', :termo, '%'))
+              )
+        """)
+    List<Produto> buscarPorTermo(@Param("termo") String termo);
+
 }

@@ -114,10 +114,7 @@ public class ProdutoServiceImpl implements ProdutoService {
 
     @Override
     public List<ProdutoResponseDTO> buscar(String termo) {
-        return produtoRepository
-                .findByNomeContainingIgnoreCaseOrMarcaContainingIgnoreCaseOrCorContainingIgnoreCaseOrReferenciaContainingIgnoreCaseAndExcluidoFalse(
-                        termo, termo, termo, termo
-                )
+        return produtoRepository.buscarPorTermo(termo)
                 .stream()
                 .map(ProdutoResponseDTO::new)
                 .collect(Collectors.toList());
