@@ -9,10 +9,12 @@ import lombok.Setter;
 @Setter
 public class EstoqueTamanhoResponseDTO {
 
+    private Long id;
     private Tamanho tamanho;
     private Integer quantidade;
 
     public EstoqueTamanhoResponseDTO(EstoqueTamanho estoqueTamanho) {
+        this.id = estoqueTamanho.getId();
         this.tamanho = estoqueTamanho.getTamanho();
         this.quantidade = estoqueTamanho.getQuantidade();
     }
