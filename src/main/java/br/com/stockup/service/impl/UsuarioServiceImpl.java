@@ -117,6 +117,14 @@ public class UsuarioServiceImpl implements UsuarioService {
         loginResponseDTO.setNome(usuarioEncontrado.getNome());
         loginResponseDTO.setEmail(usuarioEncontrado.getEmail());
 
+        Loja loja = usuarioEncontrado.getLoja();
+
+        if(loja != null) {
+            loginResponseDTO.setLojaId(loja.getId());
+            loginResponseDTO.setNomeLoja(loja.getNome());
+            loginResponseDTO.setTipoLoja(loja.getTipo());
+        }
+
         return loginResponseDTO;
     }
 

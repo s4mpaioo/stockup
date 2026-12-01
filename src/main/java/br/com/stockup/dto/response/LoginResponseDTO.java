@@ -1,7 +1,6 @@
 package br.com.stockup.dto.response;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import br.com.stockup.enums.TipoLoja;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,5 +12,11 @@ public class LoginResponseDTO {
     private String nome;
 
     private String email;
+
+    private Long lojaId;
+
+    private String nomeLoja;
+
+    private TipoLoja tipoLoja;
 }
 
