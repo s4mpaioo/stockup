@@ -1,0 +1,48 @@
+<section class="card configurar">
+  <div class="notice notice--info" role="note">
+    <span>
+      <strong>Configuração provisória.</strong>
+      O backend ainda não informa a loja do usuário no login, então informe uma vez os dados da sua loja.
+      Quando o backend passar a enviar esses dados, esta etapa some sozinha.
+    </span>
+  </div>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    @if (erro(); as e) {
+      <p class="notice notice--erro" role="alert">{{ e }}</p>
+    }
+
+    <div>
+      <label class="label" for="loja-id">ID da loja</label>
+      <input id="loja-id" class="input" type="number" min="1" inputmode="numeric" formControlName="lojaId"
+        [attr.aria-invalid]="form.controls.lojaId.invalid && form.controls.lojaId.touched" />
+      @if (form.controls.lojaId.invalid && form.controls.lojaId.touched) {
+        <p class="erro-campo">Informe o ID da loja (número maior que zero).</p>
+      } @else {
+        <p class="hint">É o <code>id</code> da tabela <code>loja</code> no banco (ex.: consulte no DBeaver).</p>
+      }
+    </div>
+
+    <fieldset class="tipo">
+      <legend class="label">Tipo da loja</legend>
+      <label class="opcao">
+        <input type="radio" formControlName="tipoLoja" value="VAREJO" />
+        <span><strong>Varejo</strong> — vende por par</span>
+      </label>
+      <label class="opcao">
+        <input type="radio" formControlName="tipoLoja" value="ATACADO" />
+        <span><strong>Atacado</strong> — vende por ficha</span>
+      </label>
+      <p class="hint">Precisa ser o mesmo tipo cadastrado no backend: ele recusa vendas do tipo errado.</p>
+    </fieldset>
+
+    <div>
+      <label class="label" for="loja-nome">Nome da loja (opcional)</label>
+      <input id="loja-nome" class="input" formControlName="nomeLoja" maxlength="100" placeholder="Aparece no menu lateral" />
+    </div>
+
+    <button type="submit" class="btn btn--primary btn--lg" [disabled]="conferindo()">
+      {{ conferindo() ? 'Conferindo a loja…' : 'Salvar e continuar' }}
+    </button>
+  </form>
+</section>

@@ -1,0 +1,103 @@
+@switch (passo()) {
+  @case ('email') {
+    <h1 class="auth-title">Esqueceu a senha?</h1>
+    <p class="auth-subtitle">Por favor, insira o seu e-mail.</p>
+
+    <form class="auth-form" [formGroup]="emailForm" (ngSubmit)="enviarCodigo()" novalidate>
+      @if (erro(); as e) {
+        <p class="alert alert--error" role="alert">{{ e }}</p>
+      }
+      <div class="field" [class.field--invalid]="tocadoInvalido(emailForm.controls.email)">
+        <div class="field__control">
+          <input id="rec-email" class="field__input" type="email" formControlName="email" autocomplete="email"
+            inputmode="email" autocapitalize="off" spellcheck="false" placeholder=" "
+            [attr.aria-invalid]="tocadoInvalido(emailForm.controls.email)" />
+          <label class="field__label" for="rec-email">exemplo@email.com</label>
+        </div>
+        @if (tocadoInvalido(emailForm.controls.email)) {
+          <p class="field__error">Informe um e-mail válido.</p>
+        }
+      </div>
+      <button type="submit" class="btn-primary espaco" [disabled]="enviando()">
+        @if (enviando()) {
+          <span class="btn-primary__spinner" aria-hidden="true"></span>Enviando…
+        } @else {
+          Recuperar Senha
+        }
+      </button>
+    </form>
+  }
+
+  @case ('codigo') {
+    <h1 class="auth-title">Digite o código</h1>
+    <p class="auth-subtitle">
+      Enviamos um código de {{ tamanho }} dígitos para <strong>{{ email }}</strong>.
+    </p>
+
+    <form class="auth-form" [formGroup]="codigoForm" (ngSubmit)="validarCodigo()" novalidate>
+      @if (erro(); as e) {
+        <p class="alert alert--error" role="alert">{{ e }}</p>
+      }
+      @if (info(); as i) {
+        <p class="alert alert--success" role="status">{{ i }}</p>
+      }
+      <div class="field" [class.field--invalid]="tocadoInvalido(codigoForm.controls.codigo)">
+        <label class="visually-hidden" for="rec-codigo">Código de recuperação</label>
+        <input id="rec-codigo" class="field__input field__input--code" [value]="codigoForm.controls.codigo.value"
+          (input)="aoDigitarCodigo($event)" (blur)="codigoForm.controls.codigo.markAsTouched()"
+          inputmode="numeric" autocomplete="one-time-code" [attr.maxlength]="tamanho" placeholder="••••••"
+          [attr.aria-invalid]="tocadoInvalido(codigoForm.controls.codigo)" />
+        @if (tocadoInvalido(codigoForm.controls.codigo)) {
+          <p class="field__error">Digite os {{ tamanho }} números do código.</p>
+        }
+      </div>
+      <button type="submit" class="btn-primary" [disabled]="enviando()">
+        @if (enviando()) {
+          <span class="btn-primary__spinner" aria-hidden="true"></span>Validando…
+        } @else {
+          Validar código
+        }
+      </button>
+      <div class="secundarias">
+        <button type="button" class="link-btn" (click)="enviarCodigo(true)" [disabled]="enviando()">Reenviar código</button>
+        <button type="button" class="link-btn" (click)="voltarParaEmail()">Trocar e-mail</button>
+      </div>
+    </form>
+  }
+
+  @case ('nova-senha') {
+    <h1 class="auth-title">Crie uma nova senha</h1>
+    <p class="auth-subtitle">Use pelo menos {{ senhaMin }} caracteres.</p>
+
+    <form class="auth-form" [formGroup]="senhaForm" (ngSubmit)="salvarSenha()" novalidate>
+      @if (erro(); as e) {
+        <p class="alert alert--error" role="alert">{{ e }}</p>
+      }
+      <div>
+        <app-password-field formControlName="novaSenha" label="Nova senha" autocomplete="new-password"
+          [invalido]="tocadoInvalido(senhaForm.controls.novaSenha)" descricao="rec-nova-erro" />
+        @if (tocadoInvalido(senhaForm.controls.novaSenha)) {
+          <p class="field__error" id="rec-nova-erro">A senha precisa ter pelo menos {{ senhaMin }} caracteres.</p>
+        }
+      </div>
+      <div>
+        <app-password-field formControlName="confirmarSenha" label="Confirmar nova senha" autocomplete="new-password"
+          [invalido]="confirmacaoInvalida()" descricao="rec-conf-erro" />
+        @if (confirmacaoInvalida()) {
+          <p class="field__error" id="rec-conf-erro">
+            {{ senhaForm.hasError('senhasDiferentes') ? 'As senhas não coincidem.' : 'Confirme a nova senha.' }}
+          </p>
+        }
+      </div>
+      <button type="submit" class="btn-primary" [disabled]="enviando()">
+        @if (enviando()) {
+          <span class="btn-primary__spinner" aria-hidden="true"></span>Salvando…
+        } @else {
+          Salvar nova senha
+        }
+      </button>
+    </form>
+  }
+}
+
+<p class="auth-footer voltar">Voltar para o <a routerLink="/login">Login</a>.</p>

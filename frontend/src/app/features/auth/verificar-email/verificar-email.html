@@ -1,0 +1,48 @@
+<h1 class="auth-title">Verifique seu e-mail</h1>
+@if (emailConhecido) {
+  <p class="auth-subtitle">
+    Enviamos um código de {{ tamanho }} dígitos para <strong>{{ form.controls.email.value }}</strong>.
+  </p>
+} @else {
+  <p class="auth-subtitle">Informe seu e-mail e o código de {{ tamanho }} dígitos que você recebeu.</p>
+}
+
+<form class="auth-form" [formGroup]="form" (ngSubmit)="verificar()" novalidate>
+  @if (erro(); as e) {
+    <p class="alert alert--error" role="alert">{{ e }}</p>
+  }
+
+  @if (!emailConhecido) {
+    <div class="field" [class.field--invalid]="invalido('email')">
+      <div class="field__control">
+        <input id="ver-email" class="field__input" type="email" formControlName="email" autocomplete="email"
+          inputmode="email" autocapitalize="off" spellcheck="false" placeholder=" " [attr.aria-invalid]="invalido('email')" />
+        <label class="field__label" for="ver-email">E-mail</label>
+      </div>
+      @if (invalido('email')) {
+        <p class="field__error">Informe um e-mail válido.</p>
+      }
+    </div>
+  }
+
+  <div class="field" [class.field--invalid]="invalido('codigo')">
+    <label class="visually-hidden" for="ver-codigo">Código de verificação</label>
+    <input id="ver-codigo" class="field__input field__input--code" [value]="form.controls.codigo.value"
+      (input)="aoDigitarCodigo($event)" (blur)="form.controls.codigo.markAsTouched()"
+      inputmode="numeric" autocomplete="one-time-code" [attr.maxlength]="tamanho" placeholder="••••••"
+      [attr.aria-invalid]="invalido('codigo')" aria-describedby="ver-codigo-erro" />
+    @if (invalido('codigo')) {
+      <p class="field__error" id="ver-codigo-erro">Digite os {{ tamanho }} números do código.</p>
+    }
+  </div>
+
+  <button type="submit" class="btn-primary" [disabled]="enviando()">
+    @if (enviando()) {
+      <span class="btn-primary__spinner" aria-hidden="true"></span>Verificando…
+    } @else {
+      Verificar e criar conta
+    }
+  </button>
+</form>
+
+<p class="auth-footer" style="margin-top: 20px">Voltar para o <a routerLink="/login">Login</a>.</p>

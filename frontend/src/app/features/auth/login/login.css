@@ -1,0 +1,62 @@
+.senha-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* a mensagem de erro fica colada na senha, não no "Manter conectado" */
+.senha-bloco .field__error {
+  margin-top: -6px;
+}
+
+/* Checkbox com o ícone do Figma (fluent:checkbox-checked-16-filled) */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+.check__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.check__box {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: transparent center / 18px 18px no-repeat;
+}
+.check__input:checked + .check__box {
+  border: 0;
+  background-image: url('/assets/auth/checkbox-checked.svg');
+}
+.check__input:focus-visible + .check__box {
+  box-shadow: var(--su-focus);
+}
+
+.acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.esqueceu {
+  color: #fff;
+}
+
+.auth-footer {
+  margin-top: 20px;
+}
+
+@media (max-height: 860px) and (min-width: 521px) {
+  .auth-footer,
+  .voltar {
+    margin-top: 14px;
+  }
+}

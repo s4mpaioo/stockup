@@ -1,0 +1,131 @@
+@if (vendaCriada()) {
+  <div class="notice notice--ok" role="status">
+    <span>Venda registrada com sucesso. O estoque já foi atualizado.</span>
+    <button type="button" class="fechar" (click)="vendaCriada.set(false)" aria-label="Fechar aviso">×</button>
+  </div>
+}
+
+<!-- Filtros: uma linha acima da tabela -->
+<section class="card filtros" aria-label="Filtros">
+  <div class="f f--busca">
+    <label class="label" for="f-busca">Buscar</label>
+    <input id="f-busca" class="input" type="search" placeholder="Cliente ou nº da venda"
+      [ngModel]="busca()" (ngModelChange)="filtrar(busca, $event)" />
+  </div>
+  <div class="f">
+    <label class="label" for="f-status">Status</label>
+    <select id="f-status" class="select" [ngModel]="status()" (ngModelChange)="filtrar(status, $event)">
+      <option value="">Todos</option>
+      @for (s of listaStatus; track s[0]) {
+        <option [value]="s[0]">{{ s[1] }}</option>
+      }
+    </select>
+  </div>
+  <div class="f">
+    <label class="label" for="f-forma">Pagamento</label>
+    <select id="f-forma" class="select" [ngModel]="forma()" (ngModelChange)="filtrar(forma, $event)">
+      <option value="">Todas</option>
+      @for (f of listaFormas; track f[0]) {
+        <option [value]="f[0]">{{ f[1] }}</option>
+      }
+    </select>
+  </div>
+  <div class="f">
+    <label class="label" for="f-de">De</label>
+    <input id="f-de" class="input" type="date" [ngModel]="de()" (ngModelChange)="filtrar(de, $event)" />
+  </div>
+  <div class="f">
+    <label class="label" for="f-ate">Até</label>
+    <input id="f-ate" class="input" type="date" [ngModel]="ate()" (ngModelChange)="filtrar(ate, $event)" />
+  </div>
+  @if (temFiltro()) {
+    <button type="button" class="btn btn--ghost limpar" (click)="limpar()">Limpar</button>
+  }
+</section>
+
+@if (erro(); as e) {
+  <div class="notice notice--erro" role="alert">
+    <span>{{ e }}</span>
+    <button type="button" class="btn btn--ghost" (click)="carregar()">Tentar de novo</button>
+  </div>
+} @else {
+  <!-- Resumo do que está filtrado -->
+  <section class="resumo" aria-live="polite">
+    <div class="resumo__item"><span class="resumo__rotulo">Vendas</span><span class="resumo__valor">{{ fmt.num(totais().qtd) }}</span></div>
+    <div class="resumo__item"><span class="resumo__rotulo">Faturamento (concluídas)</span><span class="resumo__valor">{{ fmt.brl(totais().total) }}</span></div>
+    <div class="resumo__item"><span class="resumo__rotulo">Lucro (concluídas)</span><span class="resumo__valor">{{ fmt.brl(totais().lucro) }}</span></div>
+  </section>
+
+  <section class="card">
+    <div class="tabela-wrap">
+      <table class="tabela">
+        <caption class="visually-hidden">Vendas da loja</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nº</th>
+            <th scope="col" [attr.aria-sort]="ariaSort('data')">
+              <button type="button" class="ord" (click)="ordenar('data')">
+                Data <span aria-hidden="true">{{ ordem() === 'data-asc' ? '↑' : ordem() === 'data-desc' ? '↓' : '↕' }}</span>
+              </button>
+            </th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Pagamento</th>
+            <th scope="col" class="num">Desconto</th>
+            <th scope="col" class="num" [attr.aria-sort]="ariaSort('total')">
+              <button type="button" class="ord" (click)="ordenar('total')">
+                Total <span aria-hidden="true">{{ ordem() === 'total-asc' ? '↑' : ordem() === 'total-desc' ? '↓' : '↕' }}</span>
+              </button>
+            </th>
+            <th scope="col" class="num">Lucro</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (carregando()) {
+            @for (i of [1, 2, 3, 4, 5]; track i) {
+              <tr><td colspan="8"><div class="skeleton" style="height: 18px"></div></td></tr>
+            }
+          } @else {
+            @for (v of visiveis(); track v.id) {
+              <tr>
+                <td class="forte">#{{ v.id }}</td>
+                <td>{{ fmt.dataHora(v.quando) }}</td>
+                <td>{{ v.clienteNome ?? 'Consumidor final' }}</td>
+                <td>
+                  {{ formas[v.formaPagamento] }}
+                  @if ((v.quantidadeParcelas ?? 1) > 1) {
+                    <span class="muted"> · {{ v.quantidadeParcelas }}x</span>
+                  }
+                </td>
+                <td class="num muted">{{ v.desconto ? fmt.brl(v.desconto) : '—' }}</td>
+                <td class="num forte">{{ fmt.brl(v.valorTotal) }}</td>
+                <td class="num">{{ fmt.brl(v.lucro ?? 0) }}</td>
+                <td><span [class]="'badge badge--' + statusVenda[v.status].tom">{{ statusVenda[v.status].rotulo }}</span></td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="vazio">
+                  @if (temFiltro()) {
+                    Nenhuma venda encontrada com esses filtros.
+                    <button type="button" class="link" (click)="limpar()">Limpar filtros</button>
+                  } @else {
+                    Nenhuma venda registrada ainda.
+                    <a routerLink="/app/vendas/nova">Registrar a primeira venda</a>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPaginas() > 1) {
+      <nav class="paginacao" aria-label="Paginação">
+        <button type="button" class="btn btn--ghost" [disabled]="pagina() <= 1" (click)="pagina.set(pagina() - 1)">Anterior</button>
+        <span class="muted">Página {{ pagina() }} de {{ totalPaginas() }}</span>
+        <button type="button" class="btn btn--ghost" [disabled]="pagina() >= totalPaginas()" (click)="pagina.set(pagina() + 1)">Próxima</button>
+      </nav>
+    }
+  </section>
+}

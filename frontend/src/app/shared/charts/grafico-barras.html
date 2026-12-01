@@ -1,0 +1,72 @@
+<div class="plot" [hidden]="verTabela()">
+  <svg
+    [attr.width]="largura()"
+    [attr.height]="altura"
+    [attr.viewBox]="'0 0 ' + largura() + ' ' + altura"
+    role="img"
+    [attr.aria-label]="resumo()"
+    tabindex="0"
+    (keydown)="teclado($event)"
+    (blur)="ativo.set(null)"
+    (mouseleave)="ativo.set(null)"
+  >
+    <!-- grade e eixo Y (recessivos) -->
+    @for (t of escala().ticks; track t) {
+      <line class="grade" [attr.x1]="m.esq" [attr.x2]="largura() - m.dir" [attr.y1]="yDe(t)" [attr.y2]="yDe(t)" />
+      <text class="eixo" [attr.x]="m.esq - 10" [attr.y]="yDe(t)" text-anchor="end" dominant-baseline="middle">
+        {{ eixo(t) }}
+      </text>
+    }
+
+    @for (b of barras(); track $index) {
+      <path class="barra" [class.ativa]="ativo() === $index" [class.esmaecida]="ativo() !== null && ativo() !== $index" [attr.d]="b.d" />
+      @if (b.mostrarRotulo) {
+        <text class="eixo" [attr.x]="b.cx" [attr.y]="altura - 8" text-anchor="middle">{{ b.rotulo }}</text>
+      }
+      <!-- área de toque maior que a barra -->
+      <rect
+        class="hit"
+        [attr.x]="b.hitX"
+        [attr.y]="m.topo"
+        [attr.width]="b.hitL"
+        [attr.height]="altura - m.topo - m.base"
+        (mouseenter)="ativo.set($index)"
+      />
+    }
+    <line class="base" [attr.x1]="m.esq" [attr.x2]="largura() - m.dir" [attr.y1]="yDe(0)" [attr.y2]="yDe(0)" />
+  </svg>
+
+  @if (tooltip(); as t) {
+    <div class="tooltip" role="status" [style.left.px]="t.esquerda" [style.top.px]="t.topo">
+      <span class="tooltip__titulo">{{ t.rotuloLongo }}</span>
+      <span class="tooltip__valor">{{ formatar()(t.valor) }}</span>
+      @if (t.detalhe) {
+        <span class="tooltip__detalhe">{{ t.detalhe }}</span>
+      }
+    </div>
+  }
+</div>
+
+@if (verTabela()) {
+  <div class="tabela-wrap tabela-grafico">
+    <table class="tabela">
+      <caption class="visually-hidden">{{ descricao() }}</caption>
+      <thead>
+        <tr><th scope="col">Dia</th><th scope="col" class="num">Valor</th><th scope="col" class="num">Detalhe</th></tr>
+      </thead>
+      <tbody>
+        @for (p of pontos(); track $index) {
+          <tr>
+            <td>{{ p.rotuloLongo }}</td>
+            <td class="num">{{ formatar()(p.valor) }}</td>
+            <td class="num muted">{{ p.detalhe ?? '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<button type="button" class="alternar" (click)="verTabela.set(!verTabela())">
+  {{ verTabela() ? 'Ver como gráfico' : 'Ver como tabela' }}
+</button>

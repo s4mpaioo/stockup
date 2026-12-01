@@ -1,0 +1,229 @@
+<div class="layout">
+  <!-- Coluna esquerda: produtos e carrinho -->
+  <div class="coluna">
+    <section class="card">
+      <div class="card__head">
+        <h2 class="card__title"><span class="passo">1</span> Adicionar produtos</h2>
+        <span class="tag">{{ atacado ? 'Atacado · por ficha' : 'Varejo · por par' }}</span>
+      </div>
+      <div class="card__body">
+        @if (!produto()) {
+          <label class="label" for="busca-produto">Buscar produto</label>
+          <div class="busca">
+            <svg class="busca__icone" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.7" />
+              <path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            <input id="busca-produto" class="input busca__input" type="search" autocomplete="off"
+              placeholder="Nome, marca ou referência" [ngModel]="termo()" (ngModelChange)="aoBuscar($event)" />
+          </div>
+          <p class="hint">Digite pelo menos 2 letras.</p>
+
+          <div class="resultados" aria-live="polite">
+            @if (buscando()) {
+              <p class="muted">Buscando…</p>
+            } @else if (erroBusca(); as e) {
+              <p class="erro-campo">{{ e }}</p>
+            } @else if (resultados(); as lista) {
+              @for (p of lista; track p.id) {
+                <button type="button" class="resultado" (click)="escolherProduto(p)">
+                  <span class="resultado__nome">{{ p.nome }}</span>
+                  <span class="resultado__info">{{ p.marca }} · Ref. {{ p.referencia }} · {{ p.cor }}</span>
+                  @if (p.status === 'ESGOTADO') {
+                    <span class="badge badge--erro">Esgotado</span>
+                  } @else {
+                    <span class="badge badge--ok">Em estoque</span>
+                  }
+                </button>
+              } @empty {
+                <p class="muted">Nenhum produto encontrado para "{{ termo() }}".</p>
+              }
+            }
+          </div>
+        } @else {
+          <button type="button" class="voltar" (click)="voltarParaResultados()">← Voltar para a busca</button>
+          <h3 class="produto__nome">{{ produto()!.nome }}</h3>
+          <p class="produto__info">{{ produto()!.marca }} · Ref. {{ produto()!.referencia }} · {{ produto()!.cor }}</p>
+
+          @if (carregandoEstoque()) {
+            <div class="skeleton" style="height: 96px; margin-top: 12px"></div>
+          } @else if (!estoques()?.length) {
+            <p class="notice notice--info">Este produto não tem estoque de {{ atacado ? 'fichas' : 'pares' }} cadastrado.</p>
+          } @else {
+            @for (e of estoques(); track e.estoqueProdutoId) {
+              <div class="estoque">
+                <p class="estoque__preco">{{ fmt.brl(e.precoVenda) }} <span class="muted">/ {{ atacado ? 'ficha' : 'par' }}</span></p>
+
+                @if (!atacado) {
+                  @if (semIdDeTamanho(e)) {
+                    <p class="notice notice--info aviso-varejo" role="note">
+                      <span><strong>Venda no varejo indisponível por enquanto.</strong>
+                      O backend ainda não envia o <code>id</code> de cada tamanho do estoque
+                      (<code>EstoqueTamanhoResponseDTO</code>), e ele é obrigatório para registrar a venda.
+                      A grade abaixo mostra só o estoque disponível.</span>
+                    </p>
+                  }
+                  <p class="label">{{ semIdDeTamanho(e) ? 'Estoque por tamanho' : 'Escolha o tamanho' }}</p>
+                  <div class="tamanhos" role="group" aria-label="Tamanhos disponíveis">
+                    @for (t of e.tamanhos ?? []; track t.tamanho) {
+                      @let resta = restante('par-' + t.id, t.quantidade);
+                      <button type="button" class="tamanho" [disabled]="resta <= 0 || t.id == null" (click)="adicionarPar(e, t)"
+                        [attr.aria-label]="'Tamanho ' + fmt.rotuloTamanho(t.tamanho) + ', ' + resta + ' disponíveis'">
+                        <span class="tamanho__num">{{ fmt.rotuloTamanho(t.tamanho) }}</span>
+                        <span class="tamanho__qtd">{{ resta > 0 ? resta + ' un.' : 'esgotado' }}</span>
+                      </button>
+                    }
+                  </div>
+                  @if (!semIdDeTamanho(e)) {
+                    <p class="hint">Cada clique adiciona 1 par ao carrinho.</p>
+                  }
+                } @else {
+                  @let resta = restante('ficha-' + e.estoqueProdutoId, e.quantidadeFichas ?? 0);
+                  <div class="ficha">
+                    <div>
+                      <p class="ficha__nome">{{ fmt.rotuloFicha(e.ficha) }}</p>
+                      <p class="muted ficha__disp">{{ resta }} {{ resta === 1 ? 'ficha disponível' : 'fichas disponíveis' }}</p>
+                    </div>
+                    <label class="visually-hidden" [for]="'qtd-' + e.estoqueProdutoId">Quantidade de fichas</label>
+                    <input class="input ficha__qtd" type="number" min="1" [max]="resta" [id]="'qtd-' + e.estoqueProdutoId"
+                      [ngModel]="qtdFichas()[e.estoqueProdutoId] ?? 1" (ngModelChange)="definirQtdFicha(e.estoqueProdutoId, $event)"
+                      [disabled]="resta <= 0" />
+                    <button type="button" class="btn btn--primary" [disabled]="resta <= 0" (click)="adicionarFicha(e)">Adicionar</button>
+                  </div>
+                }
+              </div>
+            }
+          }
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card__head">
+        <h2 class="card__title"><span class="passo">2</span> Itens da venda</h2>
+        <span class="muted contagem">{{ qtdItens() }} {{ atacado ? (qtdItens() === 1 ? 'ficha' : 'fichas') : (qtdItens() === 1 ? 'par' : 'pares') }}</span>
+      </div>
+      <div class="card__body">
+        @for (i of carrinho(); track i.chave) {
+          <div class="item">
+            <div class="item__info">
+              <p class="item__nome">{{ i.produto }} <span class="item__variante">{{ i.variante }}</span></p>
+              <p class="item__detalhe">{{ i.detalhe }} · {{ fmt.brl(i.preco) }} cada</p>
+            </div>
+            <div class="stepper" role="group" [attr.aria-label]="'Quantidade de ' + i.produto">
+              <button type="button" (click)="alterarQtd(i.chave, -1)" aria-label="Diminuir">−</button>
+              <span aria-live="polite">{{ i.qtd }}</span>
+              <button type="button" (click)="alterarQtd(i.chave, 1)" [disabled]="i.qtd >= i.max" aria-label="Aumentar">+</button>
+            </div>
+            <span class="item__sub">{{ fmt.brl(i.preco * i.qtd) }}</span>
+            <button type="button" class="remover" (click)="remover(i.chave)" [attr.aria-label]="'Remover ' + i.produto">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        } @empty {
+          <p class="carrinho-vazio">Nenhum item ainda. Busque um produto acima para começar.</p>
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- Coluna direita: pagamento e resumo (fixa ao rolar) -->
+  <aside class="lateral">
+    <section class="card">
+      <div class="card__head">
+        <h2 class="card__title"><span class="passo">3</span> Pagamento</h2>
+      </div>
+      <div class="card__body pagamento">
+        <div>
+          <label class="label" for="cliente">
+            Cliente {{ clienteObrigatorio() ? '' : '(opcional)' }}
+          </label>
+          <select id="cliente" class="select" [ngModel]="clienteId()" (ngModelChange)="clienteId.set($event)"
+            [attr.aria-invalid]="tentouEnviar() && clienteObrigatorio() && !clienteId()">
+            <option [ngValue]="null">{{ clienteObrigatorio() ? 'Selecione o cliente' : 'Consumidor final' }}</option>
+            @for (c of clientes(); track c.id) {
+              <option [ngValue]="c.id">{{ c.nome }}</option>
+            }
+          </select>
+          @if (clienteObrigatorio()) {
+            <p class="hint">{{ atacado ? 'Obrigatório em vendas no atacado.' : 'Obrigatório em vendas a prazo.' }}</p>
+          }
+        </div>
+
+        <fieldset class="formas">
+          <legend class="label">Forma de pagamento</legend>
+          <div class="formas__grade">
+            @for (f of listaFormas; track f[0]) {
+              <label class="forma">
+                <input type="radio" name="forma" [value]="f[0]" [ngModel]="forma()" (ngModelChange)="forma.set($event)" />
+                <span>{{ f[1] }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        @if (aPrazo()) {
+          <div class="prazo">
+            <div>
+              <label class="label" for="parcelas">Parcelas</label>
+              <select id="parcelas" class="select" [ngModel]="parcelas()" (ngModelChange)="parcelas.set(+$event)">
+                @for (n of opcoesParcelas; track n) {
+                  <option [ngValue]="n">{{ n }}x</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label class="label" for="periodicidade">Vencimento</label>
+              <select id="periodicidade" class="select" [ngModel]="periodicidade()" (ngModelChange)="periodicidade.set($event)">
+                @for (p of listaPeriodicidades; track p[0]) {
+                  <option [value]="p[0]">{{ p[1] }}</option>
+                }
+              </select>
+            </div>
+            <p class="hint prazo__nota">Gera um crediário com {{ parcelas() }} parcelas para o cliente.</p>
+          </div>
+        }
+
+        <div>
+          <label class="label" for="desconto">Desconto (R$)</label>
+          <input id="desconto" class="input" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"
+            [ngModel]="desconto()" (ngModelChange)="desconto.set($event === '' || $event === null ? null : +$event)" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card resumo">
+      <dl class="resumo__linhas">
+        <div><dt>Subtotal</dt><dd>{{ fmt.brl(subtotal()) }}</dd></div>
+        <div><dt>Desconto</dt><dd>{{ descontoValor() ? '− ' + fmt.brl(descontoValor()) : '—' }}</dd></div>
+        <div class="resumo__total"><dt>Total</dt><dd>{{ fmt.brl(total()) }}</dd></div>
+        @if (aPrazo() && total() > 0) {
+          <div class="resumo__parcela"><dt>{{ parcelas() }}x de</dt><dd>{{ fmt.brl(valorParcela()) }}</dd></div>
+        }
+      </dl>
+
+      @if (tentouEnviar() && problemas().length) {
+        <ul class="problemas" role="alert">
+          @for (p of problemas(); track p) {
+            <li>{{ p }}</li>
+          }
+        </ul>
+      }
+      @if (erro(); as e) {
+        <p class="notice notice--erro" role="alert">{{ e }}</p>
+      }
+
+      <button type="button" class="btn btn--primary btn--lg finalizar" [disabled]="enviando()" (click)="finalizar()">
+        @if (enviando()) {
+          <span class="btn-primary__spinner" aria-hidden="true"></span>Registrando…
+        } @else {
+          Finalizar venda
+        }
+      </button>
+      <p class="hint centro">O valor final é confirmado pelo sistema com o preço atual do estoque.</p>
+      <a class="cancelar" routerLink="/app/vendas">Cancelar</a>
+    </section>
+  </aside>
+</div>

@@ -1,0 +1,170 @@
+/* Fundo: imagem do Figma (76824 1), alinhada ao topo como no frame 1920×1080. */
+.auth {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  /* Centralização segura: com "align-items: center", um card mais alto que a
+     tela era cortado em cima e embaixo. Com "margin-block: auto" na coluna,
+     ele fica centralizado quando cabe e a página rola quando não cabe. */
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 32px clamp(16px, calc(16.67vw + 38px), 360px) 32px 16px;
+  background-color: #2148c0;
+  background-image: url('/assets/auth/bg-1920.jpg');
+  background-image: image-set(
+    url('/assets/auth/bg-2560.webp') type('image/webp'),
+    url('/assets/auth/bg-1920.jpg') type('image/jpeg')
+  );
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 1280px) {
+  .auth {
+    background-image: image-set(
+      url('/assets/auth/bg-1280.webp') type('image/webp'),
+      url('/assets/auth/bg-1920.jpg') type('image/jpeg')
+    );
+  }
+}
+
+.auth__column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 32px;
+  width: min(506px, 100%);
+  margin-block: auto;
+}
+
+/* Variante "Recuperar senha" — medidas do frame do Figma:
+   card de 480px, mais à direita (8,33% + 47px), frase alinhada à direita do card. */
+.auth--recuperacao {
+  padding-right: clamp(16px, calc(8.33vw + 47px), 207px);
+}
+.auth--recuperacao .auth__column {
+  width: min(480px, 100%);
+}
+.auth--recuperacao .auth__hero {
+  margin-right: -32px;
+}
+.auth--recuperacao .auth__card {
+  padding: 46px 40px 24px;
+}
+.auth--recuperacao .auth__logo {
+  margin-bottom: 54px;
+}
+.auth--recuperacao .auth__column {
+  gap: 40px;
+}
+
+/* Frase de destaque (somente na tela de recuperação) */
+.auth__hero {
+  width: max-content;
+  max-width: min(680px, calc(100vw - 32px));
+  text-align: right;
+}
+.auth__hero-title {
+  margin: 0;
+  font-size: clamp(30px, 3.2vw, 48px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.auth__hero-subtitle {
+  margin: 14px 0 0 auto;
+  max-width: 520px;
+  font-size: clamp(18px, 1.6vw, 28px);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+/* Card de vidro — valores do Figma (Frame 10) */
+.auth__card {
+  width: 100%;
+  padding: 28px 53px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--su-radius-card);
+  background-image:
+    linear-gradient(-50deg, rgba(191, 191, 191, 0.062) 6%, rgba(0, 0, 0, 0) 66%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.14));
+  backdrop-filter: blur(26.5px);
+  -webkit-backdrop-filter: blur(26.5px);
+  box-shadow: -8px 4px 5px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sem suporte a blur (navegadores antigos): fundo mais opaco para manter a leitura */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .auth__card {
+    background-color: rgba(6, 30, 80, 0.88);
+  }
+}
+
+.auth__logo {
+  display: block;
+  width: 184px;
+  height: auto;
+  margin: 4px auto 24px;
+}
+
+.auth__copyright {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--su-text-muted);
+}
+
+/* Telas baixas: menos respiro em volta do card */
+@media (max-height: 860px) and (min-width: 521px) {
+  .auth {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  .auth__card {
+    padding: 20px 53px 14px;
+  }
+  .auth__logo {
+    width: 144px;
+    margin: 0 auto 14px;
+  }
+  .auth__copyright {
+    margin-top: 14px;
+  }
+  .auth__column {
+    gap: 20px;
+  }
+}
+
+/* Tablet e celular: card centralizado ocupando a largura */
+@media (max-width: 900px) {
+  .auth {
+    justify-content: center;
+    padding: 32px 16px;
+    background-position: 30% top;
+  }
+  .auth__column {
+    align-items: stretch;
+  }
+  .auth__hero {
+    width: auto;
+    text-align: left;
+  }
+  .auth__hero-subtitle {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .auth__card {
+    padding: 28px 20px 20px;
+  }
+  .auth__logo {
+    width: 160px;
+    margin-bottom: 20px;
+  }
+}

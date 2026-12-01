@@ -1,0 +1,81 @@
+import { Routes } from '@angular/router';
+import { authGuard, lojaGuard, visitanteGuard } from './core/auth/auth.guards';
+import { AuthHero } from './features/auth/auth-layout/auth-layout';
+
+/**
+ * Telas de autenticação compartilham o mesmo layout (rota pai).
+ * Cada tela é carregada sob demanda (loadComponent) para o primeiro acesso ser leve.
+ */
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  {
+    path: '',
+    loadComponent: () => import('./features/auth/auth-layout/auth-layout').then((m) => m.AuthLayout),
+    children: [
+      {
+        path: 'login',
+        title: 'Entrar · StockUp',
+        canActivate: [visitanteGuard],
+        loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+      },
+      {
+        path: 'cadastro',
+        title: 'Criar conta · StockUp',
+        canActivate: [visitanteGuard],
+        loadComponent: () => import('./features/auth/cadastro/cadastro').then((m) => m.Cadastro),
+      },
+      {
+        path: 'verificar-email',
+        title: 'Verificar e-mail · StockUp',
+        loadComponent: () => import('./features/auth/verificar-email/verificar-email').then((m) => m.VerificarEmail),
+      },
+      {
+        path: 'recuperar-senha',
+        title: 'Recuperar senha · StockUp',
+        data: {
+          variante: 'recuperacao',
+          hero: {
+            titulo: 'Vamos recuperar seu acesso.',
+            subtitulo: 'Insira seus dados para redefinir sua senha com segurança.',
+          } satisfies AuthHero,
+        },
+        loadComponent: () => import('./features/auth/recuperar-senha/recuperar-senha').then((m) => m.RecuperarSenha),
+      },
+    ],
+  },
+  {
+    path: 'app',
+    canActivate: [authGuard],
+    loadComponent: () => import('./layout/app-shell/app-shell').then((m) => m.AppShell),
+    children: [
+      {
+        path: 'loja',
+        title: 'Configurar loja · StockUp',
+        data: { titulo: 'Configurar loja', subtitulo: 'Informe os dados da sua loja', acaoNovaVenda: false },
+        loadComponent: () => import('./features/configurar-loja/configurar-loja').then((m) => m.ConfigurarLoja),
+      },
+      {
+        path: '',
+        title: 'Painel · StockUp',
+        canActivate: [lojaGuard],
+        data: { titulo: 'Painel', subtitulo: 'Como sua loja está indo' },
+        loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'vendas',
+        title: 'Vendas · StockUp',
+        canActivate: [lojaGuard],
+        data: { titulo: 'Vendas', subtitulo: 'Histórico de vendas da loja' },
+        loadComponent: () => import('./features/vendas/vendas-lista/vendas-lista').then((m) => m.VendasLista),
+      },
+      {
+        path: 'vendas/nova',
+        title: 'Nova venda · StockUp',
+        canActivate: [lojaGuard],
+        data: { titulo: 'Nova venda', subtitulo: 'Monte o carrinho e escolha o pagamento', acaoNovaVenda: false },
+        loadComponent: () => import('./features/vendas/venda-nova/venda-nova').then((m) => m.VendaNova),
+      },
+    ],
+  },
+  { path: '**', redirectTo: 'login' },
+];

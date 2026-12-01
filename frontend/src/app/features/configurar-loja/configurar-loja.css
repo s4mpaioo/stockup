@@ -1,0 +1,41 @@
+.configurar {
+  max-width: 560px;
+  padding: 24px;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 20px;
+}
+.tipo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.opcao:has(input:checked) {
+  border-color: var(--app-primary);
+  background: var(--app-primary-soft);
+}
+code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--app-bg);
+  font-size: 12px;
+}
+.btn {
+  align-self: flex-start;
+}

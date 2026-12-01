@@ -1,0 +1,227 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.chip {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 999px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font: 600 13px var(--su-font);
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: var(--app-primary);
+}
+.chip.ativo {
+  background: var(--app-ink);
+  border-color: var(--app-ink);
+  color: #fff;
+}
+.filtros__nota {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--app-muted);
+}
+
+/* Indicadores */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.kpi {
+  padding: 18px 20px;
+}
+.kpi__rotulo {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-muted);
+}
+.kpi__valor {
+  margin: 8px 0 6px;
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.kpi__rodape {
+  margin: 0;
+  min-height: 20px;
+  font-size: 12.5px;
+}
+.kpi__ajuda {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--app-muted);
+  line-height: 1.4;
+}
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--st-neutro-bg);
+  color: var(--st-neutro);
+}
+.delta.sobe {
+  background: var(--st-ok-bg);
+  color: var(--st-ok);
+}
+.delta.desce {
+  background: var(--st-erro-bg);
+  color: var(--st-erro);
+}
+
+/* Grade principal */
+.grade {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-areas:
+    'grafico formas'
+    'ultimas crediario';
+  gap: 16px;
+  align-items: start;
+}
+.area-grafico { grid-area: grafico; }
+.area-formas { grid-area: formas; }
+.area-crediario { grid-area: crediario; }
+.area-ultimas { grid-area: ultimas; }
+
+/* Crediário */
+.cred-resumo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--app-line);
+}
+.cred-resumo__rotulo {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--app-muted);
+}
+.cred-resumo__valor {
+  margin: 4px 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cred-resumo__valor.alerta {
+  color: var(--st-erro);
+}
+.parcelas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.parcela {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--app-line);
+}
+.parcela:last-child {
+  border-bottom: 0;
+}
+.parcela__cliente {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.parcela__info {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--app-muted);
+}
+.parcela__dir {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.parcela__valor {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Últimas vendas */
+.area-ultimas .tabela-wrap {
+  padding: 8px 6px 8px;
+}
+.ver-todas {
+  font-size: 13px;
+  font-weight: 600;
+}
+.id {
+  font-weight: 700;
+}
+.data {
+  display: block;
+  font-size: 12px;
+}
+.forte {
+  font-weight: 700;
+}
+
+/* Estado vazio */
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+}
+.vazio h2 {
+  margin: 16px 0 0;
+  font-size: 22px;
+}
+.vazio p {
+  margin: 0 0 16px;
+  max-width: 440px;
+  color: var(--app-muted);
+  line-height: 1.5;
+}
+.skeleton-chart {
+  padding: 20px;
+}
+.notice .btn {
+  margin-left: auto;
+}
+
+@media (max-width: 1180px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grade {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'grafico' 'formas' 'crediario' 'ultimas';
+  }
+}
+@media (max-width: 520px) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filtros__nota {
+    margin-left: 0;
+    width: 100%;
+  }
+}

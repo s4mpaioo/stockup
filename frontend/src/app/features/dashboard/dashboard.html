@@ -1,0 +1,176 @@
+@if (semLoja()) {
+  <div class="notice notice--info" role="status">
+    Nenhuma loja configurada. Informe a sua loja em “Configurar loja” para ver o painel.
+  </div>
+} @else {
+  <!-- Filtro de período: uma linha, acima de tudo -->
+  <div class="filtros" role="group" aria-label="Período">
+    @for (p of periodos; track p.id) {
+      <button type="button" class="chip" [class.ativo]="periodo() === p.id" [attr.aria-pressed]="periodo() === p.id" (click)="periodo.set(p.id)">
+        {{ p.rotulo }}
+      </button>
+    }
+    <span class="filtros__nota">Comparação {{ rotuloComparacao() }}</span>
+  </div>
+
+  @if (erro(); as e) {
+    <div class="notice notice--erro" role="alert">
+      <span>{{ e }}</span>
+      <button type="button" class="btn btn--ghost" (click)="carregar()">Tentar de novo</button>
+    </div>
+  } @else if (carregando()) {
+    <div class="kpis" aria-busy="true" aria-label="Carregando indicadores">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="card kpi"><div class="skeleton" style="height: 14px; width: 40%"></div><div class="skeleton" style="height: 30px; width: 70%; margin-top: 14px"></div></div>
+      }
+    </div>
+    <div class="card skeleton-chart"><div class="skeleton" style="height: 240px"></div></div>
+  } @else if (!temVendas()) {
+    <section class="card vazio">
+      <img src="assets/brand/logo-stockup-dark.svg" width="150" height="47" alt="" />
+      <h2>Sua loja ainda não tem vendas</h2>
+      <p>Registre a primeira venda e o painel passa a mostrar faturamento, lucro e crediário automaticamente.</p>
+      <a class="btn btn--primary btn--lg" routerLink="/app/vendas/nova">Registrar primeira venda</a>
+    </section>
+  } @else {
+    <!-- Indicadores -->
+    <section class="kpis" aria-label="Indicadores do período">
+      @for (k of kpis(); track k.rotulo) {
+        <article class="card kpi">
+          <h2 class="kpi__rotulo">{{ k.rotulo }}</h2>
+          <p class="kpi__valor">{{ k.valor }}</p>
+          <p class="kpi__rodape">
+            @if (k.variacao === null) {
+              <span class="muted">Sem base de comparação</span>
+            } @else {
+              <span class="delta" [class.sobe]="k.variacao > 0" [class.desce]="k.variacao < 0">
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                  @if (k.variacao >= 0) {
+                    <path d="M6 2.5 10 8H2l4-5.5Z" fill="currentColor" />
+                  } @else {
+                    <path d="M6 9.5 2 4h8L6 9.5Z" fill="currentColor" />
+                  }
+                </svg>
+                {{ k.variacao > 0 ? '+' : '' }}{{ fmt.porcento(k.variacao) }}
+              </span>
+            }
+          </p>
+          <p class="kpi__ajuda">{{ k.ajuda }}</p>
+        </article>
+      }
+    </section>
+
+    <div class="grade">
+      <!-- Faturamento por dia -->
+      <section class="card area-grafico">
+        <div class="card__head">
+          <h2 class="card__title">Faturamento por dia</h2>
+        </div>
+        <div class="card__body">
+          <app-grafico-barras
+            [pontos]="serieDiaria()"
+            [formatar]="fmt.brl"
+            [formatarEixo]="fmt.brlCurto"
+            descricao="Faturamento por dia no período"
+          />
+        </div>
+      </section>
+
+      <!-- Formas de pagamento -->
+      <section class="card area-formas">
+        <div class="card__head">
+          <h2 class="card__title">Formas de pagamento</h2>
+        </div>
+        <div class="card__body">
+          <app-barras-horizontais [dados]="porForma()" [formatar]="fmt.brl" descricao="Faturamento por forma de pagamento" />
+        </div>
+      </section>
+
+      <!-- Crediário -->
+      <section class="card area-crediario">
+        <div class="card__head">
+          <h2 class="card__title">Crediário a receber</h2>
+        </div>
+        <div class="card__body">
+          @if (erroCrediario()) {
+            <p class="muted">Não foi possível carregar o crediário agora.</p>
+          } @else {
+            <div class="cred-resumo">
+              <div>
+                <p class="cred-resumo__rotulo">Em aberto</p>
+                <p class="cred-resumo__valor">{{ fmt.brl(crediario().aReceber) }}</p>
+              </div>
+              <div>
+                <p class="cred-resumo__rotulo">Atrasado</p>
+                <p class="cred-resumo__valor" [class.alerta]="crediario().qtdAtrasadas > 0">
+                  {{ fmt.brl(crediario().atrasado) }}
+                </p>
+                @if (crediario().qtdAtrasadas > 0) {
+                  <span class="badge badge--erro">{{ crediario().qtdAtrasadas }} {{ crediario().qtdAtrasadas === 1 ? 'parcela' : 'parcelas' }}</span>
+                }
+              </div>
+            </div>
+
+            @if (crediario().lista.length) {
+              <ul class="parcelas">
+                @for (p of crediario().lista; track p.id) {
+                  <li class="parcela">
+                    <div>
+                      <p class="parcela__cliente">{{ p.cliente }}</p>
+                      <p class="parcela__info">Parcela {{ p.numero }}/{{ p.total }} · vence {{ fmt.dataCurta(p.venc) }}</p>
+                    </div>
+                    <div class="parcela__dir">
+                      <span class="parcela__valor">{{ fmt.brl(p.valor) }}</span>
+                      @if (p.atrasada) {
+                        <span class="badge badge--erro">Atrasada</span>
+                      } @else {
+                        <span class="badge badge--aviso">A vencer</span>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">Nenhuma parcela em aberto. 🎉</p>
+            }
+          }
+        </div>
+      </section>
+
+      <!-- Últimas vendas -->
+      <section class="card area-ultimas">
+        <div class="card__head">
+          <h2 class="card__title">Últimas vendas</h2>
+          <a routerLink="/app/vendas" class="ver-todas">Ver todas</a>
+        </div>
+        <div class="tabela-wrap">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th scope="col">Venda</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Pagamento</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (v of ultimas(); track v.id) {
+                <tr>
+                  <td>
+                    <span class="id">#{{ v.id }}</span>
+                    <span class="muted data">{{ fmt.dataHora(v.quando) }}</span>
+                  </td>
+                  <td>{{ v.clienteNome ?? 'Consumidor final' }}</td>
+                  <td>{{ formas[v.formaPagamento] }}</td>
+                  <td><span class="badge" [class]="'badge badge--' + statusVenda[v.status].tom">{{ statusVenda[v.status].rotulo }}</span></td>
+                  <td class="num forte">{{ fmt.brl(v.valorTotal) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  }
+}

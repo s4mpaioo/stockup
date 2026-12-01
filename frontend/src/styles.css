@@ -1,0 +1,543 @@
+/* ==========================================================================
+   StockUp — estilos globais
+   Tokens extraídos do Figma (telas Login / Cadastro / Recuperar senha).
+   ========================================================================== */
+
+:root {
+  /* Cores da marca */
+  --su-blue-900: #002b58; /* início do degradê do botão (Figma) */
+  --su-blue-700: #1d4ed8; /* azul da logo H3 */
+  --su-blue-400: #15a1f2; /* fim do degradê do botão (Figma) */
+  --su-cyan: #15c6f2; /* links e caixa da logo (Figma) */
+  --su-ink: #0f1b3d;
+  --su-bg: #0a2a66; /* cor de fundo enquanto a imagem carrega */
+
+  /* Texto sobre o vidro */
+  --su-text: #ffffff;
+  --su-text-muted: #c3cfe2; /* mais claro que o #A0AEC0 do Figma: passa em contraste AA */
+  --su-error: #f87171; /* vermelho legível sobre o azul escuro do card */
+  --su-success: #bbf7d0;
+
+  /* Formas */
+  --su-radius-card: 20px;
+  --su-radius-field: 12px;
+  /* Tamanhos padronizados de todas as telas de autenticação */
+  --su-field-h: 50px;
+  --su-gap: 16px;
+  --su-border: rgba(255, 255, 255, 0.85);
+  --su-focus: 0 0 0 3px rgba(21, 198, 242, 0.45);
+
+  --su-btn-gradient: linear-gradient(94deg, var(--su-blue-900) 10%, var(--su-blue-400) 92%);
+
+  --su-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--su-font);
+  background: var(--su-bg);
+  color: var(--su-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--su-cyan);
+  text-decoration: none;
+  font-weight: 500;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--su-focus);
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Formulário de autenticação (compartilhado pelas telas)
+   -------------------------------------------------------------------------- */
+
+.auth-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.auth-subtitle {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--su-text-muted);
+  line-height: 1.5;
+}
+.auth-subtitle strong {
+  color: var(--su-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--su-gap);
+  margin-top: 20px;
+}
+
+/* Campo com label flutuante: o texto fica dentro do campo como no Figma,
+   mas sobe quando o usuário digita — continua visível e acessível. */
+.field {
+  min-width: 0;
+}
+/* Input + texto ficam num contêiner só deles. A mensagem de erro fica FORA,
+   então nunca muda a altura usada para centralizar o texto. */
+.field__control {
+  position: relative;
+}
+.field__input {
+  width: 100%;
+  height: var(--su-field-h);
+  /* proporcional à altura, para funcionar no tamanho normal e no compacto */
+  padding: calc(var(--su-field-h) * 0.4) 16px 2px;
+  font: 400 17px/1.4 var(--su-font);
+  color: var(--su-text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--su-border);
+  border-radius: var(--su-radius-field);
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+.field__input:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.field__input:focus {
+  outline: none;
+  border-color: var(--su-cyan);
+  box-shadow: var(--su-focus);
+}
+.field__input:-webkit-autofill {
+  -webkit-text-fill-color: var(--su-text);
+  -webkit-box-shadow: 0 0 0 1000px #123a73 inset;
+  caret-color: var(--su-text);
+}
+.field__label {
+  position: absolute;
+  left: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 1;
+  font-size: 17px;
+  color: var(--su-text);
+  pointer-events: none;
+  transition: top 0.15s, font-size 0.15s, color 0.15s;
+}
+/* Campo vazio: sem o espaço reservado em cima, para o cursor ficar no mesmo
+   centro do texto do campo. Com conteúdo (ou autopreenchimento), o espaço
+   volta para o texto subir. */
+.field__input:placeholder-shown:not(:-webkit-autofill) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.field__input:not(:placeholder-shown) + .field__label,
+.field__input:-webkit-autofill + .field__label {
+  top: calc(var(--su-field-h) * 0.26);
+  font-size: 12px;
+  color: var(--su-text-muted);
+}
+.field--invalid .field__input {
+  border-color: var(--su-error);
+}
+.field__error {
+  margin: 5px 2px 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--su-error);
+}
+.field__hint {
+  margin: 5px 2px 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--su-text-muted);
+}
+
+/* Código de 6 dígitos */
+.field__input--code {
+  height: 56px;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+}
+.field__input--code::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* Botão principal (degradê do Figma) */
+.btn-primary {
+  position: relative;
+  width: 100%;
+  height: var(--su-field-h);
+  border: 0;
+  border-radius: var(--su-radius-field);
+  background: var(--su-btn-gradient);
+  color: #fff;
+  font: 600 19px var(--su-font);
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.1s;
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn-primary:disabled {
+  cursor: progress;
+  filter: saturate(0.6) brightness(0.9);
+}
+.btn-primary__spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+  vertical-align: -3px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: su-spin 0.7s linear infinite;
+}
+@keyframes su-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Mensagens de erro/sucesso no topo do formulário */
+.alert {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.alert--error {
+  background: rgba(220, 38, 38, 0.18);
+  border: 1px solid rgba(254, 202, 202, 0.45);
+  color: var(--su-error);
+}
+.alert--success {
+  background: rgba(22, 163, 74, 0.18);
+  border: 1px solid rgba(187, 247, 208, 0.45);
+  color: var(--su-success);
+}
+
+.auth-footer {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+}
+.link-center {
+  text-align: center;
+  font-size: 15px;
+}
+
+/* Telas baixas (notebooks 1366×768, 1280×720): tudo um pouco mais compacto,
+   para o card de cadastro caber inteiro sem rolar. */
+@media (max-height: 860px) and (min-width: 521px) {
+  :root {
+    --su-field-h: 44px;
+    --su-gap: 12px;
+  }
+  .auth-title {
+    font-size: 22px;
+  }
+  .auth-form {
+    margin-top: 14px;
+  }
+  .field__input,
+  .field__label {
+    font-size: 16px;
+  }
+  .btn-primary {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Área logada — tema claro
+   Contrastes conferidos: --app-muted sobre branco ≈ 5,9:1 (AA).
+   ========================================================================== */
+.app-theme {
+  --app-bg: #f4f6fb;
+  --app-surface: #ffffff;
+  --app-ink: #0f1b3d;
+  --app-muted: #5b6478;
+  --app-line: #e3e8f2;
+  --app-line-strong: #cfd6e4;
+  --app-primary: #1d4ed8;
+  --app-primary-hover: #1a43bd;
+  --app-primary-soft: #e8efff;
+  --app-sidebar: #0b1a3a;
+
+  /* Status (sempre acompanhados de texto/ícone) */
+  --st-ok: #15803d;
+  --st-ok-bg: #dcfce7;
+  --st-aviso: #a16207;
+  --st-aviso-bg: #fef3c7;
+  --st-erro: #b91c1c;
+  --st-erro-bg: #fee2e2;
+  --st-neutro: #475569;
+  --st-neutro-bg: #e2e8f0;
+
+  --app-radius: 14px;
+  --app-shadow: 0 1px 2px rgba(15, 27, 61, 0.06), 0 1px 3px rgba(15, 27, 61, 0.04);
+  --app-focus: 0 0 0 3px rgba(29, 78, 216, 0.3);
+
+  color-scheme: light;
+  color: var(--app-ink);
+  background: var(--app-bg);
+}
+
+.app-theme a {
+  color: var(--app-primary);
+}
+.app-theme a:focus-visible,
+.app-theme button:focus-visible,
+.app-theme input:focus-visible,
+.app-theme select:focus-visible {
+  outline: none;
+  box-shadow: var(--app-focus);
+}
+
+/* Cartão de conteúdo */
+.card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+}
+.card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 0;
+}
+.card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.card__body {
+  padding: 16px 20px 20px;
+}
+
+/* Botões da área logada */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font: 600 14px var(--su-font);
+  cursor: pointer;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn--primary {
+  background: var(--app-primary);
+  color: #fff !important;
+}
+.btn--primary:hover:not(:disabled) {
+  background: var(--app-primary-hover);
+}
+.btn--ghost {
+  background: var(--app-surface);
+  border-color: var(--app-line-strong);
+  color: var(--app-ink) !important;
+}
+.btn--ghost:hover:not(:disabled) {
+  background: var(--app-bg);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn--lg {
+  height: 48px;
+  font-size: 16px;
+}
+.btn--icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+/* Campos da área logada */
+.input,
+.select {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font: 400 14px var(--su-font);
+}
+.input:hover,
+.select:hover {
+  border-color: #b5bfd3;
+}
+.input:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--app-primary);
+  box-shadow: var(--app-focus);
+}
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.hint {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--app-muted);
+}
+.erro-campo {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--st-erro);
+}
+
+/* Selo de status: ícone + texto, nunca só cor */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badge--ok { color: var(--st-ok); background: var(--st-ok-bg); }
+.badge--aviso { color: var(--st-aviso); background: var(--st-aviso-bg); }
+.badge--erro { color: var(--st-erro); background: var(--st-erro-bg); }
+.badge--neutro { color: var(--st-neutro); background: var(--st-neutro-bg); }
+
+/* Tabela */
+.tabela-wrap {
+  overflow-x: auto;
+}
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tabela th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--app-line);
+  white-space: nowrap;
+}
+.tabela td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--app-line);
+  white-space: nowrap;
+}
+.tabela tbody tr:hover {
+  background: #f8faff;
+}
+.tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--app-muted);
+}
+
+/* Esqueleto de carregamento */
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef1f7 25%, #f6f8fc 50%, #eef1f7 75%);
+  background-size: 200% 100%;
+  animation: su-shimmer 1.2s infinite;
+}
+@keyframes su-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Aviso na área logada */
+.notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.notice--erro { background: var(--st-erro-bg); color: var(--st-erro); }
+.notice--ok { background: var(--st-ok-bg); color: var(--st-ok); }
+.notice--info { background: var(--app-primary-soft); color: var(--app-primary); }

@@ -1,0 +1,67 @@
+<h1 class="auth-title">Login</h1>
+
+<form class="auth-form" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+  @if (aviso && !erro()) {
+    <p class="alert alert--success" role="status">{{ aviso }}</p>
+  }
+
+  <div class="field" [class.field--invalid]="invalido('email') || !!erro()">
+    <div class="field__control">
+      <input
+        id="login-email"
+        class="field__input"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        inputmode="email"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder=" "
+        [attr.aria-invalid]="invalido('email')"
+        aria-describedby="login-email-erro"
+      />
+      <label class="field__label" for="login-email">E-mail</label>
+    </div>
+    @if (invalido('email')) {
+      <p class="field__error" id="login-email-erro">
+        {{ form.controls.email.hasError('required') ? 'Informe seu e-mail.' : 'Informe um e-mail válido.' }}
+      </p>
+    }
+  </div>
+
+  <div class="senha-bloco">
+    <app-password-field
+      formControlName="senha"
+      label="Senha"
+      autocomplete="current-password"
+      [invalido]="invalido('senha') || !!erro()"
+      descricao="login-senha-erro"
+    />
+    <!-- Erro de login (e-mail ou senha inválidos) logo abaixo da senha -->
+    @if (erro(); as e) {
+      <p class="field__error" id="login-senha-erro" role="alert">{{ e }}</p>
+    } @else if (invalido('senha')) {
+      <p class="field__error" id="login-senha-erro">Informe sua senha.</p>
+    }
+
+    <label class="check">
+      <input type="checkbox" class="check__input" formControlName="manterConectado" />
+      <span class="check__box" aria-hidden="true"></span>
+      Manter conectado
+    </label>
+  </div>
+
+  <div class="acoes">
+    <button type="submit" class="btn-primary" [disabled]="enviando()">
+      @if (enviando()) {
+        <span class="btn-primary__spinner" aria-hidden="true"></span>Entrando…
+      } @else {
+        Login
+      }
+    </button>
+    <a class="link-center esqueceu" routerLink="/recuperar-senha">Esqueceu a senha?</a>
+  </div>
+
+</form>
+
+<p class="auth-footer">Não tem uma conta? <a routerLink="/cadastro">Inscreva-se!</a></p>

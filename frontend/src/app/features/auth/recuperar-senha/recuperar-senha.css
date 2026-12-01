@@ -1,0 +1,66 @@
+/* Medidas do frame "Recuperar senha" do Figma */
+.auth-title {
+  font-size: 36px;
+  line-height: 1.15;
+}
+.auth-subtitle {
+  margin-top: 2px;
+  color: #fff;
+}
+.auth-form {
+  margin-top: 36px;
+}
+/* 68px entre o campo e o botão (Figma) */
+.espaco {
+  margin-top: calc(68px - var(--su-gap));
+}
+
+.secundarias {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.link-btn {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--su-cyan);
+  font: 500 14px var(--su-font);
+  cursor: pointer;
+}
+.link-btn:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* 68px entre o botão e "Voltar para o Login" (Figma) */
+.voltar {
+  margin-top: 68px;
+}
+
+@media (max-height: 860px) and (min-width: 521px) {
+  .auth-title {
+    font-size: 30px;
+  }
+  .auth-form {
+    margin-top: 24px;
+  }
+  .espaco {
+    margin-top: calc(40px - var(--su-gap));
+  }
+  .voltar {
+    margin-top: 36px;
+  }
+}
+@media (max-width: 520px) {
+  .auth-title {
+    font-size: 28px;
+  }
+  .voltar {
+    margin-top: 32px;
+  }
+}

@@ -1,0 +1,87 @@
+<h1 class="auth-title">Criar Conta</h1>
+
+<form class="auth-form" [formGroup]="form" (ngSubmit)="criar()" novalidate>
+  @if (erro(); as e) {
+    <p class="alert alert--error" role="alert">{{ e }}</p>
+  }
+
+  <div class="field" [class.field--invalid]="invalido('nome')">
+    <div class="field__control">
+      <input id="cad-nome" class="field__input" formControlName="nome" autocomplete="name" placeholder=" "
+        [attr.aria-invalid]="invalido('nome')" aria-describedby="cad-nome-erro" />
+      <label class="field__label" for="cad-nome">Nome completo</label>
+    </div>
+    @if (invalido('nome')) {
+      <p class="field__error" id="cad-nome-erro">Informe seu nome.</p>
+    }
+  </div>
+
+  <div class="field" [class.field--invalid]="invalido('email')">
+    <div class="field__control">
+      <input id="cad-email" class="field__input" type="email" formControlName="email" autocomplete="email"
+        inputmode="email" autocapitalize="off" spellcheck="false" placeholder=" "
+        [attr.aria-invalid]="invalido('email')" aria-describedby="cad-email-erro" />
+      <label class="field__label" for="cad-email">E-mail</label>
+    </div>
+    @if (invalido('email')) {
+      <p class="field__error" id="cad-email-erro">
+        {{ form.controls.email.hasError('required') ? 'Informe seu e-mail.' : 'Informe um e-mail válido.' }}
+      </p>
+    }
+  </div>
+
+  <div class="linha-loja">
+    <div class="field linha-loja__nome" [class.field--invalid]="invalido('nomeLoja')">
+      <div class="field__control">
+        <input id="cad-loja" class="field__input" formControlName="nomeLoja" autocomplete="organization" placeholder=" "
+          maxlength="100" [attr.aria-invalid]="invalido('nomeLoja')" aria-describedby="cad-loja-erro" />
+        <label class="field__label" for="cad-loja">Nome da loja</label>
+      </div>
+      @if (invalido('nomeLoja')) {
+        <p class="field__error" id="cad-loja-erro">Informe o nome da loja.</p>
+      }
+    </div>
+
+    <fieldset class="tipo" aria-describedby="cad-tipo-dica">
+      <legend class="visually-hidden">Tipo de loja</legend>
+      @for (t of tipos; track t.valor) {
+        <label class="tipo__opcao">
+          <input type="radio" class="tipo__radio" formControlName="tipoLoja" [value]="t.valor" />
+          <span class="tipo__rotulo">{{ t.rotulo }}</span>
+        </label>
+      }
+    </fieldset>
+  </div>
+  <p class="field__hint dica-tipo" id="cad-tipo-dica">{{ dicaTipo() }}</p>
+
+  <div>
+    <app-password-field formControlName="senha" label="Senha" autocomplete="new-password"
+      [invalido]="invalido('senha')" descricao="cad-senha-info" />
+    @if (invalido('senha')) {
+      <p class="field__error" id="cad-senha-info">A senha precisa ter pelo menos {{ senhaMin }} caracteres.</p>
+    } @else {
+      <p class="field__hint" id="cad-senha-info">Mínimo de {{ senhaMin }} caracteres.</p>
+    }
+  </div>
+
+  <div>
+    <app-password-field formControlName="confirmarSenha" label="Confirmar senha" autocomplete="new-password"
+      [invalido]="invalido('confirmarSenha')" descricao="cad-conf-erro" />
+    @if (invalido('confirmarSenha')) {
+      <p class="field__error" id="cad-conf-erro">
+        {{ form.hasError('senhasDiferentes') ? 'As senhas não coincidem.' : 'Confirme sua senha.' }}
+      </p>
+    }
+  </div>
+
+  <button type="submit" class="btn-primary" [disabled]="enviando()">
+    @if (enviando()) {
+      <span class="btn-primary__spinner" aria-hidden="true"></span>Criando conta…
+    } @else {
+      Criar Conta
+    }
+  </button>
+
+</form>
+
+<p class="auth-footer">Já tem uma conta? <a routerLink="/login">Faça login.</a></p>

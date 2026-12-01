@@ -1,0 +1,22 @@
+<main class="auth" [class.auth--recuperacao]="variante() === 'recuperacao'">
+  <div class="auth__column">
+    @if (hero(); as h) {
+      <header class="auth__hero">
+        <h2 class="auth__hero-title">{{ h.titulo }}</h2>
+        <p class="auth__hero-subtitle">{{ h.subtitulo }}</p>
+      </header>
+    }
+
+    <section class="auth__card">
+      <img
+        class="auth__logo"
+        src="assets/brand/logo-stockup-light.svg"
+        width="200"
+        height="63"
+        alt="StockUp"
+      />
+      <router-outlet />
+      <p class="auth__copyright">© {{ ano }} · Todos os direitos reservados ao StockUp</p>
+    </section>
+  </div>
+</main>
