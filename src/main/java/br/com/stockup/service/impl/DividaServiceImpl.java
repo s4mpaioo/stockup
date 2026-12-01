@@ -2,6 +2,7 @@ package br.com.stockup.service.impl;
 
 import br.com.stockup.dto.response.DividaResponseDTO;
 import br.com.stockup.enums.StatusParcela;
+import br.com.stockup.exception.RegraDeNegocioException;
 import br.com.stockup.model.Divida;
 import br.com.stockup.model.Parcela;
 import br.com.stockup.repository.DividaRepository;
@@ -38,7 +39,7 @@ public class DividaServiceImpl implements DividaService {
     @Transactional
     public DividaResponseDTO buscarDivida(Long dividaId) {
         Divida divida = dividaRepository.findById(dividaId)
-                .orElseThrow(() -> new RuntimeException("Dívida não encontrada."));
+                .orElseThrow(() -> new RegraDeNegocioException("Dívida não encontrada."));
 
         return new DividaResponseDTO(divida);
     }
@@ -47,10 +48,10 @@ public class DividaServiceImpl implements DividaService {
     @Transactional
     public void pagarParcela(Long parcelaId) {
         Parcela parcela = parcelaRepository.findById(parcelaId)
-                .orElseThrow(() -> new RuntimeException("Parcela não encontrada."));
+                .orElseThrow(() -> new RegraDeNegocioException("Parcela não encontrada."));
 
         if (Boolean.TRUE.equals(parcela.getPaga())) {
-            throw new RuntimeException("A parcela já está paga.");
+            throw new RegraDeNegocioException("A parcela já está paga.");
         }
 
         parcela.setPaga(true);

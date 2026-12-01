@@ -2,6 +2,7 @@ package br.com.stockup.service.impl;
 
 import br.com.stockup.dto.request.CadastroClienteDTO;
 import br.com.stockup.dto.response.ClienteResponseDTO;
+import br.com.stockup.exception.RegraDeNegocioException;
 import br.com.stockup.model.Cliente;
 import br.com.stockup.model.Loja;
 import br.com.stockup.repository.ClienteRepository;
@@ -23,7 +24,7 @@ public class ClienteServiceImpl implements ClienteService {
 
     @Override
     public void cadastrarCliente(CadastroClienteDTO cadastroClienteDTO) {
-        Loja loja = lojaRepository.findById(cadastroClienteDTO.getLojaId()).orElseThrow(() -> new RuntimeException("Loja não encontrada."));
+        Loja loja = lojaRepository.findById(cadastroClienteDTO.getLojaId()).orElseThrow(() -> new RegraDeNegocioException("Loja não encontrada."));
 
         Cliente cliente = new Cliente();
         cliente.setNome(cadastroClienteDTO.getNome());
@@ -37,7 +38,7 @@ public class ClienteServiceImpl implements ClienteService {
     @Override
     public List<ClienteResponseDTO> listarClientes(Long lojaId) {
         lojaRepository.findById(lojaId)
-                .orElseThrow(() -> new RuntimeException("Loja não encontrada."));
+                .orElseThrow(() -> new RegraDeNegocioException("Loja não encontrada."));
 
         return clienteRepository.findByLojaId(lojaId)
                 .stream()

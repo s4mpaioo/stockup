@@ -5,6 +5,7 @@ import br.com.stockup.dto.request.CadastroItemVendaVarejoDTO;
 import br.com.stockup.dto.request.CadastroVendaDTO;
 import br.com.stockup.dto.response.VendaResponseDTO;
 import br.com.stockup.enums.*;
+import br.com.stockup.exception.RegraDeNegocioException;
 import br.com.stockup.model.Cliente;
 import br.com.stockup.model.Divida;
 import br.com.stockup.model.EstoqueProduto;
@@ -67,7 +68,7 @@ public class VendaServiceImpl implements VendaService {
         validarPagamento(cadastroVendaDTO);
 
         Loja loja = lojaRepository.findById(cadastroVendaDTO.getLojaId())
-                .orElseThrow(() -> new RuntimeException("Loja não encontrada."));
+                .orElseThrow(() -> new RegraDeNegocioException("Loja não encontrada."));
 
         Cliente cliente = buscarCliente(cadastroVendaDTO, loja);
         validarItensDaLoja(cadastroVendaDTO, loja);
@@ -83,7 +84,7 @@ public class VendaServiceImpl implements VendaService {
 
         BigDecimal valorTotal = resultado.valorBruto().subtract(venda.getDesconto());
         if (valorTotal.compareTo(BigDecimal.ZERO) < 0) {
-            throw new RuntimeException("O desconto não pode ser maior que o valor da venda.");
+            throw new RegraDeNegocioException("O desconto não pode ser maior que o valor da venda.");
         }
 
         venda.setValorTotal(valorTotal);
@@ -113,7 +114,7 @@ public class VendaServiceImpl implements VendaService {
     @Transactional
     public List<VendaResponseDTO> listarVendas(Long lojaId) {
         lojaRepository.findById(lojaId)
-                .orElseThrow(() -> new RuntimeException("Loja não encontrada."));
+                .orElseThrow(() -> new RegraDeNegocioException("Loja não encontrada."));
 
         return vendaRepository.findByLojaId(lojaId)
                 .stream()
@@ -133,11 +134,11 @@ public class VendaServiceImpl implements VendaService {
 
     private void validarPagamento(CadastroVendaDTO cadastroVendaDTO) {
         if (cadastroVendaDTO == null) {
-            throw new RuntimeException("Os dados da venda são obrigatórios.");
+            throw new RegraDeNegocioException("Os dados da venda são obrigatórios.");
         }
 
         if (cadastroVendaDTO.getFormaPagamento() == null) {
-            throw new RuntimeException("A forma de pagamento é obrigatória.");
+            throw new RegraDeNegocioException("A forma de pagamento é obrigatória.");
         }
 
         FormaPagamento formaPagamento = cadastroVendaDTO.getFormaPagamento();
@@ -145,14 +146,14 @@ public class VendaServiceImpl implements VendaService {
         if (formaPagamento == FormaPagamento.BOLETO || formaPagamento == FormaPagamento.CREDITO_PARCELADO) {
             if (cadastroVendaDTO.getQuantidadeParcelas() == null
                     || cadastroVendaDTO.getQuantidadeParcelas() < 1) {
-                throw new RuntimeException(
+                throw new RegraDeNegocioException(
                         "A quantidade de parcelas é obrigatória para esta forma de pagamento.");
             }
         }
 
         if (formaPagamento == FormaPagamento.BOLETO
                 && cadastroVendaDTO.getPeriodicidade() == null) {
-            throw new RuntimeException("A periodicidade é obrigatória para boleto.");
+            throw new RegraDeNegocioException("A periodicidade é obrigatória para boleto.");
         }
     }
 
@@ -163,14 +164,14 @@ public class VendaServiceImpl implements VendaService {
                     || cadastroVendaDTO.getFormaPagamento() == FormaPagamento.CREDITO_PARCELADO;
 
             if (clienteObrigatorio) {
-                throw new RuntimeException("O cliente é obrigatório para esta venda.");
+                throw new RegraDeNegocioException("O cliente é obrigatório para esta venda.");
             }
 
             return null;
         }
 
         Cliente cliente = clienteRepository.findById(cadastroVendaDTO.getClienteId())
-                .orElseThrow(() -> new RuntimeException("Cliente não encontrado."));
+                .orElseThrow(() -> new RegraDeNegocioException("Cliente não encontrado."));
 
         validarClienteDaLoja(cliente, loja);
         return cliente;
@@ -179,7 +180,7 @@ public class VendaServiceImpl implements VendaService {
     private void validarClienteDaLoja(Cliente cliente, Loja loja) {
         if (cliente.getLoja() == null
                 || !cliente.getLoja().getId().equals(loja.getId())) {
-            throw new RuntimeException("O cliente não pertence à loja informada.");
+            throw new RegraDeNegocioException("O cliente não pertence à loja informada.");
         }
     }
 
@@ -190,19 +191,19 @@ public class VendaServiceImpl implements VendaService {
                 && !cadastroVendaDTO.getItensAtacado().isEmpty();
 
         if (!possuiItensVarejo && !possuiItensAtacado) {
-            throw new RuntimeException("A venda deve possuir pelo menos um item.");
+            throw new RegraDeNegocioException("A venda deve possuir pelo menos um item.");
         }
 
         if (possuiItensVarejo && possuiItensAtacado) {
-            throw new RuntimeException("A venda não pode misturar itens de varejo e atacado.");
+            throw new RegraDeNegocioException("A venda não pode misturar itens de varejo e atacado.");
         }
 
         if (loja.getTipo() == TipoLoja.VAREJO && !possuiItensVarejo) {
-            throw new RuntimeException("A loja varejista deve possuir itens de varejo.");
+            throw new RegraDeNegocioException("A loja varejista deve possuir itens de varejo.");
         }
 
         if (loja.getTipo() == TipoLoja.ATACADO && !possuiItensAtacado) {
-            throw new RuntimeException("A loja atacadista deve possuir itens de atacado.");
+            throw new RegraDeNegocioException("A loja atacadista deve possuir itens de atacado.");
         }
     }
 
@@ -213,7 +214,7 @@ public class VendaServiceImpl implements VendaService {
         for (CadastroItemVendaVarejoDTO itemDTO : cadastroVendaDTO.getItensVarejo()) {
             EstoqueTamanho estoqueTamanho = estoqueTamanhoRepository
                     .findById(itemDTO.getEstoqueTamanhoId())
-                    .orElseThrow(() -> new RuntimeException(
+                    .orElseThrow(() -> new RegraDeNegocioException(
                             "Estoque por tamanho não encontrado."));
 
             validarEstoqueDaLoja(estoqueTamanho.getEstoqueProduto(), loja, TipoEstoque.PAR);
@@ -230,7 +231,7 @@ public class VendaServiceImpl implements VendaService {
             EstoqueTamanho estoqueTamanho = estoques.get(entrada.getKey());
 
             if (estoqueTamanho.getQuantidade() < entrada.getValue()) {
-                throw new RuntimeException("Estoque insuficiente para o tamanho informado.");
+                throw new RegraDeNegocioException("Estoque insuficiente para o tamanho informado.");
             }
         }
 
@@ -270,7 +271,7 @@ public class VendaServiceImpl implements VendaService {
         for (CadastroItemVendaAtacadoDTO itemDTO : cadastroVendaDTO.getItensAtacado()) {
             EstoqueProduto estoqueProduto = estoqueProdutoRepository
                     .findById(itemDTO.getEstoqueProdutoId())
-                    .orElseThrow(() -> new RuntimeException(
+                    .orElseThrow(() -> new RegraDeNegocioException(
                             "Estoque de atacado não encontrado."));
 
             validarEstoqueDaLoja(estoqueProduto, loja, TipoEstoque.FICHA);
@@ -288,7 +289,7 @@ public class VendaServiceImpl implements VendaService {
 
             if (estoqueProduto.getQuantidadeFichas() == null
                     || estoqueProduto.getQuantidadeFichas() < entrada.getValue()) {
-                throw new RuntimeException("Quantidade de fichas insuficiente.");
+                throw new RegraDeNegocioException("Quantidade de fichas insuficiente.");
             }
         }
 
@@ -323,22 +324,22 @@ public class VendaServiceImpl implements VendaService {
             Loja loja,
             TipoEstoque tipoEstoque) {
         if (estoqueProduto == null || estoqueProduto.getProduto() == null) {
-            throw new RuntimeException("Estoque ou produto não encontrado.");
+            throw new RegraDeNegocioException("Estoque ou produto não encontrado.");
         }
 
         Produto produto = estoqueProduto.getProduto();
 
         if (produto.isExcluido()) {
-            throw new RuntimeException("Produto não encontrado.");
+            throw new RegraDeNegocioException("Produto não encontrado.");
         }
 
         if (produto.getLoja() == null
                 || !produto.getLoja().getId().equals(loja.getId())) {
-            throw new RuntimeException("O estoque não pertence à loja informada.");
+            throw new RegraDeNegocioException("O estoque não pertence à loja informada.");
         }
 
         if (estoqueProduto.getTipoEstoque() != tipoEstoque) {
-            throw new RuntimeException("O tipo de estoque não corresponde ao tipo da venda.");
+            throw new RegraDeNegocioException("O tipo de estoque não corresponde ao tipo da venda.");
         }
     }
 

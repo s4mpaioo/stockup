@@ -7,6 +7,7 @@ import br.com.stockup.dto.request.EditarEstoqueDTO;
 import br.com.stockup.dto.response.EstoqueProdutoResponseDTO;
 import br.com.stockup.enums.StatusProduto;
 import br.com.stockup.enums.TipoEstoque;
+import br.com.stockup.exception.RegraDeNegocioException;
 import br.com.stockup.model.EstoqueProduto;
 import br.com.stockup.model.EstoqueTamanho;
 import br.com.stockup.model.Produto;
@@ -36,7 +37,7 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
     public void cadastrarAtacado(CadastroEstoqueAtacadoDTO cadastroEstoqueAtacadoDTO) {
         validarCadastroAtacado(cadastroEstoqueAtacadoDTO);
 
-        Produto produto = produtoRepository.findByIdAndExcluidoFalse(cadastroEstoqueAtacadoDTO.getProdutoId()).orElseThrow(() -> new RuntimeException("Produto não encontrado."));
+        Produto produto = produtoRepository.findByIdAndExcluidoFalse(cadastroEstoqueAtacadoDTO.getProdutoId()).orElseThrow(() -> new RegraDeNegocioException("Produto não encontrado."));
 
         EstoqueProduto estoqueProduto = new EstoqueProduto();
 
@@ -61,7 +62,7 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
     public void cadastrarVarejo(CadastroEstoqueVarejoDTO cadastroEstoqueVarejoDTO) {
         validarCadastroVarejo(cadastroEstoqueVarejoDTO);
 
-        Produto produto = produtoRepository.findByIdAndExcluidoFalse(cadastroEstoqueVarejoDTO.getProdutoId()).orElseThrow(() -> new RuntimeException("Produto não encontrado."));
+        Produto produto = produtoRepository.findByIdAndExcluidoFalse(cadastroEstoqueVarejoDTO.getProdutoId()).orElseThrow(() -> new RegraDeNegocioException("Produto não encontrado."));
 
         EstoqueProduto estoqueProduto = new EstoqueProduto();
 
@@ -95,13 +96,13 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
 
     private void validarCadastroAtacado(CadastroEstoqueAtacadoDTO cadastroEstoqueAtacadoDTO) {
         if(cadastroEstoqueAtacadoDTO.getPrecoVenda().compareTo(cadastroEstoqueAtacadoDTO.getPrecoCusto()) <= 0) {
-            throw new RuntimeException("Preço de venda não pode ser menor ou igual ao preço de custo.");
+            throw new RegraDeNegocioException("Preço de venda não pode ser menor ou igual ao preço de custo.");
         }
     }
 
     private void validarCadastroVarejo(CadastroEstoqueVarejoDTO cadastroEstoqueVarejoDTO) {
         if (cadastroEstoqueVarejoDTO.getPrecoVenda().compareTo(cadastroEstoqueVarejoDTO.getPrecoCusto()) <= 0) {
-            throw new RuntimeException("O preço de venda não pode ser menor ou igual ao preço de custo.");
+            throw new RegraDeNegocioException("O preço de venda não pode ser menor ou igual ao preço de custo.");
         }
 
         validarQuantidadeTamanho(cadastroEstoqueVarejoDTO.getQuantidadePorTamanho());
@@ -111,11 +112,11 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
     @Transactional
     public void editarAtacado(EditarEstoqueDTO dto) {
         if (dto.getFicha() == null) {
-            throw new RuntimeException("A ficha é obrigatória para estoque de atacado.");
+            throw new RegraDeNegocioException("A ficha é obrigatória para estoque de atacado.");
         }
 
         if (dto.getQuantidadeFichas() == null) {
-            throw new RuntimeException("A quantidade de fichas é obrigatória para estoque de atacado.");
+            throw new RegraDeNegocioException("A quantidade de fichas é obrigatória para estoque de atacado.");
         }
 
         validarPrecos(dto.getPrecoCusto(), dto.getPrecoVenda());
@@ -125,12 +126,12 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
                                 dto.getProdutoId(),
                                 TipoEstoque.FICHA
                         )
-                        .orElseThrow(() -> new RuntimeException("Estoque de atacado não encontrado para o produto informado."));
+                        .orElseThrow(() -> new RegraDeNegocioException("Estoque de atacado não encontrado para o produto informado."));
 
         Produto produto = estoqueProduto.getProduto();
 
         if (produto.isExcluido()) {
-            throw new RuntimeException("Produto não encontrado.");
+            throw new RegraDeNegocioException("Produto não encontrado.");
         }
 
         estoqueProduto.setPrecoCusto(dto.getPrecoCusto());
@@ -151,11 +152,11 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
     @Transactional
     public void editarVarejo(EditarEstoqueDTO cadastroEstoqueDTO) {
         if (cadastroEstoqueDTO.getTamanho() == null) {
-            throw new RuntimeException("O tamanho é obrigatório para estoque.");
+            throw new RegraDeNegocioException("O tamanho é obrigatório para estoque.");
         }
 
         if (cadastroEstoqueDTO.getQuantidade() == null) {
-            throw new RuntimeException("A quantidade é obrigatória para o estoque.");
+            throw new RegraDeNegocioException("A quantidade é obrigatória para o estoque.");
         }
 
         validarPrecos(cadastroEstoqueDTO.getPrecoCusto(), cadastroEstoqueDTO.getPrecoVenda());
@@ -164,12 +165,12 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
                                 cadastroEstoqueDTO.getProdutoId(),
                                 TipoEstoque.PAR)
                         .orElseThrow(() ->
-                                new RuntimeException("Estoque não encontrado para o produto informado."));
+                                new RegraDeNegocioException("Estoque não encontrado para o produto informado."));
 
         Produto produto = estoqueProduto.getProduto();
 
         if(produto.isExcluido()) {
-            throw new RuntimeException("Produto não encontrado.");
+            throw new RegraDeNegocioException("Produto não encontrado.");
         }
 
         estoqueProduto.setPrecoCusto(cadastroEstoqueDTO.getPrecoCusto());
@@ -215,7 +216,7 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
 
     private void validarPrecos(BigDecimal precoCusto, BigDecimal precoVenda) {
         if (precoVenda.compareTo(precoCusto) <= 0) {
-            throw new RuntimeException("O preço de venda não pode ser menor ou igual ao preço de custo.");
+            throw new RegraDeNegocioException("O preço de venda não pode ser menor ou igual ao preço de custo.");
         }
     }
 
@@ -229,14 +230,14 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
             }
         }
         if(!possuiQuantidade){
-            throw new RuntimeException("Informe pelo menos um tamanho.");
+            throw new RegraDeNegocioException("Informe pelo menos um tamanho.");
         }
     }
 
     @Override
     @Transactional
     public List<EstoqueProdutoResponseDTO> buscarPorProduto(Long produtoId) {
-        Produto produto = produtoRepository.findByIdAndExcluidoFalse(produtoId).orElseThrow(() -> new RuntimeException("Produto não encontrado."));
+        Produto produto = produtoRepository.findByIdAndExcluidoFalse(produtoId).orElseThrow(() -> new RegraDeNegocioException("Produto não encontrado."));
 
         return estoqueProdutoRepository.findByProdutoId(produto.getId())
                 .stream()

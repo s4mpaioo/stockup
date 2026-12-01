@@ -3,6 +3,7 @@ package br.com.stockup.service.impl;
 import br.com.stockup.dto.request.*;
 import br.com.stockup.dto.response.LoginResponseDTO;
 import br.com.stockup.enums.PerfilUsuario;
+import br.com.stockup.exception.RegraDeNegocioException;
 import br.com.stockup.model.Loja;
 import br.com.stockup.model.Usuario;
 import br.com.stockup.model.CadastroUsuarioPendente;
@@ -41,7 +42,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     @Transactional
     public void cadastrar(CadastroUsuarioDTO cadastroUsuarioDTO) {
         if(usuarioRepository.existsByEmail(cadastroUsuarioDTO.getEmail())){
-            throw new RuntimeException("Email já cadastrado");
+            throw new RegraDeNegocioException("Email já cadastrado");
         }
 
         String codigo = gerarCodigo();
@@ -66,14 +67,14 @@ public class UsuarioServiceImpl implements UsuarioService {
     public void verificarEmail(VerificarEmailDTO verificarEmailDTO) {
         CadastroUsuarioPendente cadastroPendente = cadastroUsuarioPendenteRepository
                 .findByEmail(verificarEmailDTO.getEmail())
-                .orElseThrow(() -> new RuntimeException("Cadastro pendente não encontrado."));
+                .orElseThrow(() -> new RegraDeNegocioException("Cadastro pendente não encontrado."));
 
         if (LocalDateTime.now().isAfter(cadastroPendente.getExpiracaoCodigoVerificacao())) {
-            throw new RuntimeException("Código expirado.");
+            throw new RegraDeNegocioException("Código expirado.");
         }
 
         if (!cadastroPendente.getCodigoVerificacao().equals(verificarEmailDTO.getCodigo())) {
-            throw new RuntimeException("Código inválido.");
+            throw new RegraDeNegocioException("Código inválido.");
         }
 
         Usuario usuario = new Usuario();
@@ -103,13 +104,13 @@ public class UsuarioServiceImpl implements UsuarioService {
         Optional<Usuario> usuario = usuarioRepository.findByEmail(loginUsuarioDTO.getEmail());
 
         if (usuario.isEmpty()) {
-            throw new RuntimeException("Email inválido.");
+            throw new RegraDeNegocioException("Email inválido.");
         }
 
         Usuario usuarioEncontrado = usuario.get();
 
         if (!passwordEncoder.matches(loginUsuarioDTO.getSenha(), usuarioEncontrado.getSenha())) {
-            throw new RuntimeException("Email ou senha inválidos.");
+            throw new RegraDeNegocioException("Email ou senha inválidos.");
         }
 
         LoginResponseDTO loginResponseDTO = new LoginResponseDTO();
@@ -132,7 +133,7 @@ public class UsuarioServiceImpl implements UsuarioService {
     public void redefinirSenha(RedefinirSenhaDTO redefinirSenhaDTO) {
         Optional <Usuario> usuario = usuarioRepository.findByEmail(redefinirSenhaDTO.getEmail());
         if(usuario.isEmpty()) {
-            throw new RuntimeException("Email não encontrado.");
+            throw new RegraDeNegocioException("Email não encontrado.");
         }
 
         Usuario usuarioEncontrado = usuario.get();
@@ -151,21 +152,21 @@ public class UsuarioServiceImpl implements UsuarioService {
     public void validarCodigo(ValidarCodigoDTO validarCodigoDTO) {
         Optional<Usuario> usuario = usuarioRepository.findByEmail(validarCodigoDTO.getEmail());
         if (usuario.isEmpty()) {
-            throw new RuntimeException("Email não encontrado.");
+            throw new RegraDeNegocioException("Email não encontrado.");
         }
 
         Usuario usuarioEncontrado = usuario.get();
 
         if (usuarioEncontrado.getCodigoRecuperacao() == null || usuarioEncontrado.getExpiracaoCodigo() == null) {
-            throw new RuntimeException("Nenhum código de recuperação foi solicitado para este email.");
+            throw new RegraDeNegocioException("Nenhum código de recuperação foi solicitado para este email.");
         }
 
         if (LocalDateTime.now().isAfter(usuarioEncontrado.getExpiracaoCodigo())) {
-            throw new RuntimeException("Código expirado.");
+            throw new RegraDeNegocioException("Código expirado.");
         }
 
         if (!usuarioEncontrado.getCodigoRecuperacao().equals(validarCodigoDTO.getCodigo())) {
-            throw new RuntimeException("Código inválido.");
+            throw new RegraDeNegocioException("Código inválido.");
         }
     }
 
@@ -173,25 +174,25 @@ public class UsuarioServiceImpl implements UsuarioService {
     public void novaSenha(NovaSenhaDTO novaSenhaDTO) {
         Optional<Usuario> usuario = usuarioRepository.findByEmail(novaSenhaDTO.getEmail());
         if (usuario.isEmpty()) {
-            throw new RuntimeException("Email não encontrado.");
+            throw new RegraDeNegocioException("Email não encontrado.");
         }
 
         Usuario usuarioEncontrado = usuario.get();
 
         if (usuarioEncontrado.getCodigoRecuperacao() == null || usuarioEncontrado.getExpiracaoCodigo() == null) {
-            throw new RuntimeException("Nenhum código de recuperação foi solicitado para este email.");
+            throw new RegraDeNegocioException("Nenhum código de recuperação foi solicitado para este email.");
         }
 
         if (LocalDateTime.now().isAfter(usuarioEncontrado.getExpiracaoCodigo())) {
-            throw new RuntimeException("Código expirado.");
+            throw new RegraDeNegocioException("Código expirado.");
         }
 
         if (!usuarioEncontrado.getCodigoRecuperacao().equals(novaSenhaDTO.getCodigo())) {
-            throw new RuntimeException("Código inválido.");
+            throw new RegraDeNegocioException("Código inválido.");
         }
 
         if (!novaSenhaDTO.getNovaSenha().equals(novaSenhaDTO.getConfirmarSenha())) {
-            throw new RuntimeException("As senhas não coincidem.");
+            throw new RegraDeNegocioException("As senhas não coincidem.");
         }
 
         // Atualiza a senha com hash BCrypt
