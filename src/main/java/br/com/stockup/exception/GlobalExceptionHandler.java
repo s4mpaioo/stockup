@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<ErroResponseDTO> tratarRegraDeNegocio(RuntimeException exception) {
+    @ExceptionHandler(RegraDeNegocioException.class)
+    public ResponseEntity<ErroResponseDTO> tratarRegraDeNegocio(RegraDeNegocioException exception) {
         ErroResponseDTO erro = new ErroResponseDTO();
         erro.setStatus(HttpStatus.BAD_REQUEST.value());
         erro.setMensagem(exception.getMessage());

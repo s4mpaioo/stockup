@@ -5,6 +5,7 @@ import br.com.stockup.dto.request.EditarProdutoDTO;
 import br.com.stockup.dto.response.ProdutoResponseDTO;
 import br.com.stockup.enums.StatusProduto;
 import br.com.stockup.enums.TipoEstoque;
+import br.com.stockup.exception.RegraDeNegocioException;
 import br.com.stockup.model.EstoqueProduto;
 import br.com.stockup.model.EstoqueTamanho;
 import br.com.stockup.model.Loja;
@@ -32,10 +33,10 @@ public class ProdutoServiceImpl implements ProdutoService {
     @Override
     public void cadastrarProduto(CadastroProdutoDTO cadastroProdutoDTO) {
         Loja loja = lojaRepository.findById(cadastroProdutoDTO.getLojaId())
-                .orElseThrow(() -> new RuntimeException("Loja não encontrada."));
+                .orElseThrow(() -> new RegraDeNegocioException("Loja não encontrada."));
 
         if(produtoRepository.existsByReferenciaAndCorAndExcluidoFalse(cadastroProdutoDTO.getReferencia(), cadastroProdutoDTO.getCor())) {
-            throw new RuntimeException("Já existe um produto com esta referência e cor.");
+            throw new RegraDeNegocioException("Já existe um produto com esta referência e cor.");
         }
 
         Produto produto = criarProduto(cadastroProdutoDTO, loja);
@@ -64,7 +65,7 @@ public class ProdutoServiceImpl implements ProdutoService {
         Optional<Produto> produto = produtoRepository.findByIdAndExcluidoFalse(id);
 
         if (produto.isEmpty()) {
-            throw new RuntimeException("Produto não encontrado.");
+            throw new RegraDeNegocioException("Produto não encontrado.");
         }
 
         Produto produtoEncontrado = produto.get();
@@ -72,7 +73,7 @@ public class ProdutoServiceImpl implements ProdutoService {
         Optional<Produto> produtoReferencia = produtoRepository.findByReferenciaAndCorAndExcluidoFalse(editarProdutoDTO.getReferencia(), editarProdutoDTO.getCor());
 
         if (produtoReferencia.isPresent() && !produtoReferencia.get().getId().equals(id)) {
-            throw new RuntimeException("Já existe um produto com esta referência e cor.");
+            throw new RegraDeNegocioException("Já existe um produto com esta referência e cor.");
         }
 
         produtoEncontrado.setReferencia(editarProdutoDTO.getReferencia());
@@ -90,7 +91,7 @@ public class ProdutoServiceImpl implements ProdutoService {
     public void excluir(Long id) {
         Optional <Produto> produto = produtoRepository.findByIdAndExcluidoFalse(id);
         if (produto.isEmpty()) {
-            throw new  RuntimeException("Produto não encontrado.");
+            throw new RegraDeNegocioException("Produto não encontrado.");
         }
 
         Produto produtoEncontrado = produto.get();
@@ -140,7 +141,7 @@ public class ProdutoServiceImpl implements ProdutoService {
             if(estoque.getTipoEstoque() == TipoEstoque.PAR) {
                 for(EstoqueTamanho estoqueTamanho : estoque.getQuantidadePorTamanho()) {
                     if(estoqueTamanho.getQuantidade() != null && estoqueTamanho.getQuantidade() > 0) {
-                        throw new RuntimeException("Não é possível excluir um produto que possui em estoque.");
+                        throw new RegraDeNegocioException("Não é possível excluir um produto que possui em estoque.");
                     }
                 }
             }
@@ -150,7 +151,7 @@ public class ProdutoServiceImpl implements ProdutoService {
     private void validarProdutoAtacadoSemEstoque(Produto produto) {
         for(EstoqueProduto estoque : produto.getEstoques()) {
             if(estoque.getTipoEstoque() == TipoEstoque.FICHA && estoque.getQuantidadeFichas() > 0) {
-                throw new RuntimeException("Não é possível excluir um produto que possui em estoque.");
+                throw new RegraDeNegocioException("Não é possível excluir um produto que possui em estoque.");
             }
         }
     }
