@@ -1,18 +1,19 @@
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Observable, concat, last } from 'rxjs';
 import { EdicaoEstoque, EdicaoProduto, EstoqueProduto, Produto } from '../../core/api/dominio.models';
 import { LojaApi } from '../../core/api/loja-api.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { FICHAS, MODELOS, TAMANHOS } from '../../core/catalogo';
+import { FICHAS, MODELOS, TAMANHOS_EDICAO, padronizar } from '../../core/catalogo';
+import { NotificacoesService } from '../../core/notificacoes.service';
 import { num, rotuloFicha, rotuloTamanho } from '../../core/format';
 import { mensagemDeErro } from '../../core/http-error';
 
 interface LinhaTamanho {
   tamanho: string;
   quantidade: number | null;
-  original: number | null;
+  original: number;
 }
 
 interface Rascunho {
@@ -35,6 +36,7 @@ const inteiroValido = (v: number | null): v is number => v !== null && Number.is
 export class Produtos {
   private readonly api = inject(LojaApi);
   protected readonly auth = inject(AuthService);
+  private readonly avisos = inject(NotificacoesService);
 
   protected readonly modelos = MODELOS;
   protected readonly fichas = FICHAS;
@@ -68,13 +70,18 @@ export class Produtos {
   protected readonly estoques = signal<EstoqueProduto[]>([]);
   protected readonly rascunho = signal<Rascunho | null>(null);
   protected readonly abrindo = signal(false);
-  protected readonly etapa = signal<'formulario' | 'confirmar'>('formulario');
+  protected readonly etapa = signal<'formulario' | 'confirmar' | 'excluir'>('formulario');
   protected readonly vaiExcluir = signal(false);
   protected readonly salvando = signal(false);
   protected readonly erroEdicao = signal<string | null>(null);
-  protected novoTamanho = '';
 
   constructor() {
+    // a mensagem de sucesso some sozinha depois de 5 segundos
+    effect((limpar) => {
+      if (!this.sucesso()) return;
+      const tempo = setTimeout(() => this.sucesso.set(null), 5000);
+      limpar(() => clearTimeout(tempo));
+    });
     this.carregar();
   }
 
@@ -106,11 +113,10 @@ export class Produtos {
     this.sucesso.set(null);
     this.erroEdicao.set(null);
     this.etapa.set('formulario');
-    this.novoTamanho = '';
     this.rascunho.set(null);
     this.editando.set(p);
     this.abrindo.set(true);
-    this.dialogo().nativeElement.showModal();
+    if (!this.dialogo().nativeElement.open) this.dialogo().nativeElement.showModal();
     this.api.estoqueDoProduto(p.id).subscribe({
       next: (lista) => {
         if (this.editando() !== p) return;
@@ -133,6 +139,39 @@ export class Produtos {
     return lista.length === 1 ? lista[0] : null;
   }
 
+  /** Produto que ainda não tem nenhum estoque: o primeiro é cadastrado nesta mesma tela. */
+  protected semEstoque(): boolean {
+    return this.estoques().length === 0;
+  }
+
+  protected pedirExclusao(p: Produto): void {
+    this.sucesso.set(null);
+    this.erroEdicao.set(null);
+    this.etapa.set('excluir');
+    this.editando.set(p);
+    this.dialogo().nativeElement.showModal();
+  }
+
+  protected excluir(): void {
+    const p = this.editando();
+    if (!p || this.salvando()) return;
+    this.salvando.set(true);
+    this.erroEdicao.set(null);
+    this.api.excluirProduto(p.id).subscribe({
+      next: () => {
+        this.salvando.set(false);
+        this.sucesso.set(`${p.nome} foi excluído da lista.`);
+        this.dialogo().nativeElement.close();
+        this.carregar();
+        this.avisos.atualizar();
+      },
+      error: (e) => {
+        this.salvando.set(false);
+        this.erroEdicao.set(mensagemDeErro(e, 'Não foi possível excluir o produto.'));
+      },
+    });
+  }
+
   private criarRascunho(p: Produto): Rascunho {
     const e = this.estoqueEditavel();
     return {
@@ -144,21 +183,17 @@ export class Produtos {
       precoVenda: e?.precoVenda ?? null,
       ficha: e?.ficha ?? '',
       fichas: e?.quantidadeFichas ?? 0,
-      tamanhos: (e?.tamanhos ?? [])
-        .map((t) => ({ tamanho: t.tamanho, quantidade: t.quantidade, original: t.quantidade }))
-        .sort((a, b) => a.tamanho.localeCompare(b.tamanho)),
+      tamanhos: this.montarGrade(e),
     };
   }
 
-  protected tamanhosLivres(r: Rascunho): string[] {
-    return TAMANHOS.filter((t) => !r.tamanhos.some((l) => l.tamanho === t));
-  }
-
-  protected adicionarTamanho(r: Rascunho): void {
-    if (!this.novoTamanho) return;
-    r.tamanhos.push({ tamanho: this.novoTamanho, quantidade: 1, original: null });
-    r.tamanhos.sort((a, b) => a.tamanho.localeCompare(b.tamanho));
-    this.novoTamanho = '';
+  /** Do 33 ao 44, mais qualquer outra numeração que o produto já tenha (ex.: infantil). */
+  private montarGrade(e: EstoqueProduto | null): LinhaTamanho[] {
+    const atuais = new Map((e?.tamanhos ?? []).map((t) => [t.tamanho, t.quantidade]));
+    return [...new Set([...TAMANHOS_EDICAO, ...atuais.keys()])].sort().map((tamanho) => {
+      const original = atuais.get(tamanho) ?? 0;
+      return { tamanho, quantidade: original || null, original };
+    });
   }
 
   /** Total do produto depois da edição, somando também estoques que não estão sendo editados. */
@@ -167,7 +202,7 @@ export class Produtos {
     const outros = this.estoques()
       .filter((e) => e !== editado)
       .reduce((s, e) => s + (e.tipoEstoque === 'FICHA' ? (e.quantidadeFichas ?? 0) : (e.tamanhos ?? []).reduce((x, t) => x + t.quantidade, 0)), 0);
-    if (!editado) return outros;
+    if (!editado && !this.semEstoque()) return outros;
     return outros + (this.atacado() ? (r.fichas ?? 0) : r.tamanhos.reduce((s, t) => s + (t.quantidade ?? 0), 0));
   }
 
@@ -175,12 +210,14 @@ export class Produtos {
     const d = r.dados;
     if (![d.nome, d.marca, d.referencia, d.cor].every((c) => c.trim())) return 'Preencha nome, marca, referência e cor.';
     if (!inteiroValido(d.estoqueMinimo)) return 'Informe um estoque mínimo válido.';
-    if (!this.estoqueEditavel()) return null;
+    if (!this.estoqueEditavel() && !this.semEstoque()) return null;
+    if (this.semEstoque() && this.totalNovo(r) === 0 && !r.precoCusto && !r.precoVenda) return null;
     if (!r.precoCusto || r.precoCusto <= 0 || !r.precoVenda || r.precoVenda <= r.precoCusto) {
       return 'O preço de venda deve ser maior que o preço de custo.';
     }
-    const quantidades = this.atacado() ? [r.fichas] : r.tamanhos.map((t) => t.quantidade);
+    const quantidades = this.atacado() ? [r.fichas] : r.tamanhos.map((t) => t.quantidade ?? 0);
     if (!quantidades.every(inteiroValido)) return 'As quantidades devem ser números inteiros, a partir de zero.';
+    if (this.semEstoque() && this.totalNovo(r) === 0) return 'Informe a quantidade em estoque.';
     return null;
   }
 
@@ -206,13 +243,15 @@ export class Produtos {
       return mudou ? [{ ...base, ficha: r.ficha || null, quantidadeFichas: r.fichas! }] : [];
     }
 
-    let linhas = r.tamanhos.filter((t) => t.quantidade !== t.original);
-    if (!linhas.length && mudouPreco) linhas = r.tamanhos.slice(0, 1);
+    let linhas = r.tamanhos.filter((t) => (t.quantidade ?? 0) !== t.original);
+    if (!linhas.length && mudouPreco) {
+      linhas = r.tamanhos.filter((t) => e.tamanhos?.some((x) => x.tamanho === t.tamanho)).slice(0, 1);
+    }
     // O backend esconde o produto quando o total chega a zero. Enviar as maiores
     // quantidades primeiro evita um zero passageiro no meio da gravação.
     return [...linhas]
-      .sort((a, b) => b.quantidade! - a.quantidade!)
-      .map((t) => ({ ...base, tamanho: t.tamanho, quantidade: t.quantidade! }));
+      .sort((a, b) => (b.quantidade ?? 0) - (a.quantidade ?? 0))
+      .map((t) => ({ ...base, tamanho: t.tamanho, quantidade: t.quantidade ?? 0 }));
   }
 
   protected salvar(): void {
@@ -221,9 +260,20 @@ export class Produtos {
     if (!p || !r || this.salvando()) return;
     const tipo = this.atacado() ? 'atacado' : 'varejo';
     const passos: Observable<void>[] = [
-      this.api.editarProduto(p.id, r.dados),
+      this.api.editarProduto(p.id, { ...r.dados, referencia: padronizar(r.dados.referencia), cor: padronizar(r.dados.cor) }),
       ...this.edicoesDeEstoque(r).map((e) => this.api.editarEstoque(tipo, e)),
     ];
+    if (this.semEstoque() && this.totalNovo(r) > 0) {
+      const base = { produtoId: p.id, precoCusto: r.precoCusto!, precoVenda: r.precoVenda! };
+      passos.push(
+        this.api.cadastrarEstoque(
+          tipo,
+          this.atacado()
+            ? { ...base, ficha: r.ficha || null, quantidadeFichas: r.fichas! }
+            : { ...base, quantidadePorTamanho: r.tamanhos.filter((t) => t.quantidade).map((t) => ({ tamanho: t.tamanho, quantidade: t.quantidade! })) },
+        ),
+      );
+    }
     this.salvando.set(true);
     this.erroEdicao.set(null);
     // um por vez: cada edição depende do total deixado pela anterior
@@ -233,6 +283,7 @@ export class Produtos {
         this.sucesso.set(this.vaiExcluir() ? `${p.nome} foi excluído da lista.` : `${p.nome} foi atualizado.`);
         this.dialogo().nativeElement.close();
         this.carregar();
+        this.avisos.atualizar();
       },
       error: (e) => {
         this.salvando.set(false);

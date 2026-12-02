@@ -1,17 +1,15 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
 import { NovoEstoqueAtacado, NovoEstoqueVarejo } from '../../../core/api/dominio.models';
 import { LojaApi } from '../../../core/api/loja-api.service';
 import { AuthService } from '../../../core/auth/auth.service';
-import { FICHAS, MODELOS, TAMANHOS, paresDaFicha } from '../../../core/catalogo';
+import { FICHAS, MODELOS, TAMANHOS, padronizar, paresDaFicha } from '../../../core/catalogo';
 import { brl, num, porcento, rotuloFicha, rotuloTamanho } from '../../../core/format';
 import { mensagemDeErro } from '../../../core/http-error';
 
 /**
  * Cadastro de produto com o primeiro estoque. A parte do estoque muda com o tipo da loja.
- * Com `?produto=id`, os dados já existem e só o estoque é cadastrado.
  */
 @Component({
   selector: 'app-produto-novo',
@@ -30,8 +28,6 @@ export class ProdutoNovo {
   protected readonly fmt = { brl, num, porcento, rotuloFicha, rotuloTamanho };
   protected readonly atacado = computed(() => this.auth.tipoLoja() === 'ATACADO');
 
-  protected readonly carregando = signal(false);
-  protected readonly bloqueado = signal(false);
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
   /** Preenchido quando o produto já está salvo e falta só o estoque. */
@@ -43,40 +39,6 @@ export class ProdutoNovo {
   protected ficha = '';
   protected quantidadeFichas: number | null = null;
   protected readonly grade: Record<string, number | null> = {};
-
-  constructor() {
-    const parametro = inject(ActivatedRoute).snapshot.queryParamMap.get('produto');
-    if (parametro !== null) this.abrirExistente(Number(parametro));
-  }
-
-  private abrirExistente(id: number): void {
-    const lojaId = this.auth.lojaId();
-    if (!lojaId) return;
-    this.carregando.set(true);
-    forkJoin([this.api.produtos(lojaId), this.api.estoqueDoProduto(id)]).subscribe({
-      next: ([produtos, estoques]) => {
-        this.carregando.set(false);
-        const p = produtos.find((x) => x.id === id);
-        if (!p) {
-          this.bloquear('Produto não encontrado.');
-        } else if (estoques.length) {
-          this.bloquear('Este produto já tem estoque cadastrado. Altere a quantidade pelo lápis, na lista de produtos.');
-        } else {
-          this.dados = { nome: p.nome, marca: p.marca, referencia: p.referencia, cor: p.cor, modelo: p.modelo, descricao: p.descricao ?? '' };
-          this.produtoId.set(id);
-        }
-      },
-      error: (e) => {
-        this.carregando.set(false);
-        this.bloquear(mensagemDeErro(e, 'Não foi possível carregar o produto.'));
-      },
-    });
-  }
-
-  private bloquear(mensagem: string): void {
-    this.bloqueado.set(true);
-    this.erro.set(mensagem);
-  }
 
   protected linhas(): { tamanho: string; quantidade: number }[] {
     return TAMANHOS.map((tamanho) => ({ tamanho, quantidade: this.grade[tamanho] ?? 0 })).filter((l) => l.quantidade > 0);
@@ -140,8 +102,8 @@ export class ProdutoNovo {
       .cadastrarProduto({
         nome: d.nome.trim(),
         marca: d.marca.trim(),
-        referencia: d.referencia.trim(),
-        cor: d.cor.trim(),
+        referencia: padronizar(d.referencia),
+        cor: padronizar(d.cor),
         modelo: d.modelo,
         descricao: d.descricao.trim() || null,
         estoqueMinimo: 0,

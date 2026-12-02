@@ -1,6 +1,6 @@
 @if (semLoja()) {
   <div class="notice notice--info" role="status">
-    Nenhuma loja configurada. Informe a sua loja em “Configurar loja” para ver o painel.
+    Nenhuma loja configurada. Informe a sua loja em “Configurar loja” para ver o dashboard.
   </div>
 } @else {
   <!-- Filtro de período: uma linha, acima de tudo -->
@@ -27,22 +27,34 @@
     <div class="card skeleton-chart"><div class="skeleton" style="height: 240px"></div></div>
   } @else if (!temVendas()) {
     <section class="card vazio">
-      <img src="assets/brand/logo-stockup-dark.svg" width="150" height="47" alt="" />
+      <img [src]="'assets/brand/logo-stockup-' + (tema.tema() === 'escuro' ? 'light' : 'dark') + '.svg'" width="150" height="47" alt="" />
       <h2>Sua loja ainda não tem vendas</h2>
-      <p>Registre a primeira venda e o painel passa a mostrar faturamento, lucro e crediário automaticamente.</p>
+      <p>Registre a primeira venda e o dashboard passa a mostrar faturamento, lucro e crediário automaticamente.</p>
       <a class="btn btn--primary btn--lg" routerLink="/app/vendas/nova">Registrar primeira venda</a>
     </section>
   } @else {
     <!-- Indicadores -->
     <section class="kpis" aria-label="Indicadores do período">
       @for (k of kpis(); track k.rotulo) {
-        <article class="card kpi">
-          <h2 class="kpi__rotulo">{{ k.rotulo }}</h2>
+        <article class="card kpi" [class.kpi--alerta]="k.alerta">
+          <div class="kpi__topo">
+            <h2 class="kpi__rotulo">{{ k.rotulo }}</h2>
+            <span class="kpi__icone" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                @switch (k.icone) {
+                  @case ('faturamento') { <path d="M3 17V9M8 17V5M13 17v-6M18 17V3" /> }
+                  @case ('lucro') { <path d="m2.500 14 5-5 3.500 3.500L17.500 6M13 6h4.500v4.500" /> }
+                  @case ('dividas') { <path d="M3 5.500h14v10H3zM3 9h14M6 13h3" /> }
+                  @case ('ticket') { <path d="M3 4h2l2 9h8l2-6.500H6M8 16.500h.01M14 16.500h.01" /> }
+                }
+              </svg>
+            </span>
+          </div>
           <p class="kpi__valor">{{ k.valor }}</p>
           <p class="kpi__rodape">
             @if (k.variacao === null) {
               <span class="muted">Sem base de comparação</span>
-            } @else {
+            } @else if (k.variacao !== undefined) {
               <span class="delta" [class.sobe]="k.variacao > 0" [class.desce]="k.variacao < 0">
                 <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
                   @if (k.variacao >= 0) {
@@ -56,6 +68,12 @@
             }
           </p>
           <p class="kpi__ajuda">{{ k.ajuda }}</p>
+          @if (k.serie) {
+            <svg class="kpi__linha" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+              <polygon [attr.points]="'0,32 ' + k.serie + ' 100,32'" />
+              <polyline [attr.points]="k.serie" />
+            </svg>
+          }
         </article>
       }
     </section>
@@ -89,11 +107,11 @@
       <!-- Crediário -->
       <section class="card area-crediario">
         <div class="card__head">
-          <h2 class="card__title">Crediário a receber</h2>
+          <h2 class="card__title">Dívidas a receber</h2>
         </div>
         <div class="card__body">
           @if (erroCrediario()) {
-            <p class="muted">Não foi possível carregar o crediário agora.</p>
+            <p class="muted">Não foi possível carregar as dívidas agora.</p>
           } @else {
             <div class="cred-resumo">
               <div>
@@ -131,7 +149,7 @@
                 }
               </ul>
             } @else {
-              <p class="muted">Nenhuma parcela em aberto. 🎉</p>
+              <p class="muted">Nenhuma parcela em aberto.</p>
             }
           }
         </div>

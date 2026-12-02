@@ -39,7 +39,7 @@ export interface ItemBarra {
     .rotulo { font-weight: 600; }
     .valor { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .pct { margin-left: 4px; font-weight: 500; color: var(--app-muted); }
-    .trilho { height: 8px; border-radius: 999px; background: #eef1f7; overflow: hidden; }
+    .trilho { height: 8px; border-radius: 999px; background: var(--app-trilho); overflow: hidden; }
     .barra { height: 100%; min-width: 4px; border-radius: 999px; background: var(--app-primary); }
     .detalhe { display: block; margin-top: 4px; font-size: 12px; color: var(--app-muted); }
     .vazio { color: var(--app-muted); font-size: 14px; }

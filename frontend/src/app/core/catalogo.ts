@@ -15,5 +15,9 @@ export const MODELOS: [string, string][] = [
 ];
 export const FICHAS = ['F6', 'F8', 'F10', 'F12', 'F15', 'F18', 'F20', 'F24'];
 export const TAMANHOS = Array.from({ length: 27 }, (_, i) => `N${18 + i}`);
+/** Numeração mostrada ao editar o estoque: 33 ao 44. */
+export const TAMANHOS_EDICAO = TAMANHOS.slice(15);
+/** Padrão de referência e cor: maiúsculas e sem espaços sobrando. */
+export const padronizar = (texto: string) => texto.trim().replace(/\s+/g, ' ').toLocaleUpperCase('pt-BR');
 /** "F12" → 12 */
 export const paresDaFicha = (ficha: string) => Number(ficha.slice(1));

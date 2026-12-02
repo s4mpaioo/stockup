@@ -47,7 +47,7 @@ svg:focus-visible {
   min-width: 140px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--app-ink);
+  background: var(--app-realce);
   color: #fff;
   font-size: 12px;
   pointer-events: none;

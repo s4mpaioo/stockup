@@ -6,7 +6,7 @@
 
 <aside class="sidebar" [class.aberta]="menuAberto()" aria-label="Menu principal">
   <a class="sidebar__logo" routerLink="/app" (click)="fecharMenu()">
-    <img src="assets/brand/logo-stockup-light.svg" width="132" height="42" alt="StockUp — ir para o painel" />
+    <img [src]="'assets/brand/logo-stockup-' + (tema.tema() === 'escuro' ? 'light' : 'dark') + '.svg'" width="132" height="42" alt="StockUp — ir para o dashboard" />
   </a>
 
   <nav class="nav">
@@ -95,6 +95,52 @@
           <span class="rotulo-acao">Nova venda</span>
         </a>
       }
+      <button type="button" class="btn btn--ghost btn--icon" (click)="tema.alternar()"
+        [attr.aria-label]="tema.tema() === 'claro' ? 'Usar tema escuro' : 'Usar tema claro'"
+        [title]="tema.tema() === 'claro' ? 'Tema escuro' : 'Tema claro'">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          @if (tema.tema() === 'claro') {
+            <path d="M16.5 12A7 7 0 0 1 8 3.5a7 7 0 1 0 8.5 8.5Z" />
+          } @else {
+            <circle cx="10" cy="10" r="3.5" />
+            <path d="M10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M4.3 15.7l1.1-1.1M14.6 5.4l1.1-1.1" />
+          }
+        </svg>
+      </button>
+      <div #sino class="sino">
+        <button type="button" class="btn btn--ghost btn--icon" (click)="avisosAbertos.set(!avisosAbertos())"
+          [attr.aria-expanded]="avisosAbertos()" [attr.aria-label]="'Notificações, ' + avisos.naoLidas() + ' não lidas'">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 8.5a5 5 0 0 1 10 0c0 4 1.5 5 1.5 5h-13S5 12.500 5 8.5ZM8.300 16.500a2 2 0 0 0 3.400 0" />
+          </svg>
+          @if (avisos.naoLidas(); as n) {
+            <span class="sino__num" aria-hidden="true">{{ n > 99 ? '99+' : n }}</span>
+          }
+        </button>
+        @if (avisosAbertos()) {
+          <section class="avisos" aria-label="Notificações">
+            <div class="avisos__topo">
+              <h2>Notificações</h2>
+              @if (avisos.naoLidas()) {
+                <button type="button" class="avisos__lidas" (click)="avisos.marcarTodas()">Marcar como lidas</button>
+              }
+            </div>
+            @if (avisos.falhou()) {
+              <p class="avisos__vazio">Não foi possível carregar todos os avisos.</p>
+            }
+            @for (n of avisos.itens(); track n.id) {
+              <a class="aviso" [class.lida]="avisos.foiLida(n.id)" [routerLink]="n.rota" (click)="avisosAbertos.set(false)">
+                <span class="aviso__cor" [class.estoque]="n.tipo === 'estoque'" aria-hidden="true"></span>
+                <span><span class="aviso__titulo">{{ n.titulo }}</span><span class="aviso__texto">{{ n.texto }}</span></span>
+              </a>
+            } @empty {
+              @if (!avisos.falhou()) {
+                <p class="avisos__vazio">Nenhum aviso por enquanto.</p>
+              }
+            }
+          </section>
+        }
+      </div>
       <span class="avatar" [title]="auth.usuario()?.nome ?? ''" aria-hidden="true">{{ iniciais() }}</span>
     </div>
   </header>

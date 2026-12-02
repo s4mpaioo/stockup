@@ -81,7 +81,7 @@
 }
 .resultado:hover {
   border-color: var(--app-primary);
-  background: #f8faff;
+  background: var(--app-hover);
 }
 .resultado__nome {
   grid-area: nome;
@@ -127,7 +127,7 @@
 .aviso-varejo code {
   padding: 1px 4px;
   border-radius: 4px;
-  background: rgba(29, 78, 216, 0.1);
+  background: var(--app-primary-soft);
   font-size: 12px;
 }
 .estoque__preco {
@@ -164,7 +164,7 @@
 .tamanho:disabled {
   cursor: not-allowed;
   background: var(--app-bg);
-  color: #98a1b3;
+  color: var(--app-muted);
 }
 .tamanho__num {
   font-size: 16px;
@@ -249,7 +249,7 @@
   background: var(--app-bg);
 }
 .stepper button:disabled {
-  color: #b5bfd3;
+  color: var(--app-muted);
   cursor: not-allowed;
 }
 .stepper span {

@@ -4,6 +4,7 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { Divida, Parcela, Venda } from '../../core/api/dominio.models';
 import { LojaApi } from '../../core/api/loja-api.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { TemaService } from '../../core/tema.service';
 import { FORMAS, STATUS_VENDA, brl, brlCurto, data, dataCurta, dataHora, dataLonga, num, porcento } from '../../core/format';
 import { mensagemDeErro } from '../../core/http-error';
 import { BarrasHorizontais, ItemBarra } from '../../shared/charts/barras-horizontais';
@@ -14,7 +15,10 @@ type Periodo = '7' | '30' | '90' | 'mes';
 interface Kpi {
   rotulo: string;
   valor: string;
-  variacao: number | null; // fração: 0.12 = +12%
+  icone: 'faturamento' | 'lucro' | 'dividas' | 'ticket';
+  variacao?: number | null; // fração: 0.12 = +12%; ausente = não compara
+  serie?: string; // linha do minigráfico
+  alerta?: boolean;
   ajuda: string;
 }
 
@@ -31,6 +35,8 @@ const chaveDia = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}
 export class Dashboard {
   private readonly api = inject(LojaApi);
   protected readonly auth = inject(AuthService);
+
+  protected readonly tema = inject(TemaService);
 
   protected readonly fmt = { brl, brlCurto, num, dataCurta, dataHora, porcento };
   protected readonly formas = FORMAS;
@@ -64,6 +70,7 @@ export class Dashboard {
     }
     this.carregando.set(true);
     this.erro.set(null);
+    this.erroCrediario.set(false);
     forkJoin({
       vendas: this.api.vendas(lojaId),
       // o crediário não pode derrubar o painel inteiro se falhar
@@ -126,14 +133,34 @@ export class Dashboard {
     const ticket = atual.length ? fat / atual.length : 0;
     const ticketAnt = ant.length ? fatAnt / ant.length : 0;
     const varia = (a: number, b: number) => (b > 0 ? (a - b) / b : null);
+    const cred = this.crediario();
     const margem = fat > 0 ? luc / fat : 0;
     return [
-      { rotulo: 'Faturamento', valor: brl(fat), variacao: varia(fat, fatAnt), ajuda: 'Soma das vendas concluídas, já com desconto.' },
-      { rotulo: 'Lucro', valor: brl(luc), variacao: varia(luc, lucAnt), ajuda: `Margem de ${porcento(margem)} sobre o faturamento.` },
-      { rotulo: 'Vendas', valor: num(atual.length), variacao: varia(atual.length, ant.length), ajuda: 'Quantidade de vendas concluídas.' },
-      { rotulo: 'Ticket médio', valor: brl(ticket), variacao: varia(ticket, ticketAnt), ajuda: 'Faturamento dividido pelo número de vendas.' },
+      { rotulo: 'Faturamento', icone: 'faturamento', valor: brl(fat), variacao: varia(fat, fatAnt), serie: this.linha('valorTotal'), ajuda: `${num(atual.length)} ${atual.length === 1 ? 'venda concluída' : 'vendas concluídas'} no período.` },
+      { rotulo: 'Lucro', icone: 'lucro', valor: brl(luc), variacao: varia(luc, lucAnt), serie: this.linha('lucro'), ajuda: `Margem de ${porcento(margem)} sobre o faturamento.` },
+      {
+        rotulo: 'Dívidas a receber',
+        icone: 'dividas',
+        valor: this.erroCrediario() ? '—' : brl(cred.aReceber),
+        alerta: cred.qtdAtrasadas > 0,
+        ajuda: this.erroCrediario() ? 'Não foi possível carregar.' : cred.qtdAtrasadas ? `${brl(cred.atrasado)} em atraso.` : 'Nenhuma parcela em atraso.',
+      },
+      { rotulo: 'Ticket médio', icone: 'ticket', valor: brl(ticket), variacao: varia(ticket, ticketAnt), ajuda: 'Valor médio de cada venda.' },
     ];
   });
+
+  /** Pontos (100×32) do minigráfico de um indicador. */
+  private linha(k: 'valorTotal' | 'lucro'): string {
+    const { inicio, dias } = this.intervalo();
+    const total = new Array<number>(dias).fill(0);
+    for (const v of this.noPeriodo()) {
+      const i = Math.round((inicioDoDia(v.quando).getTime() - inicio.getTime()) / DIA);
+      if (i >= 0 && i < dias) total[i] += v[k] ?? 0;
+    }
+    const min = Math.min(0, ...total);
+    const faixa = Math.max(...total, 0) - min || 1;
+    return total.map((t, i) => `${((i / Math.max(1, dias - 1)) * 100).toFixed(1)},${(30 - ((t - min) / faixa) * 28).toFixed(1)}`).join(' ');
+  }
 
   protected readonly serieDiaria = computed<PontoBarra[]>(() => {
     const { inicio, dias } = this.intervalo();

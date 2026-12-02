@@ -1,90 +1,83 @@
-@if (carregando()) {
-  <div class="skeleton" style="height: 240px"></div>
-} @else if (bloqueado()) {
-  <div class="notice notice--erro" role="alert">{{ erro() }}</div>
-  <a class="btn btn--ghost" routerLink="/app/produtos">Voltar para produtos</a>
-} @else {
-  <form (ngSubmit)="salvar()" novalidate>
-    <section class="card bloco" aria-labelledby="t-dados">
-      <h2 id="t-dados" class="card__title">Dados do produto</h2>
-      <div class="grade">
-        <div><label class="label" for="n-nome">Nome *</label><input id="n-nome" name="nome" class="input" [disabled]="produtoId() !== null" [(ngModel)]="dados.nome" /></div>
-        <div><label class="label" for="n-marca">Marca *</label><input id="n-marca" name="marca" class="input" [disabled]="produtoId() !== null" [(ngModel)]="dados.marca" /></div>
-        <div><label class="label" for="n-ref">Referência *</label><input id="n-ref" name="referencia" class="input" [disabled]="produtoId() !== null" [(ngModel)]="dados.referencia" /></div>
-        <div><label class="label" for="n-cor">Cor *</label><input id="n-cor" name="cor" class="input" [disabled]="produtoId() !== null" [(ngModel)]="dados.cor" /></div>
-        <div>
-          <label class="label" for="n-modelo">Modelo *</label>
-          <select id="n-modelo" name="modelo" class="select" [disabled]="produtoId() !== null" [(ngModel)]="dados.modelo">
-            <option value="">Selecione</option>
-            @for (m of modelos; track m[0]) { <option [value]="m[0]">{{ m[1] }}</option> }
-          </select>
-        </div>
-        <div><label class="label" for="n-desc">Descrição (opcional)</label><input id="n-desc" name="descricao" class="input" maxlength="500" [disabled]="produtoId() !== null" [(ngModel)]="dados.descricao" /></div>
+<form (ngSubmit)="salvar()" novalidate>
+  <section class="card bloco" aria-labelledby="t-dados">
+    <h2 id="t-dados" class="card__title">Dados do produto</h2>
+    <div class="grade">
+      <div><label class="label" for="n-nome">Nome *</label><input id="n-nome" name="nome" class="input" [disabled]="produtoId() !== null" [(ngModel)]="dados.nome" /></div>
+      <div><label class="label" for="n-marca">Marca *</label><input id="n-marca" name="marca" class="input" [disabled]="produtoId() !== null" [(ngModel)]="dados.marca" /></div>
+      <div><label class="label" for="n-ref">Referência *</label><input id="n-ref" name="referencia" class="input maiusculo" [disabled]="produtoId() !== null" [(ngModel)]="dados.referencia" /></div>
+      <div><label class="label" for="n-cor">Cor *</label><input id="n-cor" name="cor" class="input maiusculo" [disabled]="produtoId() !== null" [(ngModel)]="dados.cor" /></div>
+      <div>
+        <label class="label" for="n-modelo">Modelo *</label>
+        <select id="n-modelo" name="modelo" class="select" [disabled]="produtoId() !== null" [(ngModel)]="dados.modelo">
+          <option value="">Selecione</option>
+          @for (m of modelos; track m[0]) { <option [value]="m[0]">{{ m[1] }}</option> }
+        </select>
       </div>
-    </section>
+      <div><label class="label" for="n-desc">Descrição (opcional)</label><input id="n-desc" name="descricao" class="input" maxlength="500" [disabled]="produtoId() !== null" [(ngModel)]="dados.descricao" /></div>
+    </div>
+  </section>
 
-    <section class="card bloco" aria-labelledby="t-estoque">
-      <h2 id="t-estoque" class="card__title">{{ atacado() ? 'Fichas e preços' : 'Preços e numeração' }}</h2>
-      <div class="grade">
-        @if (atacado()) {
-          <div><label class="label" for="n-qtd">Quantidade de fichas *</label><input id="n-qtd" name="quantidadeFichas" class="input" type="number" min="1" placeholder="0" [(ngModel)]="quantidadeFichas" /></div>
-        }
-        <div><label class="label" for="n-custo">Valor pago por {{ atacado() ? 'ficha' : 'par' }} (R$) *</label><input id="n-custo" name="custo" class="input" type="number" min="0" step="0.01" placeholder="0,00" [(ngModel)]="precoCusto" /></div>
-        <div><label class="label" for="n-venda">Preço de venda por {{ atacado() ? 'ficha' : 'par' }} (R$) *</label><input id="n-venda" name="venda" class="input" type="number" min="0" step="0.01" placeholder="0,00" [(ngModel)]="precoVenda" /></div>
-        @if (atacado()) {
+  <section class="card bloco" aria-labelledby="t-estoque">
+    <h2 id="t-estoque" class="card__title">{{ atacado() ? 'Fichas e preços' : 'Preços e numeração' }}</h2>
+    <div class="grade">
+      @if (atacado()) {
+        <div><label class="label" for="n-qtd">Quantidade de fichas *</label><input id="n-qtd" name="quantidadeFichas" class="input" type="number" min="1" placeholder="0" [(ngModel)]="quantidadeFichas" /></div>
+      }
+      <div><label class="label" for="n-custo">Valor pago por {{ atacado() ? 'ficha' : 'par' }} (R$) *</label><input id="n-custo" name="custo" class="input" type="number" min="0" step="0.01" placeholder="0,00" [(ngModel)]="precoCusto" /></div>
+      <div><label class="label" for="n-venda">Preço de venda por {{ atacado() ? 'ficha' : 'par' }} (R$) *</label><input id="n-venda" name="venda" class="input" type="number" min="0" step="0.01" placeholder="0,00" [(ngModel)]="precoVenda" /></div>
+      @if (atacado()) {
+        <div>
+          <label class="label" for="n-ficha">Pares por ficha (opcional)</label>
+          <select id="n-ficha" name="ficha" class="select" [(ngModel)]="ficha">
+            <option value="">Não informar</option>
+            @for (f of fichas; track f) { <option [value]="f">{{ fmt.rotuloFicha(f) }}</option> }
+          </select>
+          <p class="hint">Só para calcular o valor de cada par.</p>
+        </div>
+      }
+    </div>
+
+    @if (!atacado()) {
+      <div class="numeracao__topo">
+        <h3 class="numeracao__titulo">Grade de numeração</h3>
+        <span class="muted" aria-live="polite">{{ linhas().length }} tamanhos · {{ fmt.num(totalPares()) }} pares</span>
+      </div>
+      <div class="numeracao">
+        @for (t of tamanhos; track t) {
           <div>
-            <label class="label" for="n-ficha">Pares por ficha (opcional)</label>
-            <select id="n-ficha" name="ficha" class="select" [(ngModel)]="ficha">
-              <option value="">Não informar</option>
-              @for (f of fichas; track f) { <option [value]="f">{{ fmt.rotuloFicha(f) }}</option> }
-            </select>
-            <p class="hint">Só para calcular o valor de cada par.</p>
+            <label [for]="'g-' + t">{{ fmt.rotuloTamanho(t) }}</label>
+            <input [id]="'g-' + t" [name]="t" class="input" type="number" min="0" placeholder="0" [(ngModel)]="grade[t]" />
           </div>
         }
       </div>
-
-      @if (!atacado()) {
-        <div class="numeracao__topo">
-          <h3 class="numeracao__titulo">Grade de numeração</h3>
-          <span class="muted" aria-live="polite">{{ linhas().length }} tamanhos · {{ fmt.num(totalPares()) }} pares</span>
-        </div>
-        <div class="numeracao">
-          @for (t of tamanhos; track t) {
-            <div>
-              <label [for]="'g-' + t">{{ fmt.rotuloTamanho(t) }}</label>
-              <input [id]="'g-' + t" [name]="t" class="input" type="number" min="0" placeholder="0" [(ngModel)]="grade[t]" />
-            </div>
-          }
-        </div>
-      }
-
-      @if (calculo(); as c) {
-        <dl class="calculo">
-          @if (atacado()) {
-            <div><dt>Lucro por ficha</dt><dd>{{ fmt.brl(c.lucroFicha) }}</dd></div>
-          }
-          @if (atacado() && ficha) {
-            <div><dt>Custo por par</dt><dd>{{ fmt.brl(c.custoPar) }}</dd></div>
-            <div><dt>Venda por par</dt><dd>{{ fmt.brl(c.vendaPar) }}</dd></div>
-          }
-          @if (!atacado() || ficha) {
-            <div><dt>Lucro por par</dt><dd>{{ fmt.brl(c.lucroPar) }}</dd></div>
-          }
-          <div><dt>Lucro sobre o custo</dt><dd>{{ fmt.porcento(c.margem) }}</dd></div>
-          <div><dt>Total investido</dt><dd>{{ fmt.brl(c.investido) }}</dd></div>
-          <div><dt>Lucro se vender tudo</dt><dd>{{ fmt.brl(c.lucroTotal) }}</dd></div>
-        </dl>
-      }
-    </section>
-
-    @if (erro(); as e) {
-      <div class="notice notice--erro" role="alert">{{ e }}</div>
     }
-    <div class="acoes">
-      <a class="btn btn--ghost" routerLink="/app/produtos">Cancelar</a>
-      <button type="submit" class="btn btn--primary" [disabled]="salvando()">
-        {{ salvando() ? 'Salvando…' : produtoId() !== null ? 'Salvar estoque' : 'Cadastrar produto' }}
-      </button>
-    </div>
-  </form>
-}
+
+    @if (calculo(); as c) {
+      <dl class="calculo">
+        @if (atacado()) {
+          <div><dt>Lucro por ficha</dt><dd>{{ fmt.brl(c.lucroFicha) }}</dd></div>
+        }
+        @if (atacado() && ficha) {
+          <div><dt>Custo por par</dt><dd>{{ fmt.brl(c.custoPar) }}</dd></div>
+          <div><dt>Venda por par</dt><dd>{{ fmt.brl(c.vendaPar) }}</dd></div>
+        }
+        @if (!atacado() || ficha) {
+          <div><dt>Lucro por par</dt><dd>{{ fmt.brl(c.lucroPar) }}</dd></div>
+        }
+        <div><dt>Lucro sobre o custo</dt><dd>{{ fmt.porcento(c.margem) }}</dd></div>
+        <div><dt>Total investido</dt><dd>{{ fmt.brl(c.investido) }}</dd></div>
+        <div><dt>Lucro se vender tudo</dt><dd>{{ fmt.brl(c.lucroTotal) }}</dd></div>
+      </dl>
+    }
+  </section>
+
+  @if (erro(); as e) {
+    <div class="notice notice--erro" role="alert">{{ e }}</div>
+  }
+  <div class="acoes">
+    <a class="btn btn--ghost" routerLink="/app/produtos">Cancelar</a>
+    <button type="submit" class="btn btn--primary" [disabled]="salvando()">
+      {{ salvando() ? 'Salvando…' : produtoId() !== null ? 'Salvar estoque' : 'Cadastrar produto' }}
+    </button>
+  </div>
+</form>

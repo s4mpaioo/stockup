@@ -24,8 +24,8 @@
   border-color: var(--app-primary);
 }
 .chip.ativo {
-  background: var(--app-ink);
-  border-color: var(--app-ink);
+  background: var(--app-realce);
+  border-color: var(--app-realce);
   color: #fff;
 }
 .filtros__nota {
@@ -41,7 +41,53 @@
   gap: 16px;
 }
 .kpi {
-  padding: 18px 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 190px;
+  padding: 20px 20px 48px;
+  overflow: hidden;
+  background: radial-gradient(circle at 100% 0, var(--app-primary-soft), transparent 55%) var(--app-surface);
+}
+.kpi::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #1d4ed8, #15c6f2);
+}
+.kpi--alerta::before {
+  background: linear-gradient(90deg, #dc2626, #f59e0b);
+}
+.kpi__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kpi__icone {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #1d4ed8, #0e7fb8);
+  color: #fff;
+}
+.kpi__linha {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 40px;
+}
+.kpi__linha polyline {
+  fill: none;
+  stroke: var(--app-primary);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.kpi__linha polygon {
+  fill: var(--app-primary);
+  opacity: 0.12;
 }
 .kpi__rotulo {
   margin: 0;

@@ -56,9 +56,9 @@ export const routes: Routes = [
       },
       {
         path: '',
-        title: 'Painel · StockUp',
+        title: 'Dashboard · StockUp',
         canActivate: [lojaGuard],
-        data: { titulo: 'Painel', subtitulo: 'Como sua loja está indo' },
+        data: { titulo: 'Dashboard', subtitulo: 'Como sua loja está indo' },
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {

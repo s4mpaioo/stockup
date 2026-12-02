@@ -47,6 +47,10 @@ export class LojaApi {
     return this.http.put<void>(`${this.api}/produtos/${id}`, dados);
   }
 
+  excluirProduto(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/produtos/${id}`);
+  }
+
   editarEstoque(tipo: 'varejo' | 'atacado', dados: EdicaoEstoque): Observable<void> {
     return this.http.put<void>(`${this.api}/estoque/${tipo}`, dados);
   }

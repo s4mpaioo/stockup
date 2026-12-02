@@ -1,8 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { NotificacoesService } from '../../core/notificacoes.service';
+import { TemaService } from '../../core/tema.service';
 
 interface ItemMenu {
   rota: string;
@@ -20,14 +22,36 @@ interface ItemMenu {
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',
-  host: { class: 'app-theme' },
+  host: {
+    class: 'app-theme',
+    '(document:click)': 'clicouFora($event)',
+    '(document:keydown.escape)': 'avisosAbertos.set(false)',
+  },
 })
 export class AppShell {
   protected readonly auth = inject(AuthService);
+  protected readonly tema = inject(TemaService);
+  protected readonly avisos = inject(NotificacoesService);
   private readonly router = inject(Router);
+  private readonly sino = viewChild.required<ElementRef<HTMLElement>>('sino');
+  protected readonly avisosAbertos = signal(false);
+
+  constructor() {
+    this.avisos.atualizar();
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.avisos.atualizar());
+  }
+
+  protected clicouFora(evento: Event): void {
+    if (!this.sino().nativeElement.contains(evento.target as Node)) this.avisosAbertos.set(false);
+  }
 
   protected readonly menu: ItemMenu[] = [
-    { rota: '/app', rotulo: 'Painel', icone: 'painel', exato: true },
+    { rota: '/app', rotulo: 'Dashboard', icone: 'painel', exato: true },
     { rota: '/app/produtos', rotulo: 'Produtos', icone: 'produtos', exato: false },
     { rota: '/app/vendas', rotulo: 'Vendas', icone: 'vendas', exato: false },
   ];
