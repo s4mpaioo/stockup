@@ -1,4 +1,23 @@
 <main class="auth" [class.auth--recuperacao]="variante() === 'recuperacao'">
+  <!-- Animação sobre o globo da imagem de fundo (mesmas coordenadas: 1920×1200) -->
+  <div class="auth__fundo" aria-hidden="true">
+    <svg class="auth__globo" viewBox="0 0 1920 1200" fill="none">
+      <defs>
+        <radialGradient id="su-brilho">
+          <stop offset="0" stop-color="#7ff3ff" stop-opacity="0.9" />
+          <stop offset="1" stop-color="#15c6f2" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <circle class="aura" cx="653" cy="210" r="330" fill="url(#su-brilho)" />
+      @for (d of linhas; track d; let i = $index) {
+        <path class="luz" [attr.d]="d" pathLength="100" [style.animation-delay.s]="i * -1.3" [style.animation-duration.s]="6 + (i % 4)" />
+      }
+      @for (p of pontos; track $index; let i = $index) {
+        <circle class="pulso" [attr.cx]="p[0]" [attr.cy]="p[1]" [attr.r]="p[2] * 2.4" fill="url(#su-brilho)" [style.animation-delay.s]="i * -0.7" />
+      }
+    </svg>
+  </div>
+
   <div class="auth__column">
     @if (hero(); as h) {
       <header class="auth__hero">

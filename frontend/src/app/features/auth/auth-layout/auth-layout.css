@@ -1,5 +1,6 @@
 /* Fundo: imagem do Figma (76824 1), alinhada ao topo como no frame 1920×1080. */
 .auth {
+  position: relative;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -29,7 +30,59 @@
   }
 }
 
+/* Animação do globo: o desenho segue o mesmo corte do fundo (cover, topo) */
+.auth__fundo {
+  --corte: 0.5;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+.auth__globo {
+  --largura: max(100cqw, 160cqh);
+  position: absolute;
+  top: 0;
+  left: calc((100cqw - var(--largura)) * var(--corte));
+  width: var(--largura);
+  height: auto;
+  aspect-ratio: 1.6;
+}
+.aura {
+  opacity: 0.1;
+  animation: globo-aura 7s ease-in-out infinite alternate;
+}
+.pulso {
+  opacity: 0.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: globo-pulso 4.5s ease-in-out infinite;
+}
+.luz {
+  stroke: #a5f6ff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 5 115;
+  stroke-dashoffset: 6;
+  opacity: 0.85;
+  animation: globo-luz 8s linear infinite;
+}
+@keyframes globo-aura {
+  to { opacity: 0.32; }
+}
+@keyframes globo-pulso {
+  50% { opacity: 0.95; transform: scale(1.35); }
+}
+@keyframes globo-luz {
+  to { stroke-dashoffset: -114; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura, .pulso, .luz { animation: none; }
+  .luz { display: none; }
+}
+
 .auth__column {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -146,6 +199,9 @@
     justify-content: center;
     padding: 32px 16px;
     background-position: 30% top;
+  }
+  .auth__fundo {
+    --corte: 0.3;
   }
   .auth__column {
     align-items: stretch;
