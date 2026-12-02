@@ -124,13 +124,16 @@ public class ProdutoServiceImpl implements ProdutoService {
     }
 
     @Override
-    public List<ProdutoResponseDTO> listarProdutos(StatusProduto status) {
+    public List<ProdutoResponseDTO> listarProdutos(Long lojaId, StatusProduto status) {
+        lojaRepository.findById(lojaId)
+                .orElseThrow(() -> new RegraDeNegocioException("Loja não encontrada."));
+
         List<Produto> produtos;
 
         if(status == null) {
-            produtos = produtoRepository.findByExcluidoFalse();
+            produtos = produtoRepository.findByLojaIdAndExcluidoFalse(lojaId);
         } else {
-            produtos = produtoRepository.findByExcluidoFalseAndStatus(status);
+            produtos = produtoRepository.findByLojaIdAndExcluidoFalseAndStatus(lojaId, status);
         }
 
         return produtos.stream()
