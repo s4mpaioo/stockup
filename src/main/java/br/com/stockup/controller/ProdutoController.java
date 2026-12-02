@@ -21,8 +21,8 @@ public class ProdutoController {
     }
 
     @PostMapping("/cadastro")
-    public void cadastrar(@Valid @RequestBody CadastroProdutoDTO cadastroProdutoDTO) {
-        produtoService.cadastrarProduto(cadastroProdutoDTO);
+    public ProdutoResponseDTO cadastrar(@Valid @RequestBody CadastroProdutoDTO cadastroProdutoDTO) {
+        return produtoService.cadastrarProduto(cadastroProdutoDTO);
     }
 
     @PutMapping("/{id}")

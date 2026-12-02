@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface ProdutoService {
 
-    void cadastrarProduto(CadastroProdutoDTO cadastroProdutoDTO);
+    ProdutoResponseDTO cadastrarProduto(CadastroProdutoDTO cadastroProdutoDTO);
 
     void editar(Long id, EditarProdutoDTO editarProdutoDTO);
 
