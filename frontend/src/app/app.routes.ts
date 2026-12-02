@@ -62,6 +62,20 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        path: 'produtos',
+        title: 'Produtos · StockUp',
+        canActivate: [lojaGuard],
+        data: { titulo: 'Produtos', subtitulo: 'Produtos e estoque da loja' },
+        loadComponent: () => import('./features/produtos/produtos').then((m) => m.Produtos),
+      },
+      {
+        path: 'produtos/novo',
+        title: 'Cadastrar produto · StockUp',
+        canActivate: [lojaGuard],
+        data: { titulo: 'Cadastrar produto', subtitulo: 'Dados, preços e estoque', acaoNovaVenda: false },
+        loadComponent: () => import('./features/produtos/produto-novo/produto-novo').then((m) => m.ProdutoNovo),
+      },
+      {
         path: 'vendas',
         title: 'Vendas · StockUp',
         canActivate: [lojaGuard],

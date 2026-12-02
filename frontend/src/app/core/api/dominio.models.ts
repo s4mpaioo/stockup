@@ -70,6 +70,52 @@ export interface Produto {
   status: StatusProduto;
   estoqueMinimo: number;
   descricao: string | null;
+  /** Soma de todos os tamanhos (pares) ou de fichas. */
+  quantidadeTotal: number;
+  /** Varejo: até 3 pares. Atacado: até 2 fichas. Calculado no backend. */
+  estoqueBaixo: boolean;
+}
+
+/** EditarProdutoDTO */
+export interface EdicaoProduto {
+  referencia: string;
+  nome: string;
+  marca: string;
+  modelo: string;
+  cor: string;
+  estoqueMinimo: number;
+  descricao: string | null;
+}
+
+/** CadastroProdutoDTO */
+export interface NovoProduto extends EdicaoProduto {
+  lojaId: number;
+}
+
+interface NovoEstoque {
+  produtoId: number;
+  precoCusto: number;
+  precoVenda: number;
+}
+/** CadastroEstoqueVarejoDTO: preços por par. */
+export interface NovoEstoqueVarejo extends NovoEstoque {
+  quantidadePorTamanho: { tamanho: string; quantidade: number }[];
+}
+/** CadastroEstoqueAtacadoDTO: preços por ficha. */
+export interface NovoEstoqueAtacado extends NovoEstoque {
+  ficha: string | null;
+  quantidadeFichas: number;
+}
+
+/** EditarEstoqueDTO: varejo usa tamanho/quantidade; atacado usa ficha/quantidadeFichas. */
+export interface EdicaoEstoque {
+  produtoId: number;
+  precoCusto: number;
+  precoVenda: number;
+  tamanho?: string;
+  quantidade?: number;
+  ficha?: string | null;
+  quantidadeFichas?: number;
 }
 
 /**

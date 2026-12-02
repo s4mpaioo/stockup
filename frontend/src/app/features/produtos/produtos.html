@@ -1,0 +1,177 @@
+@if (sucesso(); as s) {
+  <div class="notice notice--ok" role="status">{{ s }}</div>
+}
+
+@if (faltaEstoque) {
+  <div class="notice aviso" role="status">
+    Produto cadastrado, mas o estoque ainda não foi salvo. Encontre o produto na lista e clique em "Adicionar estoque".
+  </div>
+}
+
+<section class="card filtros" aria-label="Filtros">
+  <div class="busca">
+    <label class="label" for="p-busca">Buscar</label>
+    <input id="p-busca" class="input" type="search" placeholder="Nome, marca, referência ou cor"
+      [ngModel]="busca()" (ngModelChange)="busca.set($event)" />
+  </div>
+  <label class="check">
+    <input type="checkbox" [ngModel]="soAtencao()" (ngModelChange)="soAtencao.set($event)" />
+    Só produtos em atenção ({{ fmt.num(emAtencao()) }})
+  </label>
+  <a class="btn btn--primary" routerLink="/app/produtos/novo">Cadastrar produto</a>
+</section>
+
+@if (erro(); as e) {
+  <div class="notice notice--erro" role="alert">
+    <span>{{ e }}</span>
+    <button type="button" class="btn btn--ghost" (click)="carregar()">Tentar de novo</button>
+  </div>
+} @else {
+  <section class="card tabela-wrap">
+    <table class="tabela">
+      <caption class="visually-hidden">Produtos da loja</caption>
+      <thead>
+        <tr>
+          <th scope="col">Produto</th>
+          <th scope="col">Referência</th>
+          <th scope="col">Cor</th>
+          <th scope="col" class="num">Estoque</th>
+          <th scope="col">Situação</th>
+          <th scope="col"><span class="visually-hidden">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (carregando()) {
+          @for (i of [1, 2, 3]; track i) {
+            <tr><td colspan="6"><div class="skeleton" style="height: 18px"></div></td></tr>
+          }
+        } @else {
+          @for (p of visiveis(); track p.id) {
+            <tr [class.atencao]="p.estoqueBaixo">
+              <td><strong>{{ p.nome }}</strong><span class="muted"> · {{ p.marca }}</span></td>
+              <td>{{ p.referencia }}</td>
+              <td>{{ p.cor }}</td>
+              <td class="num">{{ quantidade(p) }}</td>
+              <td>
+                @if (p.quantidadeTotal === 0) {
+                  <span class="badge badge--aviso">Sem estoque</span>
+                } @else if (p.estoqueBaixo) {
+                  <span class="badge badge--aviso">Estoque baixo</span>
+                } @else {
+                  <span class="badge badge--ok">Em estoque</span>
+                }
+              </td>
+              <td class="num">
+                @if (p.quantidadeTotal === 0) {
+                  <a class="btn btn--ghost" routerLink="/app/produtos/novo" [queryParams]="{ produto: p.id }" [attr.aria-label]="'Adicionar estoque de ' + p.nome">Adicionar estoque</a>
+                }
+                <button type="button" class="btn btn--ghost btn--icon" (click)="editar(p)" [attr.aria-label]="'Editar ' + p.nome">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="m10.5 2.5 3 3-8 8H2.5v-3l8-8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vazio">Nenhum produto encontrado.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </section>
+}
+
+<dialog #dialogo class="dialogo" aria-labelledby="d-titulo" (cancel)="aoCancelar($event)" (close)="aoFechar()">
+  @if (etapa() === 'confirmar') {
+    <h2 id="d-titulo" class="titulo">
+      {{ vaiExcluir() ? 'Deseja realmente excluir este produto?' : 'Deseja salvar as alterações?' }}
+    </h2>
+    @if (vaiExcluir()) {
+      <div class="notice aviso" role="alert">
+        O estoque de {{ editando()?.nome }} ficará zerado. O produto sairá da lista e, para vendê-lo de novo, será preciso cadastrá-lo outra vez.
+      </div>
+    } @else {
+      <p>Tem certeza de que deseja alterar {{ editando()?.nome }}?</p>
+    }
+    <div class="acoes">
+      <button type="button" class="btn btn--ghost" [disabled]="salvando()" (click)="etapa.set('formulario')">Voltar</button>
+      <button type="button" class="btn" [class.btn--primary]="!vaiExcluir()" [class.perigo]="vaiExcluir()" [disabled]="salvando()" (click)="salvar()">
+        {{ salvando() ? 'Salvando…' : vaiExcluir() ? 'Sim, excluir' : 'Sim, salvar' }}
+      </button>
+    </div>
+  } @else {
+    <h2 id="d-titulo" class="titulo">Editar produto</h2>
+    @if (erroEdicao(); as e) {
+      <div class="notice notice--erro" role="alert">{{ e }}</div>
+    }
+    @if (abrindo()) {
+      <div class="skeleton" style="height: 200px"></div>
+    }
+    @if (rascunho(); as r) {
+      <form id="form-produto" (ngSubmit)="pedirConfirmacao()" novalidate>
+        <div class="grade">
+          <div><label class="label" for="e-nome">Nome</label><input id="e-nome" name="nome" class="input" [(ngModel)]="r.dados.nome" /></div>
+          <div><label class="label" for="e-marca">Marca</label><input id="e-marca" name="marca" class="input" [(ngModel)]="r.dados.marca" /></div>
+          <div><label class="label" for="e-ref">Referência</label><input id="e-ref" name="referencia" class="input" [(ngModel)]="r.dados.referencia" /></div>
+          <div><label class="label" for="e-cor">Cor</label><input id="e-cor" name="cor" class="input" [(ngModel)]="r.dados.cor" /></div>
+          <div>
+            <label class="label" for="e-modelo">Modelo</label>
+            <select id="e-modelo" name="modelo" class="select" [(ngModel)]="r.dados.modelo">
+              @for (m of modelos; track m[0]) { <option [value]="m[0]">{{ m[1] }}</option> }
+            </select>
+          </div>
+          <div class="inteira"><label class="label" for="e-desc">Descrição (opcional)</label><input id="e-desc" name="descricao" class="input" maxlength="500" [(ngModel)]="r.dados.descricao" /></div>
+        </div>
+
+        @if (estoqueEditavel()) {
+          <h3 class="subtitulo">Estoque</h3>
+          <div class="grade">
+            <div><label class="label" for="e-custo">Preço de custo (R$)</label><input id="e-custo" name="custo" class="input" type="number" min="0" step="0.01" [(ngModel)]="r.precoCusto" /></div>
+            <div><label class="label" for="e-venda">Preço de venda (R$)</label><input id="e-venda" name="venda" class="input" type="number" min="0" step="0.01" [(ngModel)]="r.precoVenda" /></div>
+            @if (atacado()) {
+              <div>
+                <label class="label" for="e-ficha">Pares por ficha (opcional)</label>
+                <select id="e-ficha" name="ficha" class="select" [(ngModel)]="r.ficha">
+                  <option value="">Não informar</option>
+                  @for (f of fichas; track f) { <option [value]="f">{{ fmt.rotuloFicha(f) }}</option> }
+                </select>
+              </div>
+              <div><label class="label" for="e-qtd">Quantidade de fichas</label><input id="e-qtd" name="fichas" class="input" type="number" min="0" [(ngModel)]="r.fichas" /></div>
+            }
+          </div>
+          @if (!atacado()) {
+            <div class="tamanhos">
+              @for (t of r.tamanhos; track t.tamanho) {
+                <div>
+                  <label class="label" [for]="'e-' + t.tamanho">Nº {{ fmt.rotuloTamanho(t.tamanho) }}</label>
+                  <input [id]="'e-' + t.tamanho" [name]="t.tamanho" class="input" type="number" min="0" [(ngModel)]="t.quantidade" />
+                </div>
+              }
+            </div>
+            <div class="novo">
+              <div>
+                <label class="label" for="e-novo">Outro tamanho</label>
+                <select id="e-novo" name="novo" class="select" [(ngModel)]="novoTamanho">
+                  <option value="">Escolha</option>
+                  @for (t of tamanhosLivres(r); track t) { <option [value]="t">{{ fmt.rotuloTamanho(t) }}</option> }
+                </select>
+              </div>
+              <button type="button" class="btn btn--ghost" [disabled]="!novoTamanho" (click)="adicionarTamanho(r)">Adicionar</button>
+            </div>
+          }
+          <p class="total">Total: <strong>{{ fmt.num(totalNovo(r)) }} {{ atacado() ? 'ficha(s)' : 'par(es)' }}</strong></p>
+        } @else if (estoques().length) {
+          <div class="notice aviso">O estoque deste produto não pode ser editado aqui, porque não corresponde ao tipo da loja ou está duplicado.</div>
+        } @else {
+          <div class="notice aviso">Este produto ainda não tem estoque. Use "Adicionar estoque" na lista.</div>
+        }
+      </form>
+    }
+    <div class="acoes">
+      <button type="button" class="btn btn--ghost" (click)="fechar()">Cancelar</button>
+      @if (rascunho()) {
+        <button type="submit" form="form-produto" class="btn btn--primary">Salvar</button>
+      }
+    </div>
+  }
+</dialog>

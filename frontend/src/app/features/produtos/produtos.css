@@ -1,0 +1,34 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+.filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; padding: 16px 20px; }
+.busca { flex: 1 1 240px; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer; }
+.tabela-wrap { padding: 6px; }
+.tabela tbody tr.atencao,
+.tabela tbody tr.atencao:hover { background: var(--st-aviso-bg); }
+.atencao .badge--aviso { color: #713f12; background: #fde68a; }
+.atencao .muted { color: var(--app-ink); }
+.vazio { padding: 40px 14px !important; text-align: center; color: var(--app-muted); }
+.notice .btn { margin-left: auto; }
+.aviso { background: var(--st-aviso-bg); color: #713f12; }
+.dialogo {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+  color: var(--app-ink);
+}
+.dialogo::backdrop { background: rgba(15, 27, 61, 0.5); }
+.titulo { margin: 0 0 16px; font-size: 20px; }
+.subtitulo { margin: 22px 0 12px; font-size: 15px; }
+.dialogo > .notice { margin-bottom: 16px; }
+form .notice { margin-top: 18px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.inteira { grid-column: 1 / -1; }
+.tamanhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; margin-top: 16px; }
+.novo { display: flex; align-items: flex-end; gap: 10px; margin-top: 14px; }
+.total { margin: 16px 0 0; }
+.acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.perigo { background: var(--st-erro); color: #fff; }

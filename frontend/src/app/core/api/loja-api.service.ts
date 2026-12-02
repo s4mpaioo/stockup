@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Cliente, Divida, EstoqueProduto, NovaVenda, Produto, Venda } from './dominio.models';
+import { Cliente, Divida, EdicaoEstoque, EdicaoProduto, EstoqueProduto, NovaVenda, NovoEstoqueAtacado, NovoEstoqueVarejo, NovoProduto, Produto, Venda } from './dominio.models';
 
 /** Acesso aos endpoints de domínio. Um método por endpoint do backend. */
 @Injectable({ providedIn: 'root' })
@@ -28,6 +28,27 @@ export class LojaApi {
 
   buscarProdutos(termo: string): Observable<Produto[]> {
     return this.http.get<Produto[]>(`${this.api}/produtos/buscar`, { params: new HttpParams().set('termo', termo) });
+  }
+
+  produtos(lojaId: number): Observable<Produto[]> {
+    return this.http.get<Produto[]>(`${this.api}/produtos/listar-produtos`, { params: { lojaId } });
+  }
+
+  /** O backend ainda responde sem corpo (null); passará a devolver o produto com o id. */
+  cadastrarProduto(dados: NovoProduto): Observable<{ id: number } | null> {
+    return this.http.post<{ id: number } | null>(`${this.api}/produtos/cadastro`, dados);
+  }
+
+  cadastrarEstoque(tipo: 'varejo' | 'atacado', dados: NovoEstoqueVarejo | NovoEstoqueAtacado): Observable<void> {
+    return this.http.post<void>(`${this.api}/estoque/${tipo}`, dados);
+  }
+
+  editarProduto(id: number, dados: EdicaoProduto): Observable<void> {
+    return this.http.put<void>(`${this.api}/produtos/${id}`, dados);
+  }
+
+  editarEstoque(tipo: 'varejo' | 'atacado', dados: EdicaoEstoque): Observable<void> {
+    return this.http.put<void>(`${this.api}/estoque/${tipo}`, dados);
   }
 
   estoqueDoProduto(produtoId: number): Observable<EstoqueProduto[]> {

@@ -7,7 +7,7 @@ import { AuthService } from '../../core/auth/auth.service';
 interface ItemMenu {
   rota: string;
   rotulo: string;
-  icone: 'painel' | 'vendas';
+  icone: 'painel' | 'produtos' | 'vendas';
   exato: boolean;
 }
 
@@ -28,6 +28,7 @@ export class AppShell {
 
   protected readonly menu: ItemMenu[] = [
     { rota: '/app', rotulo: 'Painel', icone: 'painel', exato: true },
+    { rota: '/app/produtos', rotulo: 'Produtos', icone: 'produtos', exato: false },
     { rota: '/app/vendas', rotulo: 'Vendas', icone: 'vendas', exato: false },
   ];
 
