@@ -15,7 +15,6 @@ public class CadastroEstoqueAtacadoDTO {
     @NotNull
     private Long produtoId;
 
-    @NotNull
     private Ficha ficha;
 
     @NotNull

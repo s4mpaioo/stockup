@@ -1,6 +1,7 @@
 package br.com.stockup.repository;
 
 import br.com.stockup.enums.StatusProduto;
+import br.com.stockup.model.Loja;
 import br.com.stockup.model.Produto;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,11 +14,11 @@ import java.util.Optional;
 @Repository
 public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 
-    boolean existsByReferenciaAndCorAndExcluidoFalse(String referencia, String cor);
+    boolean existsByLojaAndReferenciaAndCorAndExcluidoFalse(Loja loja, String referencia, String cor);
 
     Optional<Produto> findByIdAndExcluidoFalse(Long id);
 
-    Optional<Produto> findByReferenciaAndCorAndExcluidoFalse(String referencia, String cor);
+    Optional<Produto> findByLojaAndReferenciaAndCorAndExcluidoFalse(Loja loja, String referencia, String cor);
 
     List<Produto> findByExcluidoFalse();
 

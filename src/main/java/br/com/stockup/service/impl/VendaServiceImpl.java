@@ -360,6 +360,10 @@ public class VendaServiceImpl implements VendaService {
 
             produto.setStatus(
                     possuiEstoque ? StatusProduto.EM_ESTOQUE : StatusProduto.ESGOTADO);
+
+            if (!possuiEstoque) {
+                produto.setExcluido(true);
+            }
         }
     }
 

@@ -31,17 +31,19 @@ public class ProdutoServiceImpl implements ProdutoService {
     }
 
     @Override
-    public void cadastrarProduto(CadastroProdutoDTO cadastroProdutoDTO) {
+    public ProdutoResponseDTO cadastrarProduto(CadastroProdutoDTO cadastroProdutoDTO) {
         Loja loja = lojaRepository.findById(cadastroProdutoDTO.getLojaId())
                 .orElseThrow(() -> new RegraDeNegocioException("Loja não encontrada."));
 
-        if(produtoRepository.existsByReferenciaAndCorAndExcluidoFalse(cadastroProdutoDTO.getReferencia(), cadastroProdutoDTO.getCor())) {
-            throw new RegraDeNegocioException("Já existe um produto com esta referência e cor.");
+        if(produtoRepository.existsByLojaAndReferenciaAndCorAndExcluidoFalse(loja, cadastroProdutoDTO.getReferencia(), cadastroProdutoDTO.getCor())) {
+            throw new RegraDeNegocioException("Já existe um produto com esta referência e cor nesta loja.");
         }
 
         Produto produto = criarProduto(cadastroProdutoDTO, loja);
 
-        produtoRepository.save(produto);
+        Produto produtoSalvo = produtoRepository.save(produto);
+
+        return new ProdutoResponseDTO(produtoSalvo);
     }
 
     private Produto criarProduto(CadastroProdutoDTO cadastroProdutoDTO, Loja loja) {
@@ -70,10 +72,10 @@ public class ProdutoServiceImpl implements ProdutoService {
 
         Produto produtoEncontrado = produto.get();
 
-        Optional<Produto> produtoReferencia = produtoRepository.findByReferenciaAndCorAndExcluidoFalse(editarProdutoDTO.getReferencia(), editarProdutoDTO.getCor());
+        Optional<Produto> produtoReferencia = produtoRepository.findByLojaAndReferenciaAndCorAndExcluidoFalse(produtoEncontrado.getLoja(), editarProdutoDTO.getReferencia(), editarProdutoDTO.getCor());
 
         if (produtoReferencia.isPresent() && !produtoReferencia.get().getId().equals(id)) {
-            throw new RegraDeNegocioException("Já existe um produto com esta referência e cor.");
+            throw new RegraDeNegocioException("Já existe um produto com esta referência e cor nesta loja.");
         }
 
         produtoEncontrado.setReferencia(editarProdutoDTO.getReferencia());

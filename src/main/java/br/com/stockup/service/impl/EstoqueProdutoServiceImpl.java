@@ -111,10 +111,6 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
     @Override
     @Transactional
     public void editarAtacado(EditarEstoqueDTO dto) {
-        if (dto.getFicha() == null) {
-            throw new RegraDeNegocioException("A ficha é obrigatória para estoque de atacado.");
-        }
-
         if (dto.getQuantidadeFichas() == null) {
             throw new RegraDeNegocioException("A quantidade de fichas é obrigatória para estoque de atacado.");
         }
@@ -143,6 +139,10 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
             produto.setStatus(StatusProduto.EM_ESTOQUE);
         } else {
             produto.setStatus(StatusProduto.ESGOTADO);
+        }
+
+        if (produto.calcularQuantidadeTotal() == 0) {
+            produto.setExcluido(true);
         }
 
         estoqueProdutoRepository.save(estoqueProduto);
@@ -209,6 +209,10 @@ public class EstoqueProdutoServiceImpl implements EstoqueProdutoService {
             produto.setStatus(StatusProduto.EM_ESTOQUE);
         } else {
             produto.setStatus(StatusProduto.ESGOTADO);
+        }
+
+        if (produto.calcularQuantidadeTotal() == 0) {
+            produto.setExcluido(true);
         }
 
         estoqueProdutoRepository.save(estoqueProduto);

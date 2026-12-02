@@ -46,4 +46,14 @@ public class EstoqueProduto {
 
     @OneToMany(mappedBy = "estoqueProduto", cascade = CascadeType.ALL)
     private List<EstoqueTamanho> quantidadePorTamanho = new ArrayList<>();
+
+    public int calcularQuantidade() {
+        if (tipoEstoque == TipoEstoque.FICHA) {
+            return quantidadeFichas == null ? 0 : quantidadeFichas;
+        }
+
+        return quantidadePorTamanho.stream()
+                .mapToInt(EstoqueTamanho::getQuantidade)
+                .sum();
+    }
 }

@@ -64,4 +64,10 @@ public class Produto {
 
     @OneToMany(mappedBy = "produto", cascade = CascadeType.ALL)
     private List<EstoqueProduto> estoques = new ArrayList<>();
+
+    public int calcularQuantidadeTotal() {
+        return estoques.stream()
+                .mapToInt(EstoqueProduto::calcularQuantidade)
+                .sum();
+    }
 }
