@@ -44,8 +44,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 190px;
-  padding: 20px 20px 48px;
+  padding: 20px;
   overflow: hidden;
   background: radial-gradient(circle at 100% 0, var(--app-primary-soft), transparent 55%) var(--app-surface);
 }
@@ -73,22 +72,6 @@
   background: linear-gradient(135deg, #1d4ed8, #0e7fb8);
   color: #fff;
 }
-.kpi__linha {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: 40px;
-}
-.kpi__linha polyline {
-  fill: none;
-  stroke: var(--app-primary);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-.kpi__linha polygon {
-  fill: var(--app-primary);
-  opacity: 0.12;
-}
 .kpi__rotulo {
   margin: 0;
   font-size: 13px;
@@ -100,7 +83,6 @@
   font-size: clamp(22px, 2.1vw, 28px);
   font-weight: 700;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .kpi__rodape {
@@ -134,97 +116,83 @@
   color: var(--st-erro);
 }
 
-/* Grade principal */
+/* Gráficos */
 .grade {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  grid-template-areas:
-    'grafico formas'
-    'ultimas crediario';
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
   gap: 16px;
   align-items: start;
 }
-.area-grafico { grid-area: grafico; }
-.area-formas { grid-area: formas; }
-.area-crediario { grid-area: crediario; }
-.area-ultimas { grid-area: ultimas; }
-
-/* Crediário */
-.cred-resumo {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid var(--app-line);
-}
-.cred-resumo__rotulo {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--app-muted);
-}
-.cred-resumo__valor {
-  margin: 4px 0 6px;
-  font-size: 20px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.cred-resumo__valor.alerta {
-  color: var(--st-erro);
-}
-.parcelas {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.parcela {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--app-line);
-}
-.parcela:last-child {
-  border-bottom: 0;
-}
-.parcela__cliente {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-.parcela__info {
-  margin: 2px 0 0;
-  font-size: 12.5px;
-  color: var(--app-muted);
-}
-.parcela__dir {
+.lado {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  gap: 16px;
+  min-width: 0;
 }
-.parcela__valor {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Últimas vendas */
-.area-ultimas .tabela-wrap {
-  padding: 8px 6px 8px;
-}
-.ver-todas {
-  font-size: 13px;
-  font-weight: 600;
-}
-.id {
-  font-weight: 700;
-}
-.data {
-  display: block;
+.nota {
   font-size: 12px;
+  color: var(--app-muted);
 }
-.forte {
+.divida {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.rosca {
+  flex: none;
+  width: 124px;
+}
+.rosca circle {
+  fill: none;
+  stroke-width: 13;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+.rosca__dia {
+  stroke: var(--serie-1);
+}
+.rosca__atraso {
+  stroke: var(--grafico-atraso);
+}
+.rosca__pct {
+  fill: var(--app-ink);
+  font-size: 20px;
   font-weight: 700;
+}
+.rosca__txt {
+  fill: var(--app-muted);
+  font-size: 10.5px;
+}
+.divida__lista {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.divida__lista div + div {
+  margin-top: 14px;
+}
+.divida__lista dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+.divida__lista dd {
+  margin: 3px 0 0 18px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.cor {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.cor--dia {
+  background: var(--serie-1);
+}
+.cor--atraso {
+  background: var(--grafico-atraso);
 }
 
 /* Estado vazio */
@@ -259,7 +227,6 @@
   }
   .grade {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'grafico' 'formas' 'crediario' 'ultimas';
   }
 }
 @media (max-width: 520px) {

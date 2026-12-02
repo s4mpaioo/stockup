@@ -319,6 +319,10 @@ button:focus-visible {
   --app-trilho: #eef1f7;
   --app-trilho-2: #f6f8fc;
   --app-excluir: #d97777;
+  /* Gráficos (contraste e daltonismo conferidos) */
+  --serie-1: #1d4ed8;
+  --serie-2: #0d9488;
+  --grafico-atraso: #dc2626;
 
   --side-bg: #ffffff;
   --side-ink: #0f1b3d;
@@ -364,6 +368,9 @@ button:focus-visible {
   --app-trilho: #16305f;
   --app-trilho-2: #1d3b73;
   --app-excluir: #e89a9a;
+  --serie-1: #3f83f8;
+  --serie-2: #0fa37f;
+  --grafico-atraso: #e5565b;
   --side-bg: #0a1938;
   --side-ink: #ffffff;
   --side-muted: #c3cfe2;
@@ -596,3 +603,25 @@ button:focus-visible {
 .notice--erro { background: var(--st-erro-bg); color: var(--st-erro); }
 .notice--ok { background: var(--st-ok-bg); color: var(--st-ok); }
 .notice--info { background: var(--app-primary-soft); color: var(--app-primary); }
+
+/* Janela */
+.dialogo {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+  color: var(--app-ink);
+}
+.dialogo::backdrop { background: rgba(15, 27, 61, 0.5); backdrop-filter: blur(4px); }
+.dialogo .titulo { margin: 0 0 16px; font-size: 20px; }
+
+/* Mensagem de sucesso: some em 5 segundos */
+.toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 48px); padding: 14px 18px 14px 14px; overflow: hidden; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-surface); color: var(--app-ink); font-size: 14px; font-weight: 600; box-shadow: 0 14px 36px rgba(7, 20, 46, 0.24); animation: toast-entra 0.25s ease-out; }
+.toast::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--st-ok); transform-origin: left; animation: toast-tempo 5s linear forwards; }
+.toast__icone { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--st-ok-bg); color: var(--st-ok); }
+@keyframes toast-entra { from { opacity: 0; transform: translateY(12px); } }
+@keyframes toast-tempo { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .toast::after { display: none; } }

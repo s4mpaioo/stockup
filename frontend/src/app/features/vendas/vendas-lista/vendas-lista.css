@@ -21,25 +21,51 @@
   flex: 0 0 auto;
 }
 .resumo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-  padding: 0 4px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
 }
 .resumo__item {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 18px 20px;
+}
+.resumo__item > div {
+  min-width: 0;
+}
+.resumo__icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1d4ed8, #0e7fb8);
+  color: #fff;
+}
+.resumo__item p {
+  margin: 0;
 }
 .resumo__rotulo {
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--app-muted);
 }
-.resumo__valor {
-  font-size: 20px;
+.resumo__item .resumo__valor {
+  margin: 3px 0 2px;
+  font-size: 23px;
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.resumo__nota {
+  font-size: 12px;
+  color: var(--app-muted);
 }
 .tabela-wrap {
+  position: relative;
   padding: 6px;
 }
 .forte {

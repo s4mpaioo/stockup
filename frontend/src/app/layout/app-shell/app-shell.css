@@ -185,6 +185,9 @@
 .sino {
   position: relative;
 }
+.sino > .btn {
+  position: relative;
+}
 .sino__num {
   position: absolute;
   top: -5px;

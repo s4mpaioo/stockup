@@ -7,18 +7,6 @@
 .vazio { padding: 40px 14px !important; text-align: center; color: var(--app-muted); }
 .notice .btn { margin-left: auto; }
 .aviso { background: var(--st-aviso-bg); color: var(--st-aviso); }
-.dialogo {
-  width: min(640px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
-  padding: 24px;
-  overflow-y: auto;
-  border: 0;
-  border-radius: var(--app-radius);
-  background: var(--app-surface);
-  color: var(--app-ink);
-}
-.dialogo::backdrop { background: rgba(15, 27, 61, 0.5); }
-.titulo { margin: 0 0 16px; font-size: 20px; }
 .subtitulo { margin: 22px 0 12px; font-size: 15px; }
 .dialogo > .notice { margin-bottom: 16px; }
 form .notice { margin-top: 18px; }
@@ -43,7 +31,6 @@ form .notice { margin-top: 18px; }
   background: radial-gradient(circle at 50% 0, var(--app-primary-soft), transparent 60%) var(--app-surface);
   box-shadow: 0 24px 64px rgba(7, 20, 46, 0.35);
 }
-.dialogo::backdrop { backdrop-filter: blur(4px); }
 .aviso-corpo { display: flex; flex-direction: column; align-items: center; padding: 30px 28px 24px; text-align: center; }
 .aviso-icone { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #1d4ed8, #15a1f2); color: #fff; box-shadow: 0 8px 22px rgba(29, 78, 216, 0.28); }
 .aviso-icone--alerta { background: linear-gradient(135deg, #b45309, #f59e0b); box-shadow: 0 8px 22px rgba(217, 119, 6, 0.28); }
@@ -58,10 +45,3 @@ form .notice { margin-top: 18px; }
 .acoes--aviso { margin: 0; padding: 16px 20px; border-top: 1px solid var(--app-line); }
 .acoes--aviso .btn { flex: 1; }
 
-/* Mensagem de sucesso: some em 5 segundos */
-.toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 48px); padding: 14px 18px 14px 14px; overflow: hidden; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-surface); color: var(--app-ink); font-size: 14px; font-weight: 600; box-shadow: 0 14px 36px rgba(7, 20, 46, 0.24); animation: toast-entra 0.25s ease-out; }
-.toast::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--st-ok); transform-origin: left; animation: toast-tempo 5s linear forwards; }
-.toast__icone { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--st-ok-bg); color: var(--st-ok); }
-@keyframes toast-entra { from { opacity: 0; transform: translateY(12px); } }
-@keyframes toast-tempo { to { transform: scaleX(0); } }
-@media (prefers-reduced-motion: reduce) { .toast::after { display: none; } }

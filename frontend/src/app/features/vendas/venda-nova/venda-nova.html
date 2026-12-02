@@ -15,28 +15,24 @@
               <path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
             </svg>
             <input id="busca-produto" class="input busca__input" type="search" autocomplete="off"
-              placeholder="Nome, marca ou referência" [ngModel]="termo()" (ngModelChange)="aoBuscar($event)" />
+              placeholder="Clique para ver todos ou digite para filtrar" [ngModel]="termo()" (focus)="abrirLista()" (click)="abrirLista()" (ngModelChange)="termo.set($event); abrirLista()" />
           </div>
-          <p class="hint">Digite pelo menos 2 letras.</p>
 
-          <div class="resultados" aria-live="polite">
-            @if (buscando()) {
+          <div class="resultados">
+            @if (buscando() && !resultados().length) {
               <p class="muted">Buscando…</p>
             } @else if (erroBusca(); as e) {
               <p class="erro-campo">{{ e }}</p>
-            } @else if (resultados(); as lista) {
-              @for (p of lista; track p.id) {
+            } @else if (listaAberta()) {
+              @for (p of resultados(); track p.id) {
                 <button type="button" class="resultado" (click)="escolherProduto(p)">
                   <span class="resultado__nome">{{ p.nome }}</span>
                   <span class="resultado__info">{{ p.marca }} · Ref. {{ p.referencia }} · {{ p.cor }}</span>
-                  @if (p.status === 'ESGOTADO') {
-                    <span class="badge badge--erro">Esgotado</span>
-                  } @else {
-                    <span class="badge badge--ok">Em estoque</span>
-                  }
+                  @let unidade = atacado ? (p.quantidadeTotal === 1 ? 'ficha' : 'fichas') : p.quantidadeTotal === 1 ? 'par' : 'pares';
+                  <span class="badge" [class.badge--aviso]="p.estoqueBaixo" [class.badge--ok]="!p.estoqueBaixo">{{ p.quantidadeTotal }} {{ unidade }}</span>
                 </button>
               } @empty {
-                <p class="muted">Nenhum produto encontrado para "{{ termo() }}".</p>
+                <p class="muted">{{ termo().trim() ? 'Nenhum produto com esse nome.' : 'Nenhum produto com estoque.' }}</p>
               }
             }
           </div>
@@ -204,6 +200,11 @@
         }
       </dl>
 
+      @if (prejuizo() > 0) {
+        <p class="notice alerta-prejuizo" role="status">
+          <span><strong>Atenção: venda com prejuízo.</strong> Com este desconto, você perde {{ fmt.brl(prejuizo()) }}. A venda ainda pode ser finalizada.</span>
+        </p>
+      }
       @if (tentouEnviar() && problemas().length) {
         <ul class="problemas" role="alert">
           @for (p of problemas(); track p) {

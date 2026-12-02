@@ -1,14 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
-import { Divida, Parcela, Venda } from '../../core/api/dominio.models';
+import { Divida, Venda } from '../../core/api/dominio.models';
 import { LojaApi } from '../../core/api/loja-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { TemaService } from '../../core/tema.service';
-import { FORMAS, STATUS_VENDA, brl, brlCurto, data, dataCurta, dataHora, dataLonga, num, porcento } from '../../core/format';
+import { FORMAS, brl, brlCurto, data, dataCurta, dataLonga, num, porcento } from '../../core/format';
 import { mensagemDeErro } from '../../core/http-error';
 import { BarrasHorizontais, ItemBarra } from '../../shared/charts/barras-horizontais';
-import { GraficoBarras, PontoBarra } from '../../shared/charts/grafico-barras';
+import { GraficoLinhas, PontoLinha } from '../../shared/charts/grafico-linhas';
 
 type Periodo = '7' | '30' | '90' | 'mes';
 
@@ -17,18 +17,16 @@ interface Kpi {
   valor: string;
   icone: 'faturamento' | 'lucro' | 'dividas' | 'ticket';
   variacao?: number | null; // fração: 0.12 = +12%; ausente = não compara
-  serie?: string; // linha do minigráfico
   alerta?: boolean;
   ajuda: string;
 }
 
 const DIA = 86_400_000;
 const inicioDoDia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const chaveDia = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, GraficoBarras, BarrasHorizontais],
+  imports: [RouterLink, GraficoLinhas, BarrasHorizontais],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -38,9 +36,7 @@ export class Dashboard {
 
   protected readonly tema = inject(TemaService);
 
-  protected readonly fmt = { brl, brlCurto, num, dataCurta, dataHora, porcento };
-  protected readonly formas = FORMAS;
-  protected readonly statusVenda = STATUS_VENDA;
+  protected readonly fmt = { brl, brlCurto, num, porcento };
 
   protected readonly periodos: { id: Periodo; rotulo: string }[] = [
     { id: '7', rotulo: '7 dias' },
@@ -52,7 +48,7 @@ export class Dashboard {
 
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
-  protected readonly erroCrediario = signal(false);
+  protected readonly erroDividas = signal(false);
   private readonly vendas = signal<Venda[]>([]);
   private readonly dividas = signal<Divida[]>([]);
 
@@ -70,13 +66,13 @@ export class Dashboard {
     }
     this.carregando.set(true);
     this.erro.set(null);
-    this.erroCrediario.set(false);
+    this.erroDividas.set(false);
     forkJoin({
       vendas: this.api.vendas(lojaId),
-      // o crediário não pode derrubar o painel inteiro se falhar
+      // as dívidas não podem derrubar o dashboard inteiro se falhar
       dividas: this.api.dividas(lojaId).pipe(
         catchError(() => {
-          this.erroCrediario.set(true);
+          this.erroDividas.set(true);
           return of([] as Divida[]);
         }),
       ),
@@ -133,53 +129,38 @@ export class Dashboard {
     const ticket = atual.length ? fat / atual.length : 0;
     const ticketAnt = ant.length ? fatAnt / ant.length : 0;
     const varia = (a: number, b: number) => (b > 0 ? (a - b) / b : null);
-    const cred = this.crediario();
+    const cred = this.dividasAbertas();
     const margem = fat > 0 ? luc / fat : 0;
     return [
-      { rotulo: 'Faturamento', icone: 'faturamento', valor: brl(fat), variacao: varia(fat, fatAnt), serie: this.linha('valorTotal'), ajuda: `${num(atual.length)} ${atual.length === 1 ? 'venda concluída' : 'vendas concluídas'} no período.` },
-      { rotulo: 'Lucro', icone: 'lucro', valor: brl(luc), variacao: varia(luc, lucAnt), serie: this.linha('lucro'), ajuda: `Margem de ${porcento(margem)} sobre o faturamento.` },
+      { rotulo: 'Faturamento', icone: 'faturamento', valor: brl(fat), variacao: varia(fat, fatAnt), ajuda: `${num(atual.length)} ${atual.length === 1 ? 'venda concluída' : 'vendas concluídas'} no período.` },
+      { rotulo: 'Lucro', icone: 'lucro', valor: brl(luc), variacao: varia(luc, lucAnt), ajuda: `Margem de ${porcento(margem)} sobre o faturamento.` },
       {
         rotulo: 'Dívidas a receber',
         icone: 'dividas',
-        valor: this.erroCrediario() ? '—' : brl(cred.aReceber),
-        alerta: cred.qtdAtrasadas > 0,
-        ajuda: this.erroCrediario() ? 'Não foi possível carregar.' : cred.qtdAtrasadas ? `${brl(cred.atrasado)} em atraso.` : 'Nenhuma parcela em atraso.',
+        valor: this.erroDividas() ? '—' : brl(cred.total),
+        alerta: cred.atrasado > 0,
+        ajuda: this.erroDividas() ? 'Não foi possível carregar.' : cred.atrasado > 0 ? `${brl(cred.atrasado)} em atraso.` : 'Nenhuma parcela em atraso.',
       },
       { rotulo: 'Ticket médio', icone: 'ticket', valor: brl(ticket), variacao: varia(ticket, ticketAnt), ajuda: 'Valor médio de cada venda.' },
     ];
   });
 
-  /** Pontos (100×32) do minigráfico de um indicador. */
-  private linha(k: 'valorTotal' | 'lucro'): string {
+  /** Faturamento e lucro por dia; em 90 dias, por semana, para a linha não ficar poluída. */
+  protected readonly evolucao = computed<PontoLinha[]>(() => {
     const { inicio, dias } = this.intervalo();
-    const total = new Array<number>(dias).fill(0);
-    for (const v of this.noPeriodo()) {
-      const i = Math.round((inicioDoDia(v.quando).getTime() - inicio.getTime()) / DIA);
-      if (i >= 0 && i < dias) total[i] += v[k] ?? 0;
-    }
-    const min = Math.min(0, ...total);
-    const faixa = Math.max(...total, 0) - min || 1;
-    return total.map((t, i) => `${((i / Math.max(1, dias - 1)) * 100).toFixed(1)},${(30 - ((t - min) / faixa) * 28).toFixed(1)}`).join(' ');
-  }
-
-  protected readonly serieDiaria = computed<PontoBarra[]>(() => {
-    const { inicio, dias } = this.intervalo();
-    const porDia = new Map<string, { valor: number; qtd: number }>();
-    for (const v of this.noPeriodo()) {
-      const k = chaveDia(v.quando);
-      const atual = porDia.get(k) ?? { valor: 0, qtd: 0 };
-      porDia.set(k, { valor: atual.valor + v.valorTotal, qtd: atual.qtd + 1 });
-    }
-    return Array.from({ length: dias }, (_, i) => {
-      const d = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
-      const r = porDia.get(chaveDia(d)) ?? { valor: 0, qtd: 0 };
-      return {
-        rotulo: dataCurta(d),
-        rotuloLongo: dataLonga(d),
-        valor: r.valor,
-        detalhe: r.qtd === 1 ? '1 venda' : `${r.qtd} vendas`,
-      };
+    const passo = this.periodo() === '90' ? 7 : 1;
+    const pontos = Array.from({ length: Math.ceil(dias / passo) }, (_, i): PontoLinha => {
+      const d = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i * passo);
+      return { rotulo: dataCurta(d), rotuloLongo: (passo === 7 ? 'Semana de ' : '') + dataLonga(d), valores: [0, 0] };
     });
+    for (const v of this.noPeriodo()) {
+      const dia = Math.round((inicioDoDia(v.quando).getTime() - inicio.getTime()) / DIA);
+      const ponto = pontos[Math.floor(dia / passo)];
+      if (!ponto) continue;
+      ponto.valores[0] += v.valorTotal;
+      ponto.valores[1] += v.lucro ?? 0;
+    }
+    return pontos;
   });
 
   protected readonly porForma = computed<ItemBarra[]>(() => {
@@ -191,35 +172,24 @@ export class Dashboard {
     return [...mapa.entries()].map(([forma, r]) => ({
       rotulo: FORMAS[forma as keyof typeof FORMAS] ?? forma,
       valor: r.valor,
-      detalhe: r.qtd === 1 ? '1 venda' : `${r.qtd} vendas`,
     }));
   });
 
-  protected readonly crediario = computed(() => {
+  /** Parcelas ainda não pagas, de todas as datas. */
+  protected readonly dividasAbertas = computed(() => {
     const hoje = inicioDoDia(new Date());
-    const abertas: (Parcela & { cliente: string; total: number; venc: Date; atrasada: boolean })[] = [];
-    for (const d of this.dividas()) {
-      for (const p of d.parcelas ?? []) {
-        if (p.statusParcela === 'PAGA') continue;
-        const venc = data(p.dataVencimento);
-        abertas.push({ ...p, cliente: d.clienteNome, total: d.quantidadeParcelas, venc, atrasada: p.statusParcela === 'ATRASADA' || venc < hoje });
-      }
-    }
-    const atrasadas = abertas.filter((p) => p.atrasada);
-    return {
-      aReceber: abertas.reduce((s, p) => s + p.valor, 0),
-      atrasado: atrasadas.reduce((s, p) => s + p.valor, 0),
-      qtdAtrasadas: atrasadas.length,
-      lista: [...abertas].sort((a, b) => Number(b.atrasada) - Number(a.atrasada) || a.venc.getTime() - b.venc.getTime()).slice(0, 5),
-    };
+    const abertas = this.dividas().flatMap((d) => d.parcelas ?? []).filter((p) => p.statusParcela !== 'PAGA');
+    const atrasadas = abertas.filter((p) => p.statusParcela === 'ATRASADA' || data(p.dataVencimento) < hoje);
+    const soma = (l: typeof abertas) => l.reduce((t, p) => t + p.valor, 0);
+    const total = soma(abertas);
+    const atrasado = soma(atrasadas);
+    return { total, atrasado, emDia: total - atrasado, fracaoAtrasada: total > 0 ? atrasado / total : 0 };
   });
 
-  protected readonly ultimas = computed(() =>
-    [...this.vendas()]
-      .map((v) => ({ ...v, quando: data(v.dataVenda) }))
-      .sort((a, b) => b.quando.getTime() - a.quando.getTime())
-      .slice(0, 6),
-  );
+  /** Tamanho da fatia da rosca, com um respiro entre as duas. */
+  protected fatia(fracao: number): number {
+    return fracao >= 1 ? 100 : Math.max(0.5, fracao * 100 - 1);
+  }
 
   protected readonly temVendas = computed(() => this.vendas().length > 0);
 

@@ -68,127 +68,55 @@
             }
           </p>
           <p class="kpi__ajuda">{{ k.ajuda }}</p>
-          @if (k.serie) {
-            <svg class="kpi__linha" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
-              <polygon [attr.points]="'0,32 ' + k.serie + ' 100,32'" />
-              <polyline [attr.points]="k.serie" />
-            </svg>
-          }
         </article>
       }
     </section>
 
     <div class="grade">
-      <!-- Faturamento por dia -->
-      <section class="card area-grafico">
-        <div class="card__head">
-          <h2 class="card__title">Faturamento por dia</h2>
-        </div>
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Evolução das vendas</h2></div>
         <div class="card__body">
-          <app-grafico-barras
-            [pontos]="serieDiaria()"
-            [formatar]="fmt.brl"
-            [formatarEixo]="fmt.brlCurto"
-            descricao="Faturamento por dia no período"
-          />
+          <app-grafico-linhas [pontos]="evolucao()" [series]="['Faturamento', 'Lucro']" [formatar]="fmt.brl" [formatarEixo]="fmt.brlCurto" descricao="Faturamento e lucro no período" />
         </div>
       </section>
 
-      <!-- Formas de pagamento -->
-      <section class="card area-formas">
-        <div class="card__head">
-          <h2 class="card__title">Formas de pagamento</h2>
-        </div>
-        <div class="card__body">
-          <app-barras-horizontais [dados]="porForma()" [formatar]="fmt.brl" descricao="Faturamento por forma de pagamento" />
-        </div>
-      </section>
-
-      <!-- Crediário -->
-      <section class="card area-crediario">
-        <div class="card__head">
-          <h2 class="card__title">Dívidas a receber</h2>
-        </div>
-        <div class="card__body">
-          @if (erroCrediario()) {
-            <p class="muted">Não foi possível carregar as dívidas agora.</p>
-          } @else {
-            <div class="cred-resumo">
-              <div>
-                <p class="cred-resumo__rotulo">Em aberto</p>
-                <p class="cred-resumo__valor">{{ fmt.brl(crediario().aReceber) }}</p>
-              </div>
-              <div>
-                <p class="cred-resumo__rotulo">Atrasado</p>
-                <p class="cred-resumo__valor" [class.alerta]="crediario().qtdAtrasadas > 0">
-                  {{ fmt.brl(crediario().atrasado) }}
-                </p>
-                @if (crediario().qtdAtrasadas > 0) {
-                  <span class="badge badge--erro">{{ crediario().qtdAtrasadas }} {{ crediario().qtdAtrasadas === 1 ? 'parcela' : 'parcelas' }}</span>
-                }
-              </div>
-            </div>
-
-            @if (crediario().lista.length) {
-              <ul class="parcelas">
-                @for (p of crediario().lista; track p.id) {
-                  <li class="parcela">
-                    <div>
-                      <p class="parcela__cliente">{{ p.cliente }}</p>
-                      <p class="parcela__info">Parcela {{ p.numero }}/{{ p.total }} · vence {{ fmt.dataCurta(p.venc) }}</p>
-                    </div>
-                    <div class="parcela__dir">
-                      <span class="parcela__valor">{{ fmt.brl(p.valor) }}</span>
-                      @if (p.atrasada) {
-                        <span class="badge badge--erro">Atrasada</span>
-                      } @else {
-                        <span class="badge badge--aviso">A vencer</span>
-                      }
-                    </div>
-                  </li>
-                }
-              </ul>
+      <div class="lado">
+        <section class="card">
+          <div class="card__head"><h2 class="card__title">Dívidas dos clientes</h2><span class="nota">Total atual</span></div>
+          <div class="card__body">
+            @if (erroDividas()) {
+              <p class="muted">Não foi possível carregar as dívidas agora.</p>
+            } @else if (dividasAbertas().total === 0) {
+              <p class="muted">Nenhum cliente devendo.</p>
             } @else {
-              <p class="muted">Nenhuma parcela em aberto.</p>
+              @let d = dividasAbertas();
+              <div class="divida">
+                <svg class="rosca" viewBox="0 0 120 120" role="img" [attr.aria-label]="'Em dia ' + fmt.brl(d.emDia) + ', em atraso ' + fmt.brl(d.atrasado)">
+                  @if (d.emDia > 0) {
+                    <circle class="rosca__dia" cx="60" cy="60" r="48" pathLength="100" [attr.stroke-dasharray]="fatia(1 - d.fracaoAtrasada) + ' 100'"><title>Em dia: {{ fmt.brl(d.emDia) }}</title></circle>
+                  }
+                  @if (d.atrasado > 0) {
+                    <circle class="rosca__atraso" cx="60" cy="60" r="48" pathLength="100" [attr.stroke-dasharray]="fatia(d.fracaoAtrasada) + ' 100'" [attr.stroke-dashoffset]="-100 * (1 - d.fracaoAtrasada)"><title>Em atraso: {{ fmt.brl(d.atrasado) }}</title></circle>
+                  }
+                  <text class="rosca__pct" x="60" y="59" text-anchor="middle">{{ fmt.porcento(d.fracaoAtrasada) }}</text>
+                  <text class="rosca__txt" x="60" y="75" text-anchor="middle">em atraso</text>
+                </svg>
+                <dl class="divida__lista">
+                  <div><dt><span class="cor cor--dia" aria-hidden="true"></span>Em dia</dt><dd>{{ fmt.brl(d.emDia) }}</dd></div>
+                  <div><dt><span class="cor cor--atraso" aria-hidden="true"></span>Em atraso</dt><dd>{{ fmt.brl(d.atrasado) }}</dd></div>
+                </dl>
+              </div>
             }
-          }
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <!-- Últimas vendas -->
-      <section class="card area-ultimas">
-        <div class="card__head">
-          <h2 class="card__title">Últimas vendas</h2>
-          <a routerLink="/app/vendas" class="ver-todas">Ver todas</a>
-        </div>
-        <div class="tabela-wrap">
-          <table class="tabela">
-            <thead>
-              <tr>
-                <th scope="col">Venda</th>
-                <th scope="col">Cliente</th>
-                <th scope="col">Pagamento</th>
-                <th scope="col">Status</th>
-                <th scope="col" class="num">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (v of ultimas(); track v.id) {
-                <tr>
-                  <td>
-                    <span class="id">#{{ v.id }}</span>
-                    <span class="muted data">{{ fmt.dataHora(v.quando) }}</span>
-                  </td>
-                  <td>{{ v.clienteNome ?? 'Consumidor final' }}</td>
-                  <td>{{ formas[v.formaPagamento] }}</td>
-                  <td><span class="badge" [class]="'badge badge--' + statusVenda[v.status].tom">{{ statusVenda[v.status].rotulo }}</span></td>
-                  <td class="num forte">{{ fmt.brl(v.valorTotal) }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <section class="card">
+          <div class="card__head"><h2 class="card__title">Formas de pagamento</h2></div>
+          <div class="card__body">
+            <app-barras-horizontais [dados]="porForma()" [formatar]="fmt.brl" descricao="Faturamento por forma de pagamento" />
+          </div>
+        </section>
+      </div>
     </div>
   }
 }

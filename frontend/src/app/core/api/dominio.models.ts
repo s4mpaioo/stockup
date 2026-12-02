@@ -29,7 +29,15 @@ export interface Venda {
 export interface Cliente {
   id: number;
   nome: string;
-  email: string;
+  email: string | null;
+  telefone: string | null;
+  lojaId: number;
+}
+
+/** CadastroClienteDTO */
+export interface NovoCliente {
+  nome: string;
+  email: string | null;
   telefone: string | null;
   lojaId: number;
 }

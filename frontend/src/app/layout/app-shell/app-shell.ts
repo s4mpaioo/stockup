@@ -9,7 +9,7 @@ import { TemaService } from '../../core/tema.service';
 interface ItemMenu {
   rota: string;
   rotulo: string;
-  icone: 'painel' | 'produtos' | 'vendas';
+  icone: 'painel' | 'produtos' | 'clientes' | 'vendas';
   exato: boolean;
 }
 
@@ -53,6 +53,7 @@ export class AppShell {
   protected readonly menu: ItemMenu[] = [
     { rota: '/app', rotulo: 'Dashboard', icone: 'painel', exato: true },
     { rota: '/app/produtos', rotulo: 'Produtos', icone: 'produtos', exato: false },
+    { rota: '/app/clientes', rotulo: 'Clientes', icone: 'clientes', exato: false },
     { rota: '/app/vendas', rotulo: 'Vendas', icone: 'vendas', exato: false },
   ];
 

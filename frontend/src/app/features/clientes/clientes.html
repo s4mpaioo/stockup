@@ -1,0 +1,65 @@
+@if (sucesso(); as s) {
+  <div class="toast" role="status">
+    <span class="toast__icone" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </span>
+    {{ s }}
+  </div>
+}
+
+<section class="card filtros" aria-label="Filtros">
+  <div class="busca">
+    <label class="label" for="c-busca">Buscar</label>
+    <input id="c-busca" class="input" type="search" placeholder="Nome, e-mail ou telefone" [ngModel]="busca()" (ngModelChange)="busca.set($event)" />
+  </div>
+  <button type="button" class="btn btn--primary" (click)="novo()">Cadastrar cliente</button>
+</section>
+
+@if (erro(); as e) {
+  <div class="notice notice--erro" role="alert">
+    <span>{{ e }}</span>
+    <button type="button" class="btn btn--ghost" (click)="carregar()">Tentar de novo</button>
+  </div>
+} @else {
+  <section class="card tabela-wrap">
+    <table class="tabela">
+      <caption class="visually-hidden">Clientes da loja</caption>
+      <thead>
+        <tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Telefone</th></tr>
+      </thead>
+      <tbody>
+        @if (carregando()) {
+          @for (i of [1, 2, 3]; track i) {
+            <tr><td colspan="3"><div class="skeleton" style="height: 18px"></div></td></tr>
+          }
+        } @else {
+          @for (c of visiveis(); track c.id) {
+            <tr>
+              <td><strong>{{ c.nome }}</strong></td>
+              <td>{{ c.email || '—' }}</td>
+              <td>{{ c.telefone || '—' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="vazio">{{ busca().trim() ? 'Nenhum cliente encontrado.' : 'Nenhum cliente cadastrado ainda.' }}</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </section>
+}
+
+<dialog #dialogo class="dialogo" aria-labelledby="c-titulo" (cancel)="aoCancelar($event)">
+  <h2 id="c-titulo" class="titulo">Cadastrar cliente</h2>
+  <form class="form" (ngSubmit)="salvar()" novalidate>
+    <div><label class="label" for="c-nome">Nome *</label><input id="c-nome" name="nome" class="input" autocomplete="off" [(ngModel)]="dados.nome" /></div>
+    <div><label class="label" for="c-email">E-mail (opcional)</label><input id="c-email" name="email" type="email" class="input" autocomplete="off" [(ngModel)]="dados.email" /></div>
+    <div><label class="label" for="c-tel">Telefone (opcional)</label><input id="c-tel" name="telefone" type="tel" class="input" autocomplete="off" [(ngModel)]="dados.telefone" /></div>
+    @if (erroCadastro(); as e) {
+      <div class="notice notice--erro" role="alert">{{ e }}</div>
+    }
+    <div class="acoes">
+      <button type="button" class="btn btn--ghost" [disabled]="salvando()" (click)="fechar()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Cadastrar' }}</button>
+    </div>
+  </form>
+</dialog>

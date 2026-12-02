@@ -1,8 +1,6 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 import { Cliente, EstoqueProduto, FormaPagamento, NovaVenda, Periodicidade, Produto } from '../../../core/api/dominio.models';
 import { LojaApi } from '../../../core/api/loja-api.service';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -17,9 +15,12 @@ interface ItemCarrinho {
   detalhe: string;
   variante: string;
   preco: number;
+  custo: number;
   qtd: number;
   max: number;
 }
+
+const semAcento = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** Formas que geram crediário no backend (deveCriarDivida). */
 const A_PRAZO: FormaPagamento[] = ['CREDITO_PARCELADO', 'BOLETO'];
@@ -50,9 +51,17 @@ export class VendaNova {
 
   // ---------- Busca de produtos ----------
   protected readonly termo = signal('');
-  private readonly termo$ = new Subject<string>();
+  protected readonly listaAberta = signal(false);
   protected readonly buscando = signal(false);
-  protected readonly resultados = signal<Produto[] | null>(null);
+  private readonly produtos = signal<Produto[] | null>(null);
+  /** Todos os produtos com estoque; digitar filtra por nome, marca, referência ou cor. */
+  protected readonly resultados = computed(() => {
+    const palavras = semAcento(this.termo()).split(/\s+/).filter(Boolean);
+    return (this.produtos() ?? []).filter((p) => {
+      const texto = semAcento(`${p.nome} ${p.marca} ${p.referencia} ${p.cor}`);
+      return p.quantidadeTotal > 0 && palavras.every((t) => texto.includes(t));
+    });
+  });
   protected readonly erroBusca = signal<string | null>(null);
 
   protected readonly produto = signal<Produto | null>(null);
@@ -76,39 +85,29 @@ export class VendaNova {
       this.api.clientes(this.lojaId).subscribe({ next: (c) => this.clientes.set(c.sort((a, b) => a.nome.localeCompare(b.nome))) });
     }
 
-    this.termo$
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged(),
-        tap((t) => {
-          this.erroBusca.set(null);
-          this.buscando.set(t.length >= 2);
-          if (t.length < 2) this.resultados.set(null);
-        }),
-        switchMap((t) =>
-          t.length < 2
-            ? of(null)
-            : this.api.buscarProdutos(t).pipe(
-                catchError((e) => {
-                  this.erroBusca.set(mensagemDeErro(e, 'Não foi possível buscar produtos.'));
-                  return of([] as Produto[]);
-                }),
-              ),
-        ),
-        takeUntilDestroyed(inject(DestroyRef)),
-      )
-      .subscribe((r) => {
-        this.buscando.set(false);
-        if (r) this.resultados.set(r);
-      });
   }
 
-  protected aoBuscar(valor: string): void {
-    this.termo.set(valor);
-    this.termo$.next(valor.trim());
+  /** Clicar no campo abre a lista e busca os produtos atuais da loja. */
+  protected abrirLista(): void {
+    if (this.listaAberta() || !this.lojaId) return;
+    this.listaAberta.set(true);
+    this.erroBusca.set(null);
+    this.buscando.set(true);
+    this.api.produtos(this.lojaId).subscribe({
+      next: (lista) => {
+        this.produtos.set(lista.sort((a, b) => a.nome.localeCompare(b.nome)));
+        this.buscando.set(false);
+      },
+      error: (e) => {
+        this.erroBusca.set(mensagemDeErro(e, 'Não foi possível buscar produtos.'));
+        this.buscando.set(false);
+        this.listaAberta.set(false);
+      },
+    });
   }
 
   protected escolherProduto(p: Produto): void {
+    this.listaAberta.set(false);
     this.produto.set(p);
     this.estoques.set(null);
     this.carregandoEstoque.set(true);
@@ -128,6 +127,7 @@ export class VendaNova {
   protected voltarParaResultados(): void {
     this.produto.set(null);
     this.estoques.set(null);
+    this.abrirLista();
   }
 
   /** Quanto ainda pode ser adicionado (estoque menos o que já está no carrinho). */
@@ -155,6 +155,7 @@ export class VendaNova {
       detalhe: `Ref. ${e.referencia} · ${e.cor}`,
       variante: `Tam. ${rotuloTamanho(t.tamanho)}`,
       preco: e.precoVenda,
+      custo: e.precoCusto,
       qtd: 0,
       max: t.quantidade,
     }));
@@ -172,6 +173,7 @@ export class VendaNova {
       detalhe: `Ref. ${e.referencia} · ${e.cor}`,
       variante: rotuloFicha(e.ficha),
       preco: e.precoVenda,
+      custo: e.precoCusto,
       qtd: 0,
       max: disponivel,
     }));
@@ -207,6 +209,12 @@ export class VendaNova {
   protected readonly qtdItens = computed(() => this.carrinho().reduce((s, i) => s + i.qtd, 0));
   protected readonly descontoValor = computed(() => Math.max(0, this.desconto() ?? 0));
   protected readonly total = computed(() => Math.max(0, this.subtotal() - this.descontoValor()));
+  /** Quanto a loja perde na venda; zero quando não há prejuízo. Só avisa, não bloqueia. */
+  protected readonly prejuizo = computed(() => {
+    const custo = this.carrinho().reduce((s, i) => s + i.custo * i.qtd, 0);
+    if (this.descontoValor() > this.subtotal()) return 0;
+    return Math.max(0, Math.round((custo - this.total()) * 100) / 100);
+  });
   protected readonly valorParcela = computed(() => (this.aPrazo() ? this.total() / Math.max(1, this.parcelas()) : this.total()));
 
   /** Mesmas validações do VendaServiceImpl, para o erro aparecer antes de enviar. */

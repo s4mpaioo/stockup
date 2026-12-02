@@ -76,6 +76,13 @@ export const routes: Routes = [
         loadComponent: () => import('./features/produtos/produto-novo/produto-novo').then((m) => m.ProdutoNovo),
       },
       {
+        path: 'clientes',
+        title: 'Clientes · StockUp',
+        canActivate: [lojaGuard],
+        data: { titulo: 'Clientes', subtitulo: 'Clientes da sua loja' },
+        loadComponent: () => import('./features/clientes/clientes').then((m) => m.Clientes),
+      },
+      {
         path: 'vendas',
         title: 'Vendas · StockUp',
         canActivate: [lojaGuard],

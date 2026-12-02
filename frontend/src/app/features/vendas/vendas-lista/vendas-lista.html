@@ -50,10 +50,19 @@
   </div>
 } @else {
   <!-- Resumo do que está filtrado -->
-  <section class="resumo" aria-live="polite">
-    <div class="resumo__item"><span class="resumo__rotulo">Vendas</span><span class="resumo__valor">{{ fmt.num(totais().qtd) }}</span></div>
-    <div class="resumo__item"><span class="resumo__rotulo">Faturamento (concluídas)</span><span class="resumo__valor">{{ fmt.brl(totais().total) }}</span></div>
-    <div class="resumo__item"><span class="resumo__rotulo">Lucro (concluídas)</span><span class="resumo__valor">{{ fmt.brl(totais().lucro) }}</span></div>
+  <section class="resumo" aria-label="Resumo das vendas filtradas" aria-live="polite">
+    <div class="card resumo__item">
+      <span class="resumo__icone" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5h11v15l-2.75-1.75L10 17.5l-2.75-1.75L4.5 17.5v-15ZM7.5 7h5M7.5 10.5h5" /></svg></span>
+      <div><p class="resumo__rotulo">Vendas</p><p class="resumo__valor">{{ fmt.num(totais().qtd) }}</p><p class="resumo__nota">Todos os status</p></div>
+    </div>
+    <div class="card resumo__item">
+      <span class="resumo__icone" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17V9M8 17V5M13 17v-6M18 17V3" /></svg></span>
+      <div><p class="resumo__rotulo">Faturamento</p><p class="resumo__valor">{{ fmt.brl(totais().total) }}</p><p class="resumo__nota">Vendas concluídas</p></div>
+    </div>
+    <div class="card resumo__item">
+      <span class="resumo__icone" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 14 5-5 3.5 3.5L17.5 6M13 6h4.5v4.5" /></svg></span>
+      <div><p class="resumo__rotulo">Lucro</p><p class="resumo__valor">{{ fmt.brl(totais().lucro) }}</p><p class="resumo__nota">Vendas concluídas</p></div>
+    </div>
   </section>
 
   <section class="card">

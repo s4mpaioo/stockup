@@ -1,0 +1,58 @@
+<div class="topo">
+  <ul class="legenda" aria-label="Legenda">
+    @for (s of series(); track s; let i = $index) {
+      <li><span class="chave" [style.background]="'var(--serie-' + (i + 1) + ')'" aria-hidden="true"></span>{{ s }}</li>
+    }
+  </ul>
+  <button type="button" class="alternar" (click)="verTabela.set(!verTabela())">{{ verTabela() ? 'Ver gráfico' : 'Ver tabela' }}</button>
+</div>
+
+<div class="plot" [hidden]="verTabela()">
+  <svg [attr.width]="largura()" [attr.height]="altura" role="img" tabindex="0" [attr.aria-label]="resumo()"
+    (pointermove)="apontar($event)" (pointerdown)="apontar($event)" (pointerleave)="ativo.set(null)" (blur)="ativo.set(null)" (keydown)="teclado($event)">
+    @for (t of ticks(); track t) {
+      <line [class]="t === 0 ? 'base' : 'grade'" [attr.x1]="m.esq" [attr.x2]="largura() - m.dir" [attr.y1]="y(t)" [attr.y2]="y(t)" />
+      <text class="eixo" [attr.x]="m.esq - 12" [attr.y]="y(t)" text-anchor="end" dominant-baseline="middle">{{ formatarEixo()(t) }}</text>
+    }
+    @for (p of pontos(); track $index) {
+      @if (mostrarRotulo($index)) {
+        <text class="eixo" [attr.x]="x($index)" [attr.y]="altura - 8" [attr.text-anchor]="$last ? 'end' : 'middle'">{{ p.rotulo }}</text>
+      }
+    }
+    <polygon class="area" [attr.points]="area()" />
+    @for (l of linhas(); track $index) {
+      <polyline class="linha" [attr.points]="l" [style.stroke]="'var(--serie-' + ($index + 1) + ')'" />
+    }
+    @if (tooltip(); as t) {
+      <line class="mira" [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="m.topo" [attr.y2]="altura - m.base" />
+      @for (v of t.valores; track $index) {
+        <circle class="ponto" [attr.cx]="t.x" [attr.cy]="y(v)" r="5" [style.fill]="'var(--serie-' + ($index + 1) + ')'" />
+      }
+    }
+  </svg>
+  @if (tooltip(); as t) {
+    <div class="tooltip" role="status" [style.left.px]="t.esquerda">
+      <span class="tooltip__titulo">{{ t.rotuloLongo }}</span>
+      @for (v of t.valores; track $index) {
+        <span class="tooltip__linha">
+          <span class="chave" [style.background]="'var(--serie-' + ($index + 1) + ')'" aria-hidden="true"></span>
+          <strong>{{ formatar()(v) }}</strong> {{ series()[$index] }}
+        </span>
+      }
+    </div>
+  }
+</div>
+
+@if (verTabela()) {
+  <div class="tabela-wrap rolagem">
+    <table class="tabela">
+      <caption class="visually-hidden">{{ descricao() }}</caption>
+      <thead><tr><th scope="col">Data</th>@for (s of series(); track s) { <th scope="col" class="num">{{ s }}</th> }</tr></thead>
+      <tbody>
+        @for (p of pontos(); track $index) {
+          <tr><td>{{ p.rotuloLongo }}</td>@for (v of p.valores; track $index) { <td class="num">{{ formatar()(v) }}</td> }</tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
