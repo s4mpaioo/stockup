@@ -12,7 +12,7 @@
       <label class="field__label" for="cad-nome">Nome completo</label>
     </div>
     @if (invalido('nome')) {
-      <p class="field__error" id="cad-nome-erro">Informe seu nome.</p>
+      <p class="field__error" id="cad-nome-erro">{{ form.controls.nome.hasError('required') ? 'Informe seu nome.' : 'O nome precisa ter pelo menos 3 letras.' }}</p>
     }
   </div>
 

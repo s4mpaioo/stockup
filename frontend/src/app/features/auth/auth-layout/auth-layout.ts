@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
+import { destacarErros } from '../../../shared/destacar-erros';
 
 export interface AuthHero {
   titulo: string;
@@ -50,7 +51,7 @@ export class AuthLayout {
   protected readonly linhas = LINHAS;
   protected readonly ano = new Date().getFullYear();
 
-  /** Dados da rota ativa: frase de destaque e variante de layout. */
+  /** Dados da rota ativa: frase de destaque. */
   private readonly rota = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
@@ -60,12 +61,15 @@ export class AuthLayout {
         while (s.firstChild) s = s.firstChild;
         return {
           hero: (s.data['hero'] as AuthHero | undefined) ?? null,
-          variante: (s.data['variante'] as string | undefined) ?? 'padrao',
         };
       }),
     ),
-    { initialValue: { hero: null, variante: 'padrao' } },
+    { initialValue: { hero: null } },
   );
   protected readonly hero = computed(() => this.rota().hero);
-  protected readonly variante = computed(() => this.rota().variante);
+
+  protected destacarErros(evento: Event): void {
+    const form = evento.target as HTMLFormElement;
+    if (form.classList.contains('ng-invalid')) destacarErros(form);
+  }
 }

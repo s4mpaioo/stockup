@@ -1,9 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/http-error';
+import { destacarErros } from '../../../shared/destacar-erros';
 import { PasswordField } from '../../../shared/password-field/password-field';
 
 @Component({
@@ -15,6 +16,7 @@ import { PasswordField } from '../../../shared/password-field/password-field';
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -52,7 +54,7 @@ export class Login {
       return;
     }
     const { email, senha, manterConectado } = this.form.getRawValue();
-    this.erro.set(null);
+    // o erro anterior fica na tela até a resposta, para a caixa não mudar de tamanho
     this.enviando.set(true);
 
     this.auth.login({ email: email.trim(), senha }, manterConectado).subscribe({
@@ -63,6 +65,7 @@ export class Login {
       error: (e) => {
         this.enviando.set(false);
         this.erro.set(mensagemDeErro(e, 'E-mail ou senha inválidos.'));
+        destacarErros(this.el.nativeElement);
       },
     });
   }

@@ -26,10 +26,10 @@ export class Cadastro {
     { valor: 'ATACADO', rotulo: 'Atacado', descricao: 'vende por ficha' },
   ];
 
-  /** Mesmas regras do CadastroUsuarioDTO. */
+  /** Regras do CadastroUsuarioDTO, mais o mínimo de 3 letras no nome. */
   protected readonly form = inject(FormBuilder).nonNullable.group(
     {
-      nome: ['', [Validators.required, Validators.maxLength(120)]],
+      nome: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/(\p{L}.*){3}/u)]],
       email: ['', [Validators.required, Validators.email]],
       nomeLoja: ['', [Validators.required, Validators.maxLength(100)]],
       tipoLoja: ['VAREJO' as TipoLoja, Validators.required],

@@ -87,51 +87,30 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 32px;
-  width: min(506px, 100%);
+  width: min(560px, 100%);
   margin-block: auto;
-}
-
-/* Variante "Recuperar senha" — medidas do frame do Figma:
-   card de 480px, mais à direita (8,33% + 47px), frase alinhada à direita do card. */
-.auth--recuperacao {
-  padding-right: clamp(16px, calc(8.33vw + 47px), 207px);
-}
-.auth--recuperacao .auth__column {
-  width: min(480px, 100%);
-}
-.auth--recuperacao .auth__hero {
-  margin-right: -32px;
-}
-.auth--recuperacao .auth__card {
-  padding: 46px 40px 24px;
-}
-.auth--recuperacao .auth__logo {
-  margin-bottom: 54px;
-}
-.auth--recuperacao .auth__column {
-  gap: 40px;
 }
 
 /* Frase de destaque (somente na tela de recuperação) */
 .auth__hero {
-  width: max-content;
-  max-width: min(680px, calc(100vw - 32px));
-  text-align: right;
+  width: 100%;
+  text-align: center;
 }
 .auth__hero-title {
   margin: 0;
-  font-size: clamp(30px, 3.2vw, 48px);
+  font-size: clamp(26px, 2.6vw, 38px);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.01em;
 }
 .auth__hero-subtitle {
-  margin: 14px 0 0 auto;
-  max-width: 520px;
-  font-size: clamp(18px, 1.6vw, 28px);
+  margin: 12px auto 0;
+  text-wrap: balance;
+  max-width: 460px;
+  font-size: clamp(16px, 1.25vw, 20px);
   font-style: italic;
   font-weight: 300;
-  line-height: 1.2;
+  line-height: 1.35;
 }
 
 /* Card de vidro — valores do Figma (Frame 10) */
@@ -205,13 +184,6 @@
   }
   .auth__column {
     align-items: stretch;
-  }
-  .auth__hero {
-    width: auto;
-    text-align: left;
-  }
-  .auth__hero-subtitle {
-    margin-left: 0;
   }
 }
 
