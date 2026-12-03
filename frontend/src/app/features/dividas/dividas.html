@@ -1,0 +1,183 @@
+@if (sucesso(); as s) {
+  <div class="toast" role="status">
+    <span class="toast__icone" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </span>
+    {{ s }}
+  </div>
+}
+
+@if (erro(); as e) {
+  <div class="notice notice--erro" role="alert">
+    <span>{{ e }}</span>
+    <button type="button" class="btn btn--ghost" (click)="carregar()">Tentar de novo</button>
+  </div>
+} @else {
+  <section class="resumo" aria-label="Resumo das dívidas">
+    <div class="card item"><p class="item__rotulo">Falta receber</p><p class="item__valor">{{ fmt.brl(resumo().falta) }}</p></div>
+    <div class="card item"><p class="item__rotulo">Em atraso</p><p class="item__valor" [class.vermelho]="resumo().atrasado > 0">{{ fmt.brl(resumo().atrasado) }}</p></div>
+    <div class="card item"><p class="item__rotulo">Clientes devendo</p><p class="item__valor">{{ fmt.num(resumo().clientes) }}</p></div>
+  </section>
+
+  <section class="card filtros" aria-label="Filtros">
+    <div class="busca">
+      <label class="label" for="d-busca">Buscar cliente</label>
+      <input id="d-busca" class="input" type="search" placeholder="Nome do cliente" [ngModel]="busca()" (ngModelChange)="busca.set($event)" />
+    </div>
+    <div class="chips" role="group" aria-label="Situação">
+      @for (f of filtros; track f.id) {
+        <button type="button" class="chip" [class.ativo]="filtro() === f.id" [attr.aria-pressed]="filtro() === f.id" (click)="filtro.set(f.id)">{{ f.rotulo }}</button>
+      }
+    </div>
+    @if (acoesNovas) {
+      <button type="button" class="btn btn--primary" (click)="abrirNova()">Cadastrar dívida</button>
+    }
+  </section>
+
+  @if (carregando()) {
+    @for (i of [1, 2, 3]; track i) {
+      <div class="card carregando"><div class="skeleton" style="height: 40px"></div></div>
+    }
+  } @else {
+    @for (d of visiveis(); track d.dividaId) {
+      <article class="card divida">
+        <button type="button" class="divida__topo" (click)="alternar(d.dividaId)" [attr.aria-expanded]="aberta() === d.dividaId" [attr.aria-controls]="'parcelas-' + d.dividaId">
+          <span class="divida__cliente">
+            <strong>{{ d.clienteNome ?? 'Cliente não informado' }}</strong>
+            <span class="muted">{{ d.vendaId ? 'Venda #' + d.vendaId + ' · ' : '' }}{{ pagas(d) }} de {{ d.linhas.length }} {{ d.linhas.length === 1 ? 'parcela paga' : 'parcelas pagas' }}</span>
+          </span>
+          <span class="divida__valor">
+            <span class="muted">{{ d.falta > 0 ? 'Falta receber' : 'Total pago' }}</span>
+            <strong>{{ fmt.brl(d.falta > 0 ? d.falta : d.valorTotal) }}</strong>
+          </span>
+          <span [class]="'badge badge--' + tons[d.situacao]">{{ d.situacao === 'PAGA' ? 'Quitada' : rotulos[d.situacao] }}</span>
+          <svg class="seta" [class.seta--aberta]="aberta() === d.dividaId" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        @if (aberta() === d.dividaId) {
+          <div class="tabela-wrap" [id]="'parcelas-' + d.dividaId">
+            <table class="tabela">
+              <caption class="visually-hidden">Parcelas de {{ d.clienteNome }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Parcela</th><th scope="col">Vencimento</th><th scope="col" class="num">Valor</th><th scope="col">Status</th>
+                  <th scope="col"><span class="visually-hidden">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of d.linhas; track p.id) {
+                  <tr>
+                    <td>{{ p.numero }} de {{ d.quantidadeParcelas }}</td>
+                    <td [class.vermelho]="p.situacao === 'ATRASADA'">{{ p.vencimento }}</td>
+                    <td class="num">{{ fmt.brl(p.valor) }}</td>
+                    <td><span [class]="'badge badge--' + tons[p.situacao]">{{ rotulos[p.situacao] }}</span></td>
+                    <td class="num">
+                      @if (p.situacao === 'PAGA') {
+                        <span class="muted">{{ p.pagamento ? 'Paga em ' + p.pagamento : '' }}</span>
+                        @if (acoesNovas) {
+                          <button type="button" class="btn btn--ghost desfazer" (click)="abrirAcao('desfazer', d, p)" [attr.aria-label]="'Desfazer pagamento da parcela ' + p.numero + ' de ' + d.clienteNome">Desfazer</button>
+                        }
+                      } @else {
+                        <button type="button" class="btn btn--ghost" (click)="abrirAcao('receber', d, p)" [attr.aria-label]="'Marcar parcela ' + p.numero + ' de ' + d.clienteNome + ' como paga'">Marcar como paga</button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            @if (acoesNovas && d.falta > 0) {
+              <div class="quitar"><button type="button" class="btn btn--primary" (click)="abrirAcao('quitar', d)">Quitar dívida inteira</button></div>
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      <div class="card vazio">{{ busca().trim() || filtro() !== 'abertas' ? 'Nenhuma dívida encontrada.' : 'Nenhum cliente devendo.' }}</div>
+    }
+  }
+}
+
+<dialog #dialogo class="dialogo dialogo--aviso" aria-labelledby="d-titulo" (cancel)="aoCancelar($event)" (close)="acao.set(null)">
+  @if (acao(); as a) {
+    <div class="aviso-corpo">
+      <span class="aviso-icone" [class.aviso-icone--alerta]="a.tipo === 'desfazer'" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          @if (a.tipo === 'desfazer') {
+            <path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6" />
+          } @else {
+            <path d="m5 12.5 4.5 4.5L19 7" />
+          }
+        </svg>
+      </span>
+      <h2 id="d-titulo" class="aviso-titulo">
+        {{ a.tipo === 'quitar' ? 'Quitar a dívida inteira?' : a.tipo === 'desfazer' ? 'Desfazer este pagamento?' : 'Marcar esta parcela como paga?' }}
+      </h2>
+      <p class="aviso-texto">
+        @if (a.tipo === 'quitar') {
+          Todas as parcelas que faltam serão marcadas como pagas.
+        } @else if (a.tipo === 'desfazer') {
+          A parcela volta a contar como não paga.
+        } @else {
+          As outras parcelas continuam como estão.{{ acoesNovas ? '' : ' Não dá para desfazer por aqui.' }}
+        }
+      </p>
+      <div class="aviso-produto">
+        <span>
+          <strong>{{ a.divida.clienteNome }}</strong>
+          @if (a.parcela; as p) {
+            <span class="muted">Parcela {{ p.numero }} de {{ a.divida.quantidadeParcelas }} · vence em {{ p.vencimento }}</span>
+          } @else {
+            <span class="muted">Total que falta</span>
+          }
+        </span>
+        <span class="aviso-qtd">{{ fmt.brl(a.parcela ? a.parcela.valor : a.divida.falta) }}</span>
+      </div>
+      @if (erroAcao(); as e) {
+        <div class="notice notice--erro" role="alert">{{ e }}</div>
+      }
+    </div>
+    <div class="acoes acoes--aviso">
+      <button type="button" class="btn btn--ghost" [disabled]="salvando()" (click)="fechar()">Cancelar</button>
+      <button type="button" class="btn btn--primary" [disabled]="salvando()" (click)="confirmar()">
+        {{ salvando() ? 'Salvando…' : a.tipo === 'quitar' ? 'Sim, quitar' : a.tipo === 'desfazer' ? 'Sim, desfazer' : 'Sim, foi paga' }}
+      </button>
+    </div>
+  }
+</dialog>
+
+<dialog #dialogoNova class="dialogo nova" aria-labelledby="n-titulo" (cancel)="aoCancelar($event)">
+  <h2 id="n-titulo" class="titulo">Cadastrar dívida</h2>
+  <form class="form" (ngSubmit)="salvarNova()" novalidate>
+    <div class="inteira">
+      <label class="label" for="n-cliente">Cliente *</label>
+      <select id="n-cliente" name="cliente" class="select" [(ngModel)]="nova.clienteId">
+        <option [ngValue]="null">Selecione</option>
+        @for (c of clientes(); track c.id) { <option [ngValue]="c.id">{{ c.nome }}</option> }
+      </select>
+    </div>
+    <div><label class="label" for="n-valor">Valor total (R$) *</label><input id="n-valor" name="valor" class="input" type="number" min="0" step="0.01" placeholder="0,00" [(ngModel)]="nova.valorTotal" /></div>
+    <div><label class="label" for="n-parcelas">Parcelas *</label><input id="n-parcelas" name="parcelas" class="input" type="number" min="1" [(ngModel)]="nova.quantidadeParcelas" /></div>
+    <div><label class="label" for="n-venc">Primeiro vencimento *</label><input id="n-venc" name="vencimento" class="input" type="date" [(ngModel)]="nova.primeiroVencimento" /></div>
+    <div>
+      <label class="label" for="n-per">Intervalo entre parcelas</label>
+      <select id="n-per" name="periodicidade" class="select" [(ngModel)]="nova.periodicidade">
+        @for (p of periodicidades; track p[0]) { <option [value]="p[0]">{{ p[1] }}</option> }
+      </select>
+    </div>
+    <div class="inteira">
+      <label class="label" for="n-forma">Forma de pagamento</label>
+      <select id="n-forma" name="forma" class="select" [(ngModel)]="nova.formaPagamento">
+        @for (f of formas; track f[0]) { <option [value]="f[0]">{{ f[1] }}</option> }
+      </select>
+    </div>
+    @if (erroNova(); as e) {
+      <div class="notice notice--erro inteira" role="alert">{{ e }}</div>
+    }
+    <div class="acoes inteira">
+      <button type="button" class="btn btn--ghost" [disabled]="salvando()" (click)="fecharNova()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Cadastrar' }}</button>
+    </div>
+  </form>
+</dialog>

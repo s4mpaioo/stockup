@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormaPagamento, StatusVenda, Venda } from '../../../core/api/dominio.models';
 import { LojaApi } from '../../../core/api/loja-api.service';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -43,6 +43,12 @@ export class VendasLista {
   protected readonly pagina = signal(1);
 
   constructor() {
+    if (this.vendaCriada()) {
+      // tira o ?nova=1 do endereço, para a mensagem não voltar ao recarregar
+      inject(Router).navigate([], { queryParams: {}, replaceUrl: true });
+      const tempo = setTimeout(() => this.vendaCriada.set(false), 4000);
+      inject(DestroyRef).onDestroy(() => clearTimeout(tempo));
+    }
     this.carregar();
   }
 

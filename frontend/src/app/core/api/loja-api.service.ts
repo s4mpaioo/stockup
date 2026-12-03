@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Cliente, Divida, EdicaoEstoque, EdicaoProduto, EstoqueProduto, NovaVenda, NovoCliente, NovoEstoqueAtacado, NovoEstoqueVarejo, NovoProduto, Produto, Venda } from './dominio.models';
+import { Cliente, Divida, EdicaoEstoque, EdicaoProduto, EstoqueProduto, NovaDivida, NovaVenda, NovoCliente, NovoEstoqueAtacado, NovoEstoqueVarejo, NovoProduto, Produto, Venda } from './dominio.models';
 
 /** Acesso aos endpoints de domínio. Um método por endpoint do backend. */
 @Injectable({ providedIn: 'root' })
@@ -49,6 +49,22 @@ export class LojaApi {
 
   editarProduto(id: number, dados: EdicaoProduto): Observable<void> {
     return this.http.put<void>(`${this.api}/produtos/${id}`, dados);
+  }
+
+  pagarParcela(parcelaId: number): Observable<void> {
+    return this.http.put<void>(`${this.api}/dividas/parcelas/${parcelaId}/pagar`, null);
+  }
+
+  desfazerPagamento(parcelaId: number): Observable<void> {
+    return this.http.put<void>(`${this.api}/dividas/parcelas/${parcelaId}/desfazer-pagamento`, null);
+  }
+
+  quitarDivida(dividaId: number): Observable<void> {
+    return this.http.put<void>(`${this.api}/dividas/${dividaId}/pagar`, null);
+  }
+
+  cadastrarDivida(dados: NovaDivida): Observable<void> {
+    return this.http.post<void>(`${this.api}/dividas/cadastro`, dados);
   }
 
   excluirProduto(id: number): Observable<void> {

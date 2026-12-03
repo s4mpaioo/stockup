@@ -67,6 +67,17 @@ export interface Divida {
   parcelas: Parcela[];
 }
 
+/** CadastroDividaDTO (backend ainda vai ser feito) */
+export interface NovaDivida {
+  clienteId: number;
+  lojaId: number;
+  valorTotal: number;
+  quantidadeParcelas: number;
+  primeiroVencimento: string;
+  periodicidade: Periodicidade;
+  formaPagamento: FormaPagamento;
+}
+
 /** ProdutoResponseDTO */
 export interface Produto {
   id: number;

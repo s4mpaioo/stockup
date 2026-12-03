@@ -60,7 +60,7 @@ export class NotificacoesService {
             tipo: 'atraso',
             titulo: 'Parcela atrasada',
             texto: `${d.clienteNome} · parcela ${p.numero}/${d.quantidadeParcelas} · ${brl(p.valor)}`,
-            rota: '/app',
+            rota: '/app/dividas',
           })),
       );
       this.lista.set([...atrasos, ...estoque]);

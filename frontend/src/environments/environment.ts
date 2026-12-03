@@ -5,4 +5,6 @@
  */
 export const environment = {
   apiUrl: '/api',
+  /** Criar e quitar dívida e desfazer pagamento: ligar quando o backend tiver essas ações. */
+  acoesNovasDeDivida: false,
 };

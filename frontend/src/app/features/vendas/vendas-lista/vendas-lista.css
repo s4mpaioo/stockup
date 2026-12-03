@@ -114,12 +114,3 @@
 .notice .btn {
   margin-left: auto;
 }
-.fechar {
-  margin-left: auto;
-  border: 0;
-  background: none;
-  color: inherit;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-}

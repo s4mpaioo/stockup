@@ -22,26 +22,3 @@ form .notice { margin-top: 18px; }
 .total { margin: 16px 0 0; }
 .acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 .perigo { background: #b91c1c; color: #fff; }
-
-/* Avisos e confirmações */
-.dialogo--aviso {
-  width: min(440px, calc(100vw - 32px));
-  padding: 0;
-  border: 1px solid var(--app-line);
-  background: radial-gradient(circle at 50% 0, var(--app-primary-soft), transparent 60%) var(--app-surface);
-  box-shadow: 0 24px 64px rgba(7, 20, 46, 0.35);
-}
-.aviso-corpo { display: flex; flex-direction: column; align-items: center; padding: 30px 28px 24px; text-align: center; }
-.aviso-icone { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #1d4ed8, #15a1f2); color: #fff; box-shadow: 0 8px 22px rgba(29, 78, 216, 0.28); }
-.aviso-icone--alerta { background: linear-gradient(135deg, #b45309, #f59e0b); box-shadow: 0 8px 22px rgba(217, 119, 6, 0.28); }
-.aviso-icone--perigo { background: linear-gradient(135deg, #b91c1c, #ef6a6a); box-shadow: 0 8px 22px rgba(185, 28, 28, 0.26); }
-.aviso-titulo { margin: 18px 0 0; font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; }
-.aviso-texto { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--app-muted); }
-.aviso-produto { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 20px; padding: 12px 14px; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-surface); text-align: left; font-size: 14px; }
-.aviso-produto strong, .aviso-produto .muted { display: block; overflow-wrap: anywhere; }
-.aviso-produto .muted { margin-top: 2px; font-size: 12.5px; }
-.aviso-qtd { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--app-primary-soft); color: var(--app-primary); font-size: 13px; font-weight: 700; }
-.aviso-corpo .notice { width: 100%; margin-top: 16px; text-align: left; }
-.acoes--aviso { margin: 0; padding: 16px 20px; border-top: 1px solid var(--app-line); }
-.acoes--aviso .btn { flex: 1; }
-

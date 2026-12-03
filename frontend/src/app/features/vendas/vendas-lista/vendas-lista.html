@@ -1,7 +1,9 @@
 @if (vendaCriada()) {
-  <div class="notice notice--ok" role="status">
-    <span>Venda registrada com sucesso. O estoque já foi atualizado.</span>
-    <button type="button" class="fechar" (click)="vendaCriada.set(false)" aria-label="Fechar aviso">×</button>
+  <div class="toast" style="--toast-tempo: 4s" role="status">
+    <span class="toast__icone" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </span>
+    Venda registrada com sucesso.
   </div>
 }
 

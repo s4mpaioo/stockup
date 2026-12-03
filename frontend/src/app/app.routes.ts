@@ -33,7 +33,6 @@ export const routes: Routes = [
         path: 'recuperar-senha',
         title: 'Recuperar senha · StockUp',
         data: {
-          variante: 'recuperacao',
           hero: {
             titulo: 'Vamos recuperar seu acesso.',
             subtitulo: 'Insira seus dados para redefinir sua senha com segurança.',
@@ -81,6 +80,13 @@ export const routes: Routes = [
         canActivate: [lojaGuard],
         data: { titulo: 'Clientes', subtitulo: 'Clientes da sua loja' },
         loadComponent: () => import('./features/clientes/clientes').then((m) => m.Clientes),
+      },
+      {
+        path: 'dividas',
+        title: 'Dívidas · StockUp',
+        canActivate: [lojaGuard],
+        data: { titulo: 'Dívidas', subtitulo: 'O que seus clientes ainda devem' },
+        loadComponent: () => import('./features/dividas/dividas').then((m) => m.Dividas),
       },
       {
         path: 'vendas',
