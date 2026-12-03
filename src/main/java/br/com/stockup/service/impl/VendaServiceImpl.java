@@ -384,6 +384,9 @@ public class VendaServiceImpl implements VendaService {
         divida.setPeriodicidade(obterPeriodicidadeDivida(cadastroVendaDTO));
         divida.setQuitada(false);
         divida.setVenda(venda);
+        divida.setCliente(venda.getCliente());
+        divida.setLoja(venda.getLoja());
+        divida.setFormaPagamento(venda.getFormaPagamento());
 
         List<BigDecimal> valoresParcelas = dividirValor(venda.getValorTotal(), cadastroVendaDTO.getQuantidadeParcelas());
         LocalDate dataBase = LocalDate.now();

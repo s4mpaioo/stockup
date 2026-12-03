@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface DividaRepository extends JpaRepository<Divida, Long> {
 
-    List<Divida> findByVenda_Loja_Id(Long lojaId);
+    List<Divida> findByLojaId(Long lojaId);
 }

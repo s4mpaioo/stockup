@@ -28,7 +28,7 @@ public class DividaServiceImpl implements DividaService {
     @Override
     @Transactional
     public List<DividaResponseDTO> listarDividas(Long lojaId) {
-        List<Divida> dividas = dividaRepository.findByVenda_Loja_Id(lojaId);
+        List<Divida> dividas = dividaRepository.findByLojaId(lojaId);
 
         return dividas.stream()
                 .map(DividaResponseDTO::new)
