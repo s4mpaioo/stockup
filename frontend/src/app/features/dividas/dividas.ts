@@ -282,4 +282,87 @@ export class Dividas {
         },
       });
   }
+
+  // mudar as parcelas que faltam
+  private readonly dialogoRenegociar = viewChild.required<ElementRef<HTMLDialogElement>>('dialogoRenegociar');
+  protected readonly renegociando = signal<LinhaDivida | null>(null);
+  protected readonly erroRenegociar = signal<string | null>(null);
+  protected acordo = this.acordoVazio(0, 1);
+
+  private acordoVazio(valorRestante: number, quantidadeParcelas: number) {
+    return {
+      valorRestante: valorRestante as number | null,
+      quantidadeParcelas: quantidadeParcelas as number | null,
+      primeiroVencimento: isoHoje(),
+      periodicidade: 'MENSAL' as Periodicidade,
+      formaPagamento: 'PIX' as FormaPagamento,
+    };
+  }
+
+  protected abrirRenegociar(d: LinhaDivida): void {
+    const proxima = this.proxima(d);
+    const acordo = this.acordoVazio(d.falta, d.linhas.length - this.pagas(d));
+    acordo.periodicidade = d.periodicidade ?? 'MENSAL';
+    if (proxima && proxima.situacao === 'PENDENTE') acordo.primeiroVencimento = proxima.dataVencimento;
+    this.acordo = acordo;
+    this.erroRenegociar.set(null);
+    this.sucesso.set(null);
+    this.renegociando.set(d);
+    this.dialogoRenegociar().nativeElement.showModal();
+  }
+
+  protected fecharRenegociar(): void {
+    if (!this.salvando()) this.dialogoRenegociar().nativeElement.close();
+  }
+
+  /** Resultado do novo acordo. A sobra dos centavos vai na primeira parcela. */
+  protected previa(d: LinhaDivida) {
+    const total = Math.round((this.acordo.valorRestante ?? 0) * 100);
+    const n = this.acordo.quantidadeParcelas ?? 0;
+    if (total <= 0 || !Number.isInteger(n) || n < 1 || total < n) return null;
+    const demais = Math.floor(total / n);
+    return {
+      n,
+      primeira: (total - demais * (n - 1)) / 100,
+      demais: demais / 100,
+      diferenca: (total - Math.round(d.falta * 100)) / 100,
+    };
+  }
+
+  protected absoluto(v: number): number {
+    return Math.abs(v);
+  }
+
+  protected salvarRenegociacao(): void {
+    const d = this.renegociando();
+    if (!d || this.salvando()) return;
+    const a = this.acordo;
+    const problema = !this.previa(d)
+      ? 'Informe um valor e um número de parcelas válidos.'
+      : !a.primeiroVencimento
+        ? 'Informe o primeiro vencimento.'
+        : a.primeiroVencimento < isoHoje()
+          ? 'O primeiro vencimento não pode estar no passado.'
+          : null;
+    this.erroRenegociar.set(problema);
+    if (problema) return;
+    this.salvando.set(true);
+    this.api
+      .renegociarDivida(d.dividaId, {
+        ...a,
+        valorRestante: Math.round(a.valorRestante! * 100) / 100,
+        quantidadeParcelas: a.quantidadeParcelas!,
+      })
+      .subscribe({
+        next: () => {
+          this.salvando.set(false);
+          this.dialogoRenegociar().nativeElement.close();
+          this.concluir(`Parcelas de ${d.clienteNome} alteradas.`);
+        },
+        error: (e) => {
+          this.salvando.set(false);
+          this.erroRenegociar.set(mensagemDeErro(e, 'Não foi possível mudar as parcelas.'));
+        },
+      });
+  }
 }

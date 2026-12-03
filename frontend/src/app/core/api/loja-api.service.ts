@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Cliente, Divida, EdicaoEstoque, EdicaoProduto, EstoqueProduto, NovaDivida, NovaVenda, NovoCliente, NovoEstoqueAtacado, NovoEstoqueVarejo, NovoProduto, Produto, Venda } from './dominio.models';
+import { Cliente, Divida, EdicaoEstoque, EdicaoProduto, EstoqueProduto, NovaDivida, NovaVenda, NovoCliente, NovoEstoqueAtacado, NovoEstoqueVarejo, NovoProduto, Produto, RenegociacaoDivida, Venda } from './dominio.models';
 
 /** Acesso aos endpoints de domínio. Um método por endpoint do backend. */
 @Injectable({ providedIn: 'root' })
@@ -61,6 +61,10 @@ export class LojaApi {
 
   quitarDivida(dividaId: number): Observable<void> {
     return this.http.put<void>(`${this.api}/dividas/${dividaId}/pagar`, null);
+  }
+
+  renegociarDivida(dividaId: number, dados: RenegociacaoDivida): Observable<void> {
+    return this.http.put<void>(`${this.api}/dividas/${dividaId}/renegociar`, dados);
   }
 
   cadastrarDivida(dados: NovaDivida): Observable<void> {

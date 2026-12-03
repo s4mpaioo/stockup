@@ -78,6 +78,15 @@ export interface NovaDivida {
   formaPagamento: FormaPagamento;
 }
 
+/** RenegociarDividaDTO (backend ainda vai ser feito): vale só para o que falta pagar. */
+export interface RenegociacaoDivida {
+  valorRestante: number;
+  quantidadeParcelas: number;
+  primeiroVencimento: string;
+  periodicidade: Periodicidade;
+  formaPagamento: FormaPagamento;
+}
+
 /** ProdutoResponseDTO */
 export interface Produto {
   id: number;

@@ -90,7 +90,7 @@
               </tbody>
             </table>
             @if (acoesNovas && d.falta > 0) {
-              <div class="quitar"><button type="button" class="btn btn--primary" (click)="abrirAcao('quitar', d)">Quitar dívida inteira</button></div>
+              <div class="quitar"><button type="button" class="btn btn--ghost" (click)="abrirRenegociar(d)">Mudar parcelas</button><button type="button" class="btn btn--primary" (click)="abrirAcao('quitar', d)">Quitar dívida inteira</button></div>
             }
           </div>
         }
@@ -182,4 +182,53 @@
       <button type="submit" class="btn btn--primary" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Cadastrar' }}</button>
     </div>
   </form>
+</dialog>
+
+<dialog #dialogoRenegociar class="dialogo nova" aria-labelledby="r-titulo" (cancel)="aoCancelar($event)" (close)="renegociando.set(null)">
+  @if (renegociando(); as d) {
+    <h2 id="r-titulo" class="titulo">Mudar parcelas de {{ d.clienteNome }}</h2>
+    <p class="explica">Falta pagar <strong>{{ fmt.brl(d.falta) }}</strong>. {{ pagas(d) ? 'As parcelas já pagas não mudam.' : '' }}</p>
+    <form class="form" (ngSubmit)="salvarRenegociacao()" novalidate>
+      <div><label class="label" for="r-valor">Novo valor a pagar (R$) *</label><input id="r-valor" name="valor" class="input" type="number" min="0" step="0.01" [(ngModel)]="acordo.valorRestante" /></div>
+      <div><label class="label" for="r-parcelas">Novas parcelas *</label><input id="r-parcelas" name="parcelas" class="input" type="number" min="1" [(ngModel)]="acordo.quantidadeParcelas" /></div>
+      <div><label class="label" for="r-venc">Primeiro vencimento *</label><input id="r-venc" name="vencimento" class="input" type="date" [(ngModel)]="acordo.primeiroVencimento" /></div>
+      <div>
+        <label class="label" for="r-per">Intervalo entre parcelas</label>
+        <select id="r-per" name="periodicidade" class="select" [(ngModel)]="acordo.periodicidade">
+          @for (p of periodicidades; track p[0]) { <option [value]="p[0]">{{ p[1] }}</option> }
+        </select>
+      </div>
+      <div class="inteira">
+        <label class="label" for="r-forma">Forma de pagamento</label>
+        <select id="r-forma" name="forma" class="select" [(ngModel)]="acordo.formaPagamento">
+          @for (f of formas; track f[0]) { <option [value]="f[0]">{{ f[1] }}</option> }
+        </select>
+      </div>
+      @if (previa(d); as v) {
+        <div class="inteira previa" aria-live="polite">
+          <strong>
+            @if (v.primeira === v.demais) {
+              {{ v.n }}x de {{ fmt.brl(v.demais) }}
+            } @else {
+              1x de {{ fmt.brl(v.primeira) }} + {{ v.n - 1 }}x de {{ fmt.brl(v.demais) }}
+            }
+          </strong>
+          @if (v.diferenca < 0) {
+            <span>O cliente vai pagar {{ fmt.brl(absoluto(v.diferenca)) }} a menos (desconto).</span>
+          } @else if (v.diferenca > 0) {
+            <span>O cliente vai pagar {{ fmt.brl(v.diferenca) }} a mais.</span>
+          } @else {
+            <span>O total continua o mesmo.</span>
+          }
+        </div>
+      }
+      @if (erroRenegociar(); as e) {
+        <div class="notice notice--erro inteira" role="alert">{{ e }}</div>
+      }
+      <div class="acoes inteira">
+        <button type="button" class="btn btn--ghost" [disabled]="salvando()" (click)="fecharRenegociar()">Cancelar</button>
+        <button type="submit" class="btn btn--primary" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Salvar novo acordo' }}</button>
+      </div>
+    </form>
+  }
 </dialog>

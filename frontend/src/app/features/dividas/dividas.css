@@ -28,7 +28,7 @@
 .notice .btn { margin-left: auto; }
 .acoes { display: flex; justify-content: flex-end; gap: 10px; }
 .desfazer { margin-left: 10px; }
-.quitar { display: flex; justify-content: flex-end; padding: 12px 14px 8px; }
+.quitar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 12px 14px 8px; }
 .nova { width: min(520px, calc(100vw - 32px)); }
 .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 .inteira { grid-column: 1 / -1; }
@@ -36,3 +36,6 @@
   .divida__topo { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; }
   .seta { justify-self: end; }
 }
+.explica { margin: -6px 0 18px; font-size: 14px; color: var(--app-muted); }
+.previa { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--app-primary-soft); font-size: 14px; }
+.previa strong { font-size: 17px; }
