@@ -1,5 +1,6 @@
 package br.com.stockup.dto.response;
 
+import br.com.stockup.enums.FormaPagamento;
 import br.com.stockup.enums.PeriodicidadePagamento;
 import br.com.stockup.model.Divida;
 import lombok.Getter;
@@ -21,6 +22,8 @@ public class DividaResponseDTO {
 
     private Boolean quitada;
 
+    private FormaPagamento formaPagamento;
+
     private Long vendaId;
 
     private Long clienteId;
@@ -37,6 +40,10 @@ public class DividaResponseDTO {
         this.quantidadeParcelas = divida.getQuantidadeParcelas();
         this.periodicidade = divida.getPeriodicidade();
         this.quitada = divida.getQuitada();
+        this.formaPagamento = divida.getFormaPagamento();
+        this.clienteId = divida.getCliente().getId();
+        this.clienteNome = divida.getCliente().getNome();
+        this.lojaId = divida.getLoja().getId();
         this.parcelas = divida.getParcelas()
                 .stream()
                 .map(ParcelaResponseDTO::new)
@@ -44,12 +51,6 @@ public class DividaResponseDTO {
 
         if (divida.getVenda() != null) {
             this.vendaId = divida.getVenda().getId();
-            this.lojaId = divida.getVenda().getLoja().getId();
-
-            if (divida.getVenda().getCliente() != null) {
-                this.clienteId = divida.getVenda().getCliente().getId();
-                this.clienteNome = divida.getVenda().getCliente().getNome();
-            }
         }
     }
 }

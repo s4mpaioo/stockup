@@ -1,5 +1,6 @@
 package br.com.stockup.model;
 
+import br.com.stockup.enums.FormaPagamento;
 import br.com.stockup.enums.PeriodicidadePagamento;
 import jakarta.persistence.*;
 import lombok.*;
@@ -32,8 +33,19 @@ public class Divida {
     private Boolean quitada = false;
 
     @OneToOne
-    @JoinColumn(name = "venda_id", nullable = false)
+    @JoinColumn(name = "venda_id")
     private Venda venda;
+
+    @ManyToOne
+    @JoinColumn(name = "cliente_id")
+    private Cliente cliente;
+
+    @ManyToOne
+    @JoinColumn(name = "loja_id")
+    private Loja loja;
+
+    @Enumerated(EnumType.STRING)
+    private FormaPagamento formaPagamento;
 
     @OneToMany(mappedBy = "divida", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Parcela> parcelas = new ArrayList<>(); //cria lista vazia
