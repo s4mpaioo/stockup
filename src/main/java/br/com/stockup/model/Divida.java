@@ -33,7 +33,7 @@ public class Divida {
     private Boolean quitada = false;
 
     @OneToOne
-    @JoinColumn(name = "venda_id", nullable = false)
+    @JoinColumn(name = "venda_id")
     private Venda venda;
 
     @ManyToOne
