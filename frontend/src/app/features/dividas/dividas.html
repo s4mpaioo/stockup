@@ -79,6 +79,8 @@
                         @if (acoesNovas) {
                           <button type="button" class="btn btn--ghost desfazer" (click)="abrirAcao('desfazer', d, p)" [attr.aria-label]="'Desfazer pagamento da parcela ' + p.numero + ' de ' + d.clienteNome">Desfazer</button>
                         }
+                      } @else if (p !== proxima(d)) {
+                        <span class="muted">Aguardando a anterior</span>
                       } @else {
                         <button type="button" class="btn btn--ghost" (click)="abrirAcao('receber', d, p)" [attr.aria-label]="'Marcar parcela ' + p.numero + ' de ' + d.clienteNome + ' como paga'">Marcar como paga</button>
                       }

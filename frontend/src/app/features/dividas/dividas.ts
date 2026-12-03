@@ -150,6 +150,11 @@ export class Dividas {
     };
   }
 
+  /** As parcelas são pagas em ordem: só a primeira em aberto pode ser marcada. */
+  protected proxima(d: LinhaDivida): LinhaParcela | undefined {
+    return d.linhas.find((p) => p.situacao !== 'PAGA');
+  }
+
   protected pagas(d: LinhaDivida): number {
     return d.linhas.filter((p) => p.situacao === 'PAGA').length;
   }
