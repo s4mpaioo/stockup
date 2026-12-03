@@ -27,7 +27,6 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -388,14 +387,14 @@ public class VendaServiceImpl implements VendaService {
         divida.setLoja(venda.getLoja());
         divida.setFormaPagamento(venda.getFormaPagamento());
 
-        List<BigDecimal> valoresParcelas = dividirValor(venda.getValorTotal(), cadastroVendaDTO.getQuantidadeParcelas());
+        List<BigDecimal> valoresParcelas = CalculadoraParcelas.dividirValor(venda.getValorTotal(), cadastroVendaDTO.getQuantidadeParcelas());
         LocalDate dataBase = LocalDate.now();
 
         for (int i = 0; i < valoresParcelas.size(); i++) {
             Parcela parcela = new Parcela();
             parcela.setNumero(i + 1);
             parcela.setValor(valoresParcelas.get(i));
-            parcela.setDataVencimento(calcularVencimento(dataBase, divida.getPeriodicidade(), i));
+            parcela.setDataVencimento(CalculadoraParcelas.calcularVencimento(dataBase, divida.getPeriodicidade(), i + 1));
             parcela.setPaga(false);
             parcela.setStatusParcela(StatusParcela.PENDENTE);
             parcela.setDataPagamento(null);
@@ -411,35 +410,6 @@ public class VendaServiceImpl implements VendaService {
             return PeriodicidadePagamento.MENSAL;
         }
         return cadastroVendaDTO.getPeriodicidade();
-    }
-
-    private List<BigDecimal> dividirValor(BigDecimal valorTotal, Integer quantidadeParcelas) {
-        BigDecimal valorBase = valorTotal.divide(BigDecimal.valueOf(quantidadeParcelas), 2, RoundingMode.DOWN);
-        BigDecimal diferenca = valorTotal.subtract(valorBase.multiply(BigDecimal.valueOf(quantidadeParcelas)));
-        List<BigDecimal> valores = new ArrayList<>();
-
-        for (int i = 0; i < quantidadeParcelas; i++) {
-            BigDecimal valorParcela = valorBase;
-
-            if (i == 0) {
-                valorParcela = valorParcela.add(diferenca);
-            }
-
-            valores.add(valorParcela);
-        }
-
-        return valores;
-    }
-
-    private LocalDate calcularVencimento(
-            LocalDate dataBase,
-            PeriodicidadePagamento periodicidade,
-            int indiceParcela) {
-        return switch (periodicidade) {
-            case SEMANAL -> dataBase.plusWeeks(indiceParcela + 1L);
-            case QUINZENAL -> dataBase.plusDays((indiceParcela + 1L) * 15);
-            case MENSAL -> dataBase.plusMonths(indiceParcela + 1L);
-        };
     }
 
     private record ResultadoVenda(BigDecimal valorBruto, BigDecimal lucro) {

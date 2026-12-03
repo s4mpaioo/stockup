@@ -1,6 +1,7 @@
 package br.com.stockup.service.impl;
 
 import br.com.stockup.dto.request.CadastroDividaDTO;
+import br.com.stockup.dto.request.RenegociarDividaDTO;
 import br.com.stockup.dto.response.DividaResponseDTO;
 import br.com.stockup.enums.StatusParcela;
 import br.com.stockup.exception.RegraDeNegocioException;
@@ -16,7 +17,9 @@ import br.com.stockup.service.DividaService;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -66,6 +69,126 @@ public class DividaServiceImpl implements DividaService {
         if (cliente.getLoja() == null || !cliente.getLoja().getId().equals(loja.getId())) {
             throw new RegraDeNegocioException("O cliente não pertence à loja informada.");
         }
+
+        Divida divida = new Divida();
+        divida.setCliente(cliente);
+        divida.setLoja(loja);
+        divida.setValorTotal(cadastroDividaDTO.getValorTotal());
+        divida.setQuantidadeParcelas(cadastroDividaDTO.getQuantidadeParcelas());
+        divida.setPeriodicidade(cadastroDividaDTO.getPeriodicidade());
+        divida.setFormaPagamento(cadastroDividaDTO.getFormaPagamento());
+        divida.setQuitada(false);
+
+        adicionarParcelas(divida, cadastroDividaDTO.getValorTotal(), cadastroDividaDTO.getQuantidadeParcelas(),
+                cadastroDividaDTO.getPrimeiroVencimento());
+
+        dividaRepository.save(divida);
+    }
+
+    private void adicionarParcelas(Divida divida, BigDecimal valor, Integer quantidadeParcelas,
+                                   LocalDate primeiroVencimento) {
+        List<BigDecimal> valores = CalculadoraParcelas.dividirValor(valor, quantidadeParcelas);
+        int parcelasExistentes = divida.getParcelas().size();
+
+        for (int i = 0; i < valores.size(); i++) {
+            LocalDate vencimento = CalculadoraParcelas.calcularVencimento(
+                    primeiroVencimento, divida.getPeriodicidade(), i);
+
+            Parcela parcela = new Parcela();
+            parcela.setNumero(parcelasExistentes + i + 1);
+            parcela.setValor(valores.get(i));
+            parcela.setDataVencimento(vencimento);
+            parcela.setPaga(false);
+            parcela.setStatusParcela(obterStatusEmAberto(vencimento));
+            parcela.setDivida(divida);
+            divida.getParcelas().add(parcela);
+        }
+    }
+
+    private StatusParcela obterStatusEmAberto(LocalDate vencimento) {
+        return vencimento.isBefore(LocalDate.now()) ? StatusParcela.ATRASADA : StatusParcela.PENDENTE;
+    }
+
+    private void marcarComoPaga(Parcela parcela) {
+        parcela.setPaga(true);
+        parcela.setStatusParcela(StatusParcela.PAGA);
+        parcela.setDataPagamento(LocalDate.now());
+    }
+
+    @Override
+    @Transactional
+    public void desfazerPagamento(Long parcelaId) {
+        Parcela parcela = parcelaRepository.findById(parcelaId)
+                .orElseThrow(() -> new RegraDeNegocioException("Parcela não encontrada."));
+
+        if (!Boolean.TRUE.equals(parcela.getPaga())) {
+            throw new RegraDeNegocioException("A parcela não está paga.");
+        }
+
+        parcela.setPaga(false);
+        parcela.setDataPagamento(null);
+        parcela.setStatusParcela(obterStatusEmAberto(parcela.getDataVencimento()));
+        parcela.getDivida().setQuitada(false);
+
+        parcelaRepository.save(parcela);
+        dividaRepository.save(parcela.getDivida());
+    }
+
+    @Override
+    @Transactional
+    public void quitarDivida(Long dividaId) {
+        Divida divida = buscarDividaEmAberto(dividaId);
+
+        divida.getParcelas().stream()
+                .filter(parcela -> !Boolean.TRUE.equals(parcela.getPaga()))
+                .forEach(this::marcarComoPaga);
+        divida.setQuitada(true);
+
+        dividaRepository.save(divida);
+    }
+
+    @Override
+    @Transactional
+    public void renegociarDivida(Long dividaId, RenegociarDividaDTO renegociarDividaDTO) {
+        if (renegociarDividaDTO.getPrimeiroVencimento().isBefore(LocalDate.now())) {
+            throw new RegraDeNegocioException("O primeiro vencimento não pode estar no passado.");
+        }
+
+        Divida divida = buscarDividaEmAberto(dividaId);
+
+        divida.getParcelas().removeIf(parcela -> !Boolean.TRUE.equals(parcela.getPaga()));
+        divida.getParcelas().sort(Comparator.comparing(Parcela::getNumero));
+
+        BigDecimal valorPago = BigDecimal.ZERO;
+        for (int i = 0; i < divida.getParcelas().size(); i++) {
+            Parcela parcelaPaga = divida.getParcelas().get(i);
+            parcelaPaga.setNumero(i + 1);
+            valorPago = valorPago.add(parcelaPaga.getValor());
+        }
+
+        divida.setPeriodicidade(renegociarDividaDTO.getPeriodicidade());
+        divida.setFormaPagamento(renegociarDividaDTO.getFormaPagamento());
+        divida.setValorTotal(valorPago.add(renegociarDividaDTO.getValorRestante()));
+
+        adicionarParcelas(divida, renegociarDividaDTO.getValorRestante(),
+                renegociarDividaDTO.getQuantidadeParcelas(), renegociarDividaDTO.getPrimeiroVencimento());
+        divida.setQuantidadeParcelas(divida.getParcelas().size());
+
+        dividaRepository.save(divida);
+    }
+
+    private Divida buscarDividaEmAberto(Long dividaId) {
+        Divida divida = dividaRepository.findById(dividaId)
+                .orElseThrow(() -> new RegraDeNegocioException("Dívida não encontrada."));
+
+        boolean possuiParcelaEmAberto = divida.getParcelas().stream()
+                .anyMatch(parcela -> !Boolean.TRUE.equals(parcela.getPaga()));
+
+        if (!possuiParcelaEmAberto) {
+            throw new RegraDeNegocioException("A dívida já está quitada.");
+        }
+
+        return divida;
     }
 
     @Override
@@ -78,11 +201,16 @@ public class DividaServiceImpl implements DividaService {
             throw new RegraDeNegocioException("A parcela já está paga.");
         }
 
-        parcela.setPaga(true);
-        parcela.setStatusParcela(StatusParcela.PAGA);
-        parcela.setDataPagamento(LocalDate.now());
-
         Divida divida = parcela.getDivida();
+        boolean possuiAnteriorEmAberto = divida.getParcelas().stream()
+                .anyMatch(item -> item.getNumero() < parcela.getNumero() && !Boolean.TRUE.equals(item.getPaga()));
+
+        if (possuiAnteriorEmAberto) {
+            throw new RegraDeNegocioException("Pague a parcela anterior primeiro.");
+        }
+
+        marcarComoPaga(parcela);
+
         boolean todasParcelasPagas = divida.getParcelas()
                 .stream()
                 .allMatch(item -> Boolean.TRUE.equals(item.getPaga()));
