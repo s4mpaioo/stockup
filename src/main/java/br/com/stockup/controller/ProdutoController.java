@@ -41,7 +41,7 @@ public class ProdutoController {
     }
 
     @GetMapping("/listar-produtos")
-    public List<ProdutoResponseDTO> listarProdutos (@RequestParam(required = false) StatusProduto status) {
-        return produtoService.listarProdutos(status);
+    public List<ProdutoResponseDTO> listarProdutos(@RequestParam Long lojaId, @RequestParam(required = false) StatusProduto status) {
+        return produtoService.listarProdutos(lojaId, status);
     }
 }

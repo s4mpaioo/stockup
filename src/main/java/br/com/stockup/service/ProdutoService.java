@@ -17,5 +17,5 @@ public interface ProdutoService {
 
     List<ProdutoResponseDTO> buscar(String termo);
 
-    List<ProdutoResponseDTO> listarProdutos(StatusProduto status);
+    List<ProdutoResponseDTO> listarProdutos(Long lojaId, StatusProduto status);
 }

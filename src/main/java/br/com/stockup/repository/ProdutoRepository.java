@@ -20,9 +20,9 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 
     Optional<Produto> findByLojaAndReferenciaAndCorAndExcluidoFalse(Loja loja, String referencia, String cor);
 
-    List<Produto> findByExcluidoFalse();
+    List<Produto> findByLojaIdAndExcluidoFalse(Long lojaId);
 
-    List<Produto> findByExcluidoFalseAndStatus(StatusProduto status);
+    List<Produto> findByLojaIdAndExcluidoFalseAndStatus(Long lojaId, StatusProduto status);
 
     @Query("""
         SELECT p
