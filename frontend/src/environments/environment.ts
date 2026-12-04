@@ -8,5 +8,5 @@ export const environment = {
   /** Criar, quitar e renegociar dívida e desfazer pagamento. */
   acoesNovasDeDivida: true,
   /** Nome da loja, limite de estoque baixo e troca de senha: ligar quando o backend tiver essas ações. */
-  recursosDaConta: false,
+  recursosDaConta: true,
 };
