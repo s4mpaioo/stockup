@@ -16,13 +16,44 @@
 <section class="card filtros" aria-label="Filtros">
   <div class="busca">
     <label class="label" for="p-busca">Buscar</label>
-    <input id="p-busca" class="input" type="search" placeholder="Nome, marca, referência ou cor"
-      [ngModel]="busca()" (ngModelChange)="busca.set($event); pagina.set(1)" />
+    <div class="busca__linha">
+      <input id="p-busca" class="input" type="search" placeholder="Nome, marca, referência ou cor"
+        [ngModel]="busca()" (ngModelChange)="busca.set($event); pagina.set(1)" />
+      <div #filtro class="filtro">
+        <button type="button" class="btn btn--ghost btn--icon filtro__botao" [class.filtro__botao--ativo]="soAtencao()"
+          (click)="filtroAberto.set(!filtroAberto())" aria-haspopup="true" [attr.aria-expanded]="filtroAberto()"
+          [attr.aria-label]="soAtencao() ? 'Filtro ativo: só produtos em atenção' : 'Filtrar produtos'" title="Filtrar">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 4.5h14l-5.5 6.5v4.5l-3 1.5v-6L3 4.5Z" />
+          </svg>
+          @if (soAtencao()) {
+            <span class="filtro__ponto" aria-hidden="true"></span>
+          }
+        </button>
+        @if (filtroAberto()) {
+          <div class="filtro__painel" role="group" aria-labelledby="filtro-titulo">
+            <p class="filtro__titulo" id="filtro-titulo">Mostrar</p>
+            <label class="filtro__opcao">
+              <input type="radio" name="mostrar" [checked]="!soAtencao()" (change)="filtrar(false)" />
+              <span>Todos os produtos</span>
+              <span class="contador">{{ fmt.num(total()) }}</span>
+            </label>
+            <label class="filtro__opcao">
+              <input type="radio" name="mostrar" [checked]="soAtencao()" (change)="filtrar(true)" />
+              <span>Só em atenção</span>
+              <span class="contador contador--aviso">{{ fmt.num(emAtencao()) }}</span>
+            </label>
+          </div>
+        }
+      </div>
+      @if (soAtencao()) {
+        <button type="button" class="etiqueta-filtro" (click)="filtrar(false)" aria-label="Remover filtro: em atenção">
+          Em atenção
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m3 3 6 6M9 3l-6 6" /></svg>
+        </button>
+      }
+    </div>
   </div>
-  <label class="check">
-    <input type="checkbox" [ngModel]="soAtencao()" (ngModelChange)="soAtencao.set($event); pagina.set(1)" />
-    Só produtos em atenção ({{ fmt.num(emAtencao()) }})
-  </label>
   <a class="btn btn--primary" routerLink="/app/produtos/novo">Cadastrar produto</a>
 </section>
 

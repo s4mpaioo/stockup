@@ -1,7 +1,26 @@
 :host { display: flex; flex-direction: column; gap: 16px; }
 .filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; padding: 16px 20px; }
 .busca { flex: 1 1 240px; }
-.check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; cursor: pointer; }
+.busca__linha { display: flex; align-items: center; gap: 8px; }
+.busca__linha > .input { flex: 1 1 auto; min-width: 0; }
+.filtro { position: relative; flex: none; }
+.filtro__botao { position: relative; width: 40px; height: 40px; }
+.filtro__botao--ativo { border-color: var(--app-realce); color: var(--app-realce); }
+.filtro__ponto { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border: 2px solid var(--app-surface); border-radius: 50%; background: var(--st-aviso); box-sizing: content-box; }
+.filtro__painel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: 240px; padding: 6px; border: 1px solid var(--app-line-strong); border-radius: 10px; background: var(--app-surface); box-shadow: 0 12px 28px rgba(6, 20, 47, 0.25); animation: filtro-abre 0.14s ease-out; }
+.filtro__titulo { margin: 4px 8px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--app-muted); }
+.filtro__opcao { position: relative; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+.filtro__opcao:hover { background: var(--app-hover); }
+.filtro__opcao input { margin: 0; accent-color: var(--app-realce); }
+.filtro__opcao > span:first-of-type { flex: 1; }
+.filtro__opcao:has(input:checked) { font-weight: 600; }
+.etiqueta-filtro { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--st-aviso-bg); color: var(--st-aviso); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.etiqueta-filtro:hover { filter: brightness(0.95); }
+.etiqueta-filtro:focus-visible { outline: none; box-shadow: var(--app-focus); }
+@keyframes filtro-abre { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .filtro__painel { animation: none; } }
+.contador { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--app-line); font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; color: inherit; }
+.contador--aviso { background: var(--st-aviso-bg); color: var(--st-aviso); }
 .tabela-wrap { position: relative; padding: 6px; }
 .lixeira { margin-left: 8px; color: var(--app-excluir) !important; }
 .vazio { padding: 40px 14px !important; text-align: center; color: var(--app-muted); }

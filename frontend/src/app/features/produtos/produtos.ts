@@ -37,6 +37,10 @@ const POR_PAGINA = 10;
   imports: [FormsModule, RouterLink, CampoNumero, CampoMoeda, Paginacao],
   templateUrl: './produtos.html',
   styleUrl: './produtos.css',
+  host: {
+    '(document:click)': 'fecharFiltroAoClicarFora($event)',
+    '(document:keydown.escape)': 'filtroAberto.set(false)',
+  },
 })
 export class Produtos {
   private readonly api = inject(LojaApi);
@@ -55,7 +59,20 @@ export class Produtos {
   protected readonly faltaEstoque = inject(ActivatedRoute).snapshot.queryParamMap.has('faltaEstoque');
   protected readonly busca = signal('');
   protected readonly soAtencao = signal(false);
+  protected readonly filtroAberto = signal(false);
+  private readonly filtro = viewChild<ElementRef<HTMLElement>>('filtro');
   private readonly produtos = signal<Produto[]>([]);
+  protected readonly total = computed(() => this.produtos().length);
+
+  protected filtrar(soAtencao: boolean): void {
+    this.soAtencao.set(soAtencao);
+    this.pagina.set(1);
+    this.filtroAberto.set(false);
+  }
+
+  protected fecharFiltroAoClicarFora(evento: Event): void {
+    if (!this.filtro()?.nativeElement.contains(evento.target as Node)) this.filtroAberto.set(false);
+  }
 
   protected readonly atacado = computed(() => this.auth.tipoLoja() === 'ATACADO');
   protected readonly emAtencao = computed(() => this.produtos().filter((p) => p.estoqueBaixo).length);
