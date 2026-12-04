@@ -1,6 +1,5 @@
 import { Component, computed, input, model } from '@angular/core';
 
-/** Paginação com setas e números. Com muitas páginas, mostra "…" no meio. */
 @Component({
   selector: 'app-paginacao',
   template: `
@@ -48,7 +47,6 @@ export class Paginacao {
   protected readonly inicio = computed(() => (this.pagina() - 1) * this.porPagina() + 1);
   protected readonly fim = computed(() => Math.min(this.total(), this.pagina() * this.porPagina()));
 
-  /** 1 … 4 5 6 … 12: sempre a primeira, a última e as vizinhas da atual. */
   protected readonly numeros = computed(() => {
     const total = this.totalPaginas();
     const atual = this.pagina();

@@ -3,12 +3,10 @@
   flex-direction: column;
   gap: 10px;
 }
-/* a mensagem de erro fica colada na senha, não no "Manter conectado" */
 .senha-bloco .field__error {
   margin-top: -6px;
 }
 
-/* Checkbox com o ícone do Figma (fluent:checkbox-checked-16-filled) */
 .check {
   display: inline-flex;
   align-items: center;

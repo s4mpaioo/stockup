@@ -14,10 +14,6 @@ interface ItemMenu {
   exato: boolean;
 }
 
-/**
- * Moldura da área logada: sidebar, topo com título da página e ação principal.
- * O título vem do `data.titulo` da rota ativa.
- */
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],

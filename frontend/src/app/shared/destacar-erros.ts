@@ -1,9 +1,4 @@
-/**
- * Faz as mensagens de erro do formulário reaparecerem com um movimento curto
- * e leva o cursor para o primeiro campo errado.
- */
 export function destacarErros(form: HTMLElement): void {
-  // espera o Angular mostrar as mensagens
   setTimeout(() => {
     form.querySelector<HTMLInputElement>('.field--invalid input')?.focus();
     const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;

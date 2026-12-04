@@ -9,7 +9,6 @@ export interface PontoLinha {
 const ALTURA = 300;
 const M = { topo: 16, dir: 14, base: 30, esq: 84 };
 
-/** Escala com números redondos que sempre inclui o zero. */
 function escalaRedonda(min: number, max: number): number[] {
   const faixa = max - min || 1;
   const bruto = faixa / 4;
@@ -20,7 +19,6 @@ function escalaRedonda(min: number, max: number): number[] {
   return Array.from({ length: ate - de + 1 }, (_, i) => (de + i) * passo);
 }
 
-/** Séries na mesma unidade ao longo do tempo. A cor da série vem de --serie-1, --serie-2. */
 @Component({
   selector: 'app-grafico-linhas',
   templateUrl: './grafico-linhas.html',

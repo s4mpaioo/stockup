@@ -13,7 +13,6 @@ export interface Notificacao {
   rota: string;
 }
 
-/** Avisos montados a partir dos produtos e das parcelas da loja. */
 @Injectable({ providedIn: 'root' })
 export class NotificacoesService {
   private readonly api = inject(LojaApi);
@@ -54,7 +53,6 @@ export class NotificacoesService {
         }));
       const agora = new Date();
       const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
-      // atrasada: todo dia; vence hoje: no dia; vence em breve: nos dias escolhidos em Configurações
       const parcelas = (dividas ?? []).filter((d) => !d.cancelada).flatMap((d) =>
         (d.parcelas ?? [])
           .filter((p) => p.statusParcela !== 'PAGA')
@@ -85,7 +83,6 @@ export class NotificacoesService {
     try {
       localStorage.setItem(this.chave(), JSON.stringify(this.lidas()));
     } catch {
-      /* storage bloqueado: vale só até recarregar */
     }
   }
 

@@ -8,9 +8,6 @@ import { FICHAS, MODELOS, TAMANHOS, padronizar, paresDaFicha } from '../../../co
 import { brl, num, porcento, rotuloFicha, rotuloTamanho } from '../../../core/format';
 import { mensagemDeErro } from '../../../core/http-error';
 
-/**
- * Cadastro de produto com o primeiro estoque. A parte do estoque muda com o tipo da loja.
- */
 import { CampoNumero } from '../../../shared/campo-numero/campo-numero';
 import { CampoMoeda } from '../../../shared/campo-moeda/campo-moeda';
 @Component({
@@ -32,7 +29,6 @@ export class ProdutoNovo {
 
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
-  /** Preenchido quando o produto já está salvo e falta só o estoque. */
   protected readonly produtoId = signal<number | null>(null);
 
   protected dados = { nome: '', marca: '', referencia: '', cor: '', modelo: '', descricao: '' };
@@ -50,7 +46,6 @@ export class ProdutoNovo {
     return this.linhas().reduce((s, l) => s + l.quantidade, 0);
   }
 
-  /** Valores por par e lucro. No atacado, o preço digitado é o da ficha inteira. */
   protected calculo() {
     const custo = this.precoCusto;
     const venda = this.precoVenda;

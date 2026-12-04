@@ -1,4 +1,3 @@
-/* Medidas do frame "Recuperar senha" do Figma */
 .auth-title {
   font-size: 36px;
   line-height: 1.15;
@@ -10,7 +9,6 @@
 .auth-form {
   margin-top: 36px;
 }
-/* 68px entre o campo e o botão (Figma) */
 .espaco {
   margin-top: calc(68px - var(--su-gap));
 }
@@ -37,7 +35,6 @@
   cursor: progress;
 }
 
-/* 68px entre o botão e "Voltar para o Login" (Figma) */
 .voltar {
   margin-top: 68px;
 }

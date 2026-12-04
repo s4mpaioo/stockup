@@ -28,7 +28,6 @@ export class Login {
   protected readonly enviando = signal(false);
   protected readonly erro = signal<string | null>(null);
 
-  /** Mensagem vinda de outra tela (conta criada, senha alterada, sessão expirada). */
   protected readonly aviso = this.params.has('verificado')
     ? 'E-mail verificado e conta criada! Faça login para continuar.'
     : this.params.has('senhaAlterada')
@@ -38,7 +37,6 @@ export class Login {
         : null;
 
   constructor() {
-    // o erro de login some assim que a pessoa volta a digitar no e-mail ou na senha
     this.form.controls.email.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.erro.set(null));
     this.form.controls.senha.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.erro.set(null));
   }
@@ -54,7 +52,6 @@ export class Login {
       return;
     }
     const { email, senha, manterConectado } = this.form.getRawValue();
-    // o erro anterior fica na tela até a resposta, para a caixa não mudar de tamanho
     this.enviando.set(true);
 
     this.auth.login({ email: email.trim(), senha }, manterConectado).subscribe({

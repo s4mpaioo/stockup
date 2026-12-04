@@ -26,7 +26,6 @@ export class Cadastro {
     { valor: 'ATACADO', rotulo: 'Atacado', descricao: 'vende por ficha' },
   ];
 
-  /** Regras do CadastroUsuarioDTO, mais o mínimo de 3 letras no nome. */
   protected readonly form = inject(FormBuilder).nonNullable.group(
     {
       nome: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/(\p{L}.*){3}/u)]],
@@ -39,7 +38,6 @@ export class Cadastro {
     { validators: senhasIguais('senha', 'confirmarSenha') },
   );
 
-  /** Explica o tipo escolhido (Varejo vende por par, Atacado por ficha). */
   private readonly tipoEscolhido = toSignal(this.form.controls.tipoLoja.valueChanges, { initialValue: this.form.controls.tipoLoja.value });
   protected dicaTipo(): string {
     const t = this.tipos.find((x) => x.valor === this.tipoEscolhido());

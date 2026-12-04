@@ -1,27 +1,18 @@
-/* ==========================================================================
-   StockUp — estilos globais
-   Tokens extraídos do Figma (telas Login / Cadastro / Recuperar senha).
-   ========================================================================== */
-
 :root {
-  /* Cores da marca */
-  --su-blue-900: #002b58; /* início do degradê do botão (Figma) */
-  --su-blue-700: #1d4ed8; /* azul da logo H3 */
-  --su-blue-400: #15a1f2; /* fim do degradê do botão (Figma) */
-  --su-cyan: #15c6f2; /* links e caixa da logo (Figma) */
+  --su-blue-900: #002b58;
+  --su-blue-700: #1d4ed8;
+  --su-blue-400: #15a1f2;
+  --su-cyan: #15c6f2;
   --su-ink: #0f1b3d;
-  --su-bg: #0a2a66; /* cor de fundo enquanto a imagem carrega */
+  --su-bg: #0a2a66;
 
-  /* Texto sobre o vidro */
   --su-text: #ffffff;
-  --su-text-muted: #c3cfe2; /* mais claro que o #A0AEC0 do Figma: passa em contraste AA */
-  --su-error: #ff5c5c; /* vermelho de erro, legível sobre o azul do card */
+  --su-text-muted: #c3cfe2;
+  --su-error: #ff5c5c;
   --su-success: #bbf7d0;
 
-  /* Formas */
   --su-radius-card: 20px;
   --su-radius-field: 12px;
-  /* Tamanhos padronizados de todas as telas de autenticação */
   --su-field-h: 50px;
   --su-gap: 16px;
   --su-border: rgba(255, 255, 255, 0.85);
@@ -77,10 +68,6 @@ button:focus-visible {
   white-space: nowrap;
 }
 
-/* --------------------------------------------------------------------------
-   Formulário de autenticação (compartilhado pelas telas)
-   -------------------------------------------------------------------------- */
-
 .auth-title {
   margin: 0;
   font-size: 26px;
@@ -108,20 +95,15 @@ button:focus-visible {
   margin-top: 20px;
 }
 
-/* Campo com label flutuante: o texto fica dentro do campo como no Figma,
-   mas sobe quando o usuário digita — continua visível e acessível. */
 .field {
   min-width: 0;
 }
-/* Input + texto ficam num contêiner só deles. A mensagem de erro fica FORA,
-   então nunca muda a altura usada para centralizar o texto. */
 .field__control {
   position: relative;
 }
 .field__input {
   width: 100%;
   height: var(--su-field-h);
-  /* proporcional à altura, para funcionar no tamanho normal e no compacto */
   padding: calc(var(--su-field-h) * 0.4) 16px 2px;
   font: 400 17px/1.4 var(--su-font);
   color: var(--su-text);
@@ -154,9 +136,6 @@ button:focus-visible {
   pointer-events: none;
   transition: top 0.15s, font-size 0.15s, color 0.15s;
 }
-/* Campo vazio: sem o espaço reservado em cima, para o cursor ficar no mesmo
-   centro do texto do campo. Com conteúdo (ou autopreenchimento), o espaço
-   volta para o texto subir. */
 .field__input:placeholder-shown:not(:-webkit-autofill) {
   padding-top: 0;
   padding-bottom: 0;
@@ -185,7 +164,6 @@ button:focus-visible {
   color: var(--su-text-muted);
 }
 
-/* Código de 6 dígitos */
 .field__input--code {
   height: 56px;
   padding: 10px 16px;
@@ -199,7 +177,6 @@ button:focus-visible {
   color: rgba(255, 255, 255, 0.35);
 }
 
-/* Botão principal (degradê do Figma) */
 .btn-primary {
   position: relative;
   width: 100%;
@@ -239,7 +216,6 @@ button:focus-visible {
   }
 }
 
-/* Mensagens de erro/sucesso no topo do formulário */
 .alert {
   margin: 0;
   padding: 12px 14px;
@@ -269,8 +245,6 @@ button:focus-visible {
   font-size: 15px;
 }
 
-/* Telas baixas (notebooks 1366×768, 1280×720): tudo um pouco mais compacto,
-   para o card de cadastro caber inteiro sem rolar. */
 @media (max-height: 860px) and (min-width: 521px) {
   :root {
     --su-field-h: 44px;
@@ -300,10 +274,6 @@ button:focus-visible {
   }
 }
 
-/* ==========================================================================
-   Área logada — tema claro
-   Contrastes conferidos: --app-muted sobre branco ≈ 5,9:1 (AA).
-   ========================================================================== */
 .app-theme {
   --app-bg: #dfe6f2;
   --app-surface: #ffffff;
@@ -314,17 +284,16 @@ button:focus-visible {
   --app-primary: #1d4ed8;
   --app-primary-hover: #1a43bd;
   --app-primary-soft: #dbe6fd;
-  --app-btn: #12275a; /* mesmo azul do menu lateral */
+  --app-btn: #12275a;
   --app-btn-hover: #1b3576;
-  --app-btn-ink: #ffffff; /* texto sobre o botão principal */
+  --app-btn-ink: #ffffff;
   --app-btn-ink-ativo: #ffffff;
-  --app-realce: #12275a; /* fundo do filtro selecionado */
+  --app-realce: #12275a;
   --app-realce-ink: #ffffff;
   --app-hover: #eef3fb;
   --app-trilho: #dde4ef;
   --app-trilho-2: #edf1f8;
   --app-excluir: #d97777;
-  /* Gráficos */
   --serie-1: #1d4ed8;
   --serie-2: #0d9488;
   --grafico-atraso: #dc2626;
@@ -334,9 +303,8 @@ button:focus-visible {
   --side-muted: #c9d5ee;
   --side-hover: rgba(255, 255, 255, 0.08);
   --side-ativo: rgba(21, 198, 242, 0.14);
-  --side-destaque: #15c6f2; /* ciano da primeira versão do menu */
+  --side-destaque: #15c6f2;
 
-  /* Status (sempre acompanhados de texto/ícone) */
   --st-ok: #15803d;
   --st-ok-bg: #dcfce7;
   --st-aviso: #8f5606;
@@ -363,10 +331,10 @@ button:focus-visible {
   --app-muted: #a3b4d3;
   --app-line: #21397a;
   --app-line-strong: #37519a;
-  --app-primary: #33b0e6; /* azul do fundo da tela de login */
+  --app-primary: #33b0e6;
   --app-primary-hover: #5cc4f0;
   --app-primary-soft: #1c3878;
-  --app-btn: #15c6f2; /* mesmo ciano do menu lateral */
+  --app-btn: #15c6f2;
   --app-btn-hover: #4dd5f6;
   --app-btn-ink: #06142f;
   --app-btn-ink-ativo: #06142f;
@@ -384,7 +352,7 @@ button:focus-visible {
   --side-muted: #c3cfe2;
   --side-hover: rgba(255, 255, 255, 0.06);
   --side-ativo: rgba(21, 198, 242, 0.14);
-  --side-destaque: #15c6f2; /* ciano da primeira versão do menu */
+  --side-destaque: #15c6f2;
   --st-ok: #6ee7a0;
   --st-ok-bg: #0f3d35;
   --st-aviso: #fcd34d;
@@ -409,7 +377,6 @@ button:focus-visible {
   box-shadow: var(--app-focus);
 }
 
-/* Cartão de conteúdo */
 .card {
   background: var(--app-surface);
   border: 1px solid var(--app-line);
@@ -432,7 +399,6 @@ button:focus-visible {
   padding: 16px 20px 20px;
 }
 
-/* Botões da área logada */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -480,7 +446,6 @@ button:focus-visible {
   padding: 0;
 }
 
-/* Campos da área logada */
 .input,
 .select {
   width: 100%;
@@ -520,7 +485,6 @@ button:focus-visible {
   color: var(--st-erro);
 }
 
-/* Selo de status: ícone + texto, nunca só cor */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -544,12 +508,10 @@ button:focus-visible {
 .badge--erro { color: var(--st-erro); background: var(--st-erro-bg); }
 .badge--neutro { color: var(--st-neutro); background: var(--st-neutro-bg); }
 
-/* Referência e cor: aparecem em maiúsculas já na digitação */
 .maiusculo {
   text-transform: uppercase;
 }
 
-/* Tabela */
 .tabela-wrap {
   overflow-x: auto;
 }
@@ -588,7 +550,6 @@ button:focus-visible {
   color: var(--app-muted);
 }
 
-/* Esqueleto de carregamento */
 .skeleton {
   border-radius: 8px;
   background: linear-gradient(90deg, var(--app-trilho) 25%, var(--app-trilho-2) 50%, var(--app-trilho) 75%);
@@ -601,7 +562,6 @@ button:focus-visible {
   }
 }
 
-/* Aviso na área logada */
 .notice {
   display: flex;
   gap: 10px;
@@ -615,7 +575,6 @@ button:focus-visible {
 .notice--ok { background: var(--st-ok-bg); color: var(--st-ok); }
 .notice--info { background: var(--app-primary-soft); color: var(--app-primary); }
 
-/* Janela */
 .dialogo {
   width: min(640px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
@@ -629,7 +588,6 @@ button:focus-visible {
 .dialogo::backdrop { background: rgba(15, 27, 61, 0.5); backdrop-filter: blur(4px); }
 .dialogo .titulo { margin: 0 0 16px; font-size: 20px; }
 
-/* Avisos e confirmações */
 .dialogo.dialogo--aviso {
   width: min(440px, calc(100vw - 32px));
   padding: 0;
@@ -651,8 +609,6 @@ button:focus-visible {
 .acoes.acoes--aviso { margin: 0; padding: 16px 20px; border-top: 1px solid var(--app-line); }
 .acoes--aviso .btn { flex: 1; }
 
-/* Mensagem de sucesso: some em 5 segundos */
-/* Mensagem de sucesso: no topo, ao centro, por 3 segundos */
 .toast {
   position: fixed;
   top: 18px;
@@ -697,19 +653,16 @@ button:focus-visible {
 }
 @keyframes toast-tempo { to { transform: scaleX(0); } }
 
-/* O giro de carregamento acompanha a cor do texto do botão */
 .app-theme .btn-primary__spinner {
   border-color: currentColor;
   border-top-color: transparent;
 }
 
-/* Texto de exemplo legível nos dois temas */
 .app-theme .input::placeholder {
   color: var(--app-muted);
   opacity: 1;
 }
 
-/* Sem as setas do navegador: os campos com setas usam o app-campo-numero */
 .app-theme input[type='number'] {
   appearance: textfield;
 }
@@ -719,7 +672,6 @@ button:focus-visible {
   margin: 0;
 }
 
-/* Preenchimento automático do navegador com as mesmas cores do que é digitado */
 .app-theme input:-webkit-autofill,
 .app-theme input:-webkit-autofill:hover,
 .app-theme input:-webkit-autofill:focus,

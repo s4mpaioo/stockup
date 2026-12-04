@@ -37,7 +37,6 @@
       [invalido]="invalido('senha') || !!erro()"
       descricao="login-senha-erro"
     />
-    <!-- Erro de login (e-mail ou senha inválidos) logo abaixo da senha -->
     @if (erro(); as e) {
       <p class="field__error" id="login-senha-erro" role="alert">{{ e }}</p>
     } @else if (invalido('senha')) {

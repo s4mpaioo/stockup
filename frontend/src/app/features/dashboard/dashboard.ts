@@ -16,7 +16,7 @@ interface Kpi {
   rotulo: string;
   valor: string;
   icone: 'faturamento' | 'lucro' | 'dividas' | 'ticket';
-  variacao?: number | null; // fração: 0.12 = +12%; ausente = não compara
+  variacao?: number | null;
   alerta?: boolean;
   ajuda: string;
 }
@@ -69,7 +69,6 @@ export class Dashboard {
     this.erroDividas.set(false);
     forkJoin({
       vendas: this.api.vendas(lojaId),
-      // as dívidas não podem derrubar o dashboard inteiro se falhar
       dividas: this.api.dividas(lojaId).pipe(
         catchError(() => {
           this.erroDividas.set(true);
@@ -89,10 +88,9 @@ export class Dashboard {
     });
   }
 
-  /** Intervalo atual e o intervalo anterior de mesmo tamanho (para comparar). */
   private readonly intervalo = computed(() => {
     const hoje = inicioDoDia(new Date());
-    const fim = new Date(hoje.getTime() + DIA); // exclusivo
+    const fim = new Date(hoje.getTime() + DIA);
     const p = this.periodo();
     const inicio = p === 'mes' ? new Date(hoje.getFullYear(), hoje.getMonth(), 1) : new Date(hoje.getTime() - (Number(p) - 1) * DIA);
     const dias = Math.round((fim.getTime() - inicio.getTime()) / DIA);
@@ -101,7 +99,6 @@ export class Dashboard {
     return { inicio, fim, dias, inicioAnterior, fimAnterior };
   });
 
-  /** Só vendas concluídas entram em faturamento e lucro. */
   private readonly concluidas = computed(() =>
     this.vendas()
       .filter((v) => v.status === 'CONCLUIDA')
@@ -145,7 +142,6 @@ export class Dashboard {
     ];
   });
 
-  /** Faturamento e lucro por dia; em 90 dias, por semana, para a linha não ficar poluída. */
   protected readonly evolucao = computed<PontoLinha[]>(() => {
     const { inicio, dias } = this.intervalo();
     const passo = this.periodo() === '90' ? 7 : 1;
@@ -163,7 +159,6 @@ export class Dashboard {
     return pontos;
   });
 
-  /** Ranking vem do backend e acompanha o período escolhido. */
   protected readonly maisVendidos = signal<ItemBarra[]>([]);
   protected readonly qtd = (v: number) => `${num(v)} ${v === 1 ? this.unidade[0] : this.unidade[1]}`;
   private readonly unidade = this.auth.tipoLoja() === 'ATACADO' ? ['ficha', 'fichas'] : ['par', 'pares'];
@@ -189,8 +184,6 @@ export class Dashboard {
     limpar(() => pedido.unsubscribe());
   });
 
-
-  /** Parcelas ainda não pagas, de todas as datas. */
   protected readonly dividasAbertas = computed(() => {
     const hoje = inicioDoDia(new Date());
     const abertas = this.dividas().filter((d) => !d.cancelada).flatMap((d) => d.parcelas ?? []).filter((p) => p.statusParcela !== 'PAGA');
@@ -201,7 +194,6 @@ export class Dashboard {
     return { total, atrasado, emDia: total - atrasado, fracaoAtrasada: total > 0 ? atrasado / total : 0 };
   });
 
-  /** Tamanho da fatia da rosca, com um respiro entre as duas. */
   protected fatia(fracao: number): number {
     return fracao >= 1 ? 100 : Math.max(0.5, fracao * 100 - 1);
   }

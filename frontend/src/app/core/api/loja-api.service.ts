@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Cliente, Divida, EdicaoEstoque, EdicaoProduto, EstoqueProduto, NovaDivida, NovaVenda, NovoCliente, NovoEstoqueAtacado, NovoEstoqueVarejo, LojaDetalhe, NovoProduto, Produto, ProdutoVendido, RenegociacaoDivida, Venda } from './dominio.models';
 
-/** Acesso aos endpoints de domínio. Um método por endpoint do backend. */
 @Injectable({ providedIn: 'root' })
 export class LojaApi {
   private readonly http = inject(HttpClient);
@@ -54,7 +53,6 @@ export class LojaApi {
     return this.http.get<Produto[]>(`${this.api}/produtos/listar-produtos`, { params: { lojaId } });
   }
 
-  /** O backend ainda responde sem corpo (null); passará a devolver o produto com o id. */
   cadastrarProduto(dados: NovoProduto): Observable<{ id: number } | null> {
     return this.http.post<{ id: number } | null>(`${this.api}/produtos/cadastro`, dados);
   }

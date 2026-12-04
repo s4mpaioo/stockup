@@ -28,7 +28,6 @@ export class Clientes {
 
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
   protected readonly fmtTelefone = formatarTelefone;
-  /** null = cadastrar; preenchido = editar esse cliente. */
   protected readonly editando = signal<Cliente | null>(null);
   protected readonly excluindo = signal<Cliente | null>(null);
   private readonly dialogoExcluir = viewChild.required<ElementRef<HTMLDialogElement>>('dialogoExcluir');
@@ -120,7 +119,6 @@ export class Clientes {
     this.dialogo().nativeElement.showModal();
   }
 
-  /** Mostra o telefone formatado ao sair do campo. */
   protected formatarCampoTelefone(): void {
     if (TELEFONE.test(this.dados.telefone.trim())) this.dados.telefone = formatarTelefone(this.dados.telefone);
   }

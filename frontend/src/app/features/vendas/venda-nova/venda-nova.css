@@ -41,7 +41,6 @@
   font-size: 13px;
 }
 
-/* Busca */
 .busca {
   position: relative;
 }
@@ -99,7 +98,6 @@
   grid-area: badge;
 }
 
-/* Produto escolhido */
 .voltar {
   padding: 0;
   border: 0;
@@ -196,7 +194,6 @@
   width: 84px;
 }
 
-/* Carrinho */
 .item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 96px 32px;
@@ -282,7 +279,6 @@
   color: var(--app-muted);
 }
 
-/* Pagamento */
 .pagamento {
   display: flex;
   flex-direction: column;
@@ -342,7 +338,6 @@
   margin: 0;
 }
 
-/* Resumo */
 .resumo {
   padding: 20px;
 }

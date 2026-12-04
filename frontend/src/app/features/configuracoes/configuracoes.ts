@@ -34,17 +34,14 @@ export class Configuracoes {
 
   protected readonly sucesso = signal<string | null>(null);
 
-  // estoque baixo
   protected limite: number | null = null;
   protected readonly salvandoLimite = signal(false);
   protected readonly erroLimite = signal<string | null>(null);
 
-  // senha
   protected senha = { senhaAtual: '', novaSenha: '', confirmarSenha: '' };
   protected readonly salvandoSenha = signal(false);
   protected readonly erroSenha = signal<string | null>(null);
 
-  // exportar
   protected readonly exportando = signal(false);
   protected readonly erroExportar = signal<string | null>(null);
 

@@ -6,11 +6,6 @@ export interface ItemBarra {
   detalhe?: string;
 }
 
-/**
- * Comparação de magnitude entre categorias (uma série, uma cor).
- * Feito em HTML: o valor fica escrito ao lado de cada barra (rótulo direto),
- * então a leitura nunca depende só da cor e funciona com leitor de tela.
- */
 @Component({
   selector: 'app-barras-horizontais',
   template: `

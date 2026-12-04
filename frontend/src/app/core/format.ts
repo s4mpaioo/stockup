@@ -10,7 +10,6 @@ export const brlCurto = (v: number) => (Math.abs(v) >= 10000 ? moedaCurta.format
 export const num = (v: number) => inteiro.format(v);
 export const porcento = (v: number) => pct.format(v);
 
-/** "2026-11-30T14:05:00" → Date local (sem deslocar fuso). */
 export function data(iso: string): Date {
   const [d, t = '00:00:00'] = iso.split('T');
   const [a, m, dia] = d.split('-').map(Number);
@@ -38,7 +37,6 @@ export const PERIODICIDADES: Record<Periodicidade, string> = {
   MENSAL: 'Mensal',
 };
 
-/** Status sempre com texto (e ícone na tela), nunca só cor. */
 export const STATUS_VENDA: Record<StatusVenda, { rotulo: string; tom: 'ok' | 'aviso' | 'erro' | 'neutro' }> = {
   CONCLUIDA: { rotulo: 'Concluída', tom: 'ok' },
   PENDENTE: { rotulo: 'Pendente', tom: 'aviso' },
@@ -52,7 +50,5 @@ export const STATUS_PARCELA: Record<StatusParcela, string> = {
   ATRASADA: 'Atrasada',
 };
 
-/** "N36" → "36"; "T" → "Único". */
 export const rotuloTamanho = (t: string) => (t.startsWith('N') ? t.slice(1) : t === 'T' ? 'Único' : t);
-/** "F12" → "Ficha 12 pares". */
 export const rotuloFicha = (f: string | null) => (f && f.startsWith('F') ? `Ficha ${f.slice(1)} pares` : 'Ficha');

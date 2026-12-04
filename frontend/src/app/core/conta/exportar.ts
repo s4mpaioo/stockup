@@ -1,4 +1,3 @@
-/** Gera um CSV que o Excel em português abre certo (separador ";" e acentos). */
 export function baixarCsv(nomeArquivo: string, cabecalho: string[], linhas: (string | number | null)[][]): void {
   const celula = (v: string | number | null) => {
     const t = v === null ? '' : typeof v === 'number' ? v.toLocaleString('pt-BR') : v;

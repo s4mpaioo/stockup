@@ -3,11 +3,6 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 let proximoId = 0;
 
-/**
- * Campo de senha com label flutuante e botão de mostrar/ocultar.
- * Implementa ControlValueAccessor para funcionar com `formControlName`
- * exatamente como um <input> comum.
- */
 @Component({
   selector: 'app-password-field',
   templateUrl: './password-field.html',

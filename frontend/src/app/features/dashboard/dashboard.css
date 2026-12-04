@@ -34,7 +34,6 @@
   color: var(--app-muted);
 }
 
-/* Indicadores */
 .kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -105,7 +104,6 @@
   color: var(--st-erro);
 }
 
-/* Gráficos */
 .grade {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
@@ -184,7 +182,6 @@
   background: var(--grafico-atraso);
 }
 
-/* Estado vazio */
 .vazio {
   display: flex;
   flex-direction: column;

@@ -4,7 +4,6 @@ import { AuthService } from '../auth/auth.service';
 export const OPCOES_DIAS_AVISO = [3, 5, 7];
 const PADRAO_DIAS_AVISO = 5;
 
-/** Preferências que ficam neste navegador, por usuário. */
 @Injectable({ providedIn: 'root' })
 export class PreferenciasService {
   private readonly auth = inject(AuthService);
@@ -15,11 +14,9 @@ export class PreferenciasService {
     try {
       localStorage.setItem(this.chave(), String(dias));
     } catch {
-      /* storage bloqueado: vale só até recarregar */
     }
   }
 
-  /** Relê ao trocar de usuário. */
   recarregar(): void {
     this.diasAviso.set(this.lerDias());
   }

@@ -154,7 +154,6 @@ export class Dividas {
     };
   }
 
-  /** As parcelas são pagas em ordem: só a primeira em aberto pode ser marcada. */
   protected proxima(d: LinhaDivida): LinhaParcela | undefined {
     return d.linhas.find((p) => p.situacao !== 'PAGA');
   }
@@ -228,7 +227,6 @@ export class Dividas {
     this.avisos.atualizar();
   }
 
-  // nova dívida, sem venda
   private readonly dialogoNova = viewChild.required<ElementRef<HTMLDialogElement>>('dialogoNova');
   protected readonly clientes = signal<Cliente[]>([]);
   protected readonly erroNova = signal<string | null>(null);
@@ -299,7 +297,6 @@ export class Dividas {
       });
   }
 
-  // mudar as parcelas que faltam
   private readonly dialogoRenegociar = viewChild.required<ElementRef<HTMLDialogElement>>('dialogoRenegociar');
   protected readonly renegociando = signal<LinhaDivida | null>(null);
   protected readonly erroRenegociar = signal<string | null>(null);
@@ -331,7 +328,6 @@ export class Dividas {
     if (!this.salvando()) this.dialogoRenegociar().nativeElement.close();
   }
 
-  /** Resultado do novo acordo. A sobra dos centavos vai na primeira parcela. */
   protected previa(d: LinhaDivida) {
     const total = Math.round((this.acordo.valorRestante ?? 0) * 100);
     const n = this.acordo.quantidadeParcelas ?? 0;

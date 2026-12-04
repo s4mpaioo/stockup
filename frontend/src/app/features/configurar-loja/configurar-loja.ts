@@ -6,12 +6,6 @@ import { AuthService } from '../../core/auth/auth.service';
 import { LojaApi } from '../../core/api/loja-api.service';
 import { mensagemDeErro } from '../../core/http-error';
 
-/**
- * PROVISÓRIO — o backend ainda não informa a loja do usuário no login.
- * Aqui o usuário informa o ID da loja uma vez; o front confere se o ID existe
- * chamando GET /vendas?lojaId= (o backend responde erro quando a loja não existe).
- * Quando o LoginResponseDTO passar a trazer lojaId, esta tela deixa de aparecer.
- */
 @Component({
   selector: 'app-configurar-loja',
   imports: [ReactiveFormsModule],
@@ -41,7 +35,6 @@ export class ConfigurarLoja {
     this.erro.set(null);
     this.conferindo.set(true);
 
-    // confere se a loja existe antes de salvar
     this.api.vendas(lojaId!).subscribe({
       next: () => {
         this.auth.configurarLoja({ lojaId: lojaId!, tipoLoja, nomeLoja: nomeLoja.trim() || null });

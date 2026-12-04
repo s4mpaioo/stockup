@@ -26,14 +26,12 @@ export class VendasLista {
   protected readonly listaFormas = Object.entries(FORMAS) as [FormaPagamento, string][];
   protected readonly listaStatus = Object.entries(STATUS_VENDA).map(([k, v]) => [k, v.rotulo]) as [StatusVenda, string][];
 
-  /** Aviso vindo da tela de nova venda. */
   protected readonly vendaCriada = signal(inject(ActivatedRoute).snapshot.queryParamMap.has('nova'));
 
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
   private readonly vendas = signal<(Venda & { quando: Date })[]>([]);
 
-  // filtros
   protected readonly busca = signal('');
   protected readonly status = signal<StatusVenda | ''>('');
   protected readonly forma = signal<FormaPagamento | ''>('');
@@ -44,7 +42,6 @@ export class VendasLista {
 
   constructor() {
     if (this.vendaCriada()) {
-      // tira o ?nova=1 do endereço, para a mensagem não voltar ao recarregar
       inject(Router).navigate([], { queryParams: {}, replaceUrl: true });
       const tempo = setTimeout(() => this.vendaCriada.set(false), 3000);
       inject(DestroyRef).onDestroy(() => clearTimeout(tempo));
@@ -109,7 +106,6 @@ export class VendasLista {
 
   protected readonly temFiltro = computed(() => !!(this.busca() || this.status() || this.forma() || this.de() || this.ate()));
 
-  /** Atualiza um filtro e volta para a primeira página. */
   protected filtrar<T>(sinal: { set: (v: T) => void }, valor: T): void {
     sinal.set(valor);
     this.pagina.set(1);

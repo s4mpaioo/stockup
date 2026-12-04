@@ -3,7 +3,6 @@
     Nenhuma loja configurada. Informe a sua loja em “Configurar loja” para ver o dashboard.
   </div>
 } @else {
-  <!-- Filtro de período: uma linha, acima de tudo -->
   <div class="filtros" role="group" aria-label="Período">
     @for (p of periodos; track p.id) {
       <button type="button" class="chip" [class.ativo]="periodo() === p.id" [attr.aria-pressed]="periodo() === p.id" (click)="periodo.set(p.id)">
@@ -33,7 +32,6 @@
       <a class="btn btn--primary btn--lg" routerLink="/app/vendas/nova">Registrar primeira venda</a>
     </section>
   } @else {
-    <!-- Indicadores -->
     <section class="kpis" aria-label="Indicadores do período">
       @for (k of kpis(); track k.rotulo) {
         <article class="card kpi" [class.kpi--alerta]="k.alerta">

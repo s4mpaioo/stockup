@@ -22,7 +22,6 @@ interface ItemCarrinho {
 
 const semAcento = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-/** Formas que geram crediário no backend (deveCriarDivida). */
 const A_PRAZO: FormaPagamento[] = ['CREDITO_PARCELADO', 'BOLETO'];
 
 import { CampoMoeda } from '../../../shared/campo-moeda/campo-moeda';
@@ -43,19 +42,15 @@ export class VendaNova {
   protected readonly opcoesParcelas = Array.from({ length: 12 }, (_, i) => i + 1);
 
   private readonly lojaId = this.auth.lojaId();
-  /** O tipo da loja decide o tipo de item: varejo vende pares, atacado vende fichas. */
   protected readonly atacado = this.auth.tipoLoja() === 'ATACADO';
 
-  // ---------- Cliente ----------
   protected readonly clientes = signal<Cliente[]>([]);
   protected readonly clienteId = signal<number | null>(null);
 
-  // ---------- Busca de produtos ----------
   protected readonly termo = signal('');
   protected readonly listaAberta = signal(false);
   protected readonly buscando = signal(false);
   private readonly produtos = signal<Produto[] | null>(null);
-  /** Todos os produtos com estoque; digitar filtra por nome, marca, referência ou cor. */
   protected readonly resultados = computed(() => {
     const palavras = semAcento(this.termo()).split(/\s+/).filter(Boolean);
     return (this.produtos() ?? []).filter((p) => {
@@ -70,7 +65,6 @@ export class VendaNova {
   protected readonly carregandoEstoque = signal(false);
   protected readonly qtdFichas = signal<Record<number, number>>({});
 
-  // ---------- Carrinho e pagamento ----------
   protected readonly carrinho = signal<ItemCarrinho[]>([]);
   protected readonly forma = signal<FormaPagamento>('PIX');
   protected readonly parcelas = signal(2);
@@ -88,7 +82,6 @@ export class VendaNova {
 
   }
 
-  /** Clicar no campo abre a lista e busca os produtos atuais da loja. */
   protected abrirLista(): void {
     if (this.listaAberta() || !this.lojaId) return;
     this.listaAberta.set(true);
@@ -131,16 +124,11 @@ export class VendaNova {
     this.abrirLista();
   }
 
-  /** Quanto ainda pode ser adicionado (estoque menos o que já está no carrinho). */
   protected restante(chave: string, disponivel: number): number {
     const noCarrinho = this.carrinho().find((i) => i.chave === chave)?.qtd ?? 0;
     return disponivel - noCarrinho;
   }
 
-  /**
-   * Venda varejo precisa do id de cada tamanho (estoqueTamanhoId), que o backend
-   * ainda não envia em EstoqueTamanhoResponseDTO. Sem ele, a grade só informa o estoque.
-   */
   protected semIdDeTamanho(e: EstoqueProduto): boolean {
     return !this.atacado && (e.tamanhos ?? []).some((t) => t.id == null);
   }
@@ -203,14 +191,12 @@ export class VendaNova {
     this.carrinho.update((itens) => itens.filter((i) => i.chave !== chave));
   }
 
-  // ---------- Regras e totais ----------
   protected readonly aPrazo = computed(() => A_PRAZO.includes(this.forma()));
   protected readonly clienteObrigatorio = computed(() => this.atacado || this.aPrazo());
   protected readonly subtotal = computed(() => this.carrinho().reduce((s, i) => s + i.preco * i.qtd, 0));
   protected readonly qtdItens = computed(() => this.carrinho().reduce((s, i) => s + i.qtd, 0));
   protected readonly descontoValor = computed(() => Math.max(0, this.desconto() ?? 0));
   protected readonly total = computed(() => Math.max(0, this.subtotal() - this.descontoValor()));
-  /** Quanto a loja perde na venda; zero quando não há prejuízo. Só avisa, não bloqueia. */
   protected readonly prejuizo = computed(() => {
     const custo = this.carrinho().reduce((s, i) => s + i.custo * i.qtd, 0);
     if (this.descontoValor() > this.subtotal()) return 0;
@@ -218,7 +204,6 @@ export class VendaNova {
   });
   protected readonly valorParcela = computed(() => (this.aPrazo() ? this.total() / Math.max(1, this.parcelas()) : this.total()));
 
-  /** Mesmas validações do VendaServiceImpl, para o erro aparecer antes de enviar. */
   protected readonly problemas = computed(() => {
     const p: string[] = [];
     if (!this.lojaId) p.push('Nenhuma loja configurada.');

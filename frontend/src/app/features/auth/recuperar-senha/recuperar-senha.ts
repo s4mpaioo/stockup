@@ -8,11 +8,6 @@ import { CODIGO_TAMANHO, SENHA_MIN, normalizarCodigo, senhasIguais } from '../..
 
 type Passo = 'email' | 'codigo' | 'nova-senha';
 
-/**
- * Recuperação em 3 passos, espelhando a API:
- * 1) /redefinir-senha (envia código)  2) /validar-codigo  3) /nova-senha
- * Um único componente guarda e-mail e código entre os passos.
- */
 @Component({
   selector: 'app-recuperar-senha',
   imports: [ReactiveFormsModule, RouterLink, PasswordField],
@@ -62,7 +57,6 @@ export class RecuperarSenha {
     this.codigoForm.controls.codigo.setValue(limpo);
   }
 
-  /** Passo 1 (e "reenviar código"). */
   protected enviarCodigo(reenvio = false): void {
     if (this.emailForm.invalid) {
       this.emailForm.markAllAsTouched();
@@ -80,7 +74,6 @@ export class RecuperarSenha {
     });
   }
 
-  /** Passo 2. */
   protected validarCodigo(): void {
     if (this.codigoForm.invalid) {
       this.codigoForm.markAllAsTouched();
@@ -96,7 +89,6 @@ export class RecuperarSenha {
     });
   }
 
-  /** Passo 3. */
   protected salvarSenha(): void {
     if (this.senhaForm.invalid) {
       this.senhaForm.markAllAsTouched();

@@ -6,7 +6,6 @@ import { LojaApi } from '../../core/api/loja-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { mensagemDeErro } from '../../core/http-error';
 
-/** Seus dados e os da loja num formulário só. O nome da loja pode mudar 2 vezes. */
 @Component({
   selector: 'app-perfil',
   imports: [FormsModule],
@@ -98,7 +97,6 @@ export class Perfil {
         error: (e) => {
           this.salvando.set(false);
           this.erro.set(mensagemDeErro(e, 'Não foi possível salvar.'));
-          // o nome pode ter sido salvo antes do erro na loja: recarrega a loja para mostrar o estado real
           this.api.loja(loja.id).subscribe({ next: (l) => this.loja.set(l) });
         },
       });

@@ -1,10 +1,6 @@
 import { Component, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-/**
- * Campo de número com setas próprias para aumentar e diminuir.
- * As setas do navegador ficam escondidas: no tema escuro elas ficavam pretas.
- */
 @Component({
   selector: 'app-campo-numero',
   template: `

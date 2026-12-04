@@ -1,8 +1,3 @@
-/**
- * Tipos dos DTOs de domínio do backend (vendas, estoque, clientes, crediário).
- * BigDecimal chega como number no JSON; LocalDate/LocalDateTime como string ISO.
- */
-
 export type FormaPagamento = 'DINHEIRO' | 'PIX' | 'CREDITO_A_VISTA' | 'CREDITO_PARCELADO' | 'DEBITO' | 'BOLETO';
 export type Periodicidade = 'SEMANAL' | 'QUINZENAL' | 'MENSAL';
 export type StatusVenda = 'CONCLUIDA' | 'PENDENTE' | 'CANCELADA' | 'ESTORNADA';
@@ -10,7 +5,6 @@ export type StatusParcela = 'PENDENTE' | 'PAGA' | 'ATRASADA';
 export type StatusProduto = 'EM_ESTOQUE' | 'ESGOTADO';
 export type TipoEstoque = 'PAR' | 'FICHA';
 
-/** VendaResponseDTO */
 export interface Venda {
   id: number;
   dataVenda: string;
@@ -25,7 +19,6 @@ export interface Venda {
   lojaId: number;
 }
 
-/** ClienteResponseDTO */
 export interface Cliente {
   id: number;
   nome: string;
@@ -34,7 +27,6 @@ export interface Cliente {
   lojaId: number;
 }
 
-/** CadastroClienteDTO */
 export interface NovoCliente {
   nome: string;
   email: string | null;
@@ -42,7 +34,6 @@ export interface NovoCliente {
   lojaId: number;
 }
 
-/** ParcelaResponseDTO */
 export interface Parcela {
   id: number;
   numero: number;
@@ -53,7 +44,6 @@ export interface Parcela {
   dataPagamento: string | null;
 }
 
-/** DividaResponseDTO */
 export interface Divida {
   dividaId: number;
   valorTotal: number;
@@ -68,7 +58,6 @@ export interface Divida {
   parcelas: Parcela[];
 }
 
-/** CadastroDividaDTO (backend ainda vai ser feito) */
 export interface NovaDivida {
   clienteId: number;
   lojaId: number;
@@ -79,7 +68,6 @@ export interface NovaDivida {
   formaPagamento: FormaPagamento;
 }
 
-/** RenegociarDividaDTO (backend ainda vai ser feito): vale só para o que falta pagar. */
 export interface RenegociacaoDivida {
   valorRestante: number;
   quantidadeParcelas: number;
@@ -88,7 +76,6 @@ export interface RenegociacaoDivida {
   formaPagamento: FormaPagamento;
 }
 
-/** LojaResponseDTO (backend ainda vai ser feito) */
 export interface LojaDetalhe {
   id: number;
   nome: string;
@@ -97,7 +84,6 @@ export interface LojaDetalhe {
   limiteEstoqueBaixo: number;
 }
 
-/** ProdutoVendidoResponseDTO */
 export interface ProdutoVendido {
   produtoId: number;
   nome: string;
@@ -107,7 +93,6 @@ export interface ProdutoVendido {
   valorTotal: number;
 }
 
-/** ProdutoResponseDTO */
 export interface Produto {
   id: number;
   nome: string;
@@ -118,13 +103,10 @@ export interface Produto {
   status: StatusProduto;
   estoqueMinimo: number;
   descricao: string | null;
-  /** Soma de todos os tamanhos (pares) ou de fichas. */
   quantidadeTotal: number;
-  /** Varejo: até 3 pares. Atacado: até 2 fichas. Calculado no backend. */
   estoqueBaixo: boolean;
 }
 
-/** EditarProdutoDTO */
 export interface EdicaoProduto {
   referencia: string;
   nome: string;
@@ -135,7 +117,6 @@ export interface EdicaoProduto {
   descricao: string | null;
 }
 
-/** CadastroProdutoDTO */
 export interface NovoProduto extends EdicaoProduto {
   lojaId: number;
 }
@@ -145,17 +126,14 @@ interface NovoEstoque {
   precoCusto: number;
   precoVenda: number;
 }
-/** CadastroEstoqueVarejoDTO: preços por par. */
 export interface NovoEstoqueVarejo extends NovoEstoque {
   quantidadePorTamanho: { tamanho: string; quantidade: number }[];
 }
-/** CadastroEstoqueAtacadoDTO: preços por ficha. */
 export interface NovoEstoqueAtacado extends NovoEstoque {
   ficha: string | null;
   quantidadeFichas: number;
 }
 
-/** EditarEstoqueDTO: varejo usa tamanho/quantidade; atacado usa ficha/quantidadeFichas. */
 export interface EdicaoEstoque {
   produtoId: number;
   precoCusto: number;
@@ -166,18 +144,12 @@ export interface EdicaoEstoque {
   quantidadeFichas?: number;
 }
 
-/**
- * EstoqueTamanhoResponseDTO.
- * `id` AINDA NÃO é enviado pelo backend; sem ele não é possível montar
- * CadastroItemVendaVarejoDTO.estoqueTamanhoId. Por isso é opcional aqui.
- */
 export interface EstoqueTamanho {
   id?: number;
   tamanho: string;
   quantidade: number;
 }
 
-/** EstoqueProdutoResponseDTO */
 export interface EstoqueProduto {
   estoqueProdutoId: number;
   produtoId: number;
@@ -193,7 +165,6 @@ export interface EstoqueProduto {
   tamanhos: EstoqueTamanho[] | null;
 }
 
-/** CadastroVendaDTO */
 export interface NovaVenda {
   clienteId: number | null;
   lojaId: number;

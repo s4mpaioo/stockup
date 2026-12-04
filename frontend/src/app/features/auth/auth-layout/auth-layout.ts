@@ -9,7 +9,6 @@ export interface AuthHero {
   subtitulo: string;
 }
 
-/** Pontos e linhas do globo, medidos na imagem de fundo: [x, y, raio]. */
 const PONTOS: [number, number, number][] = [
   [408, 122, 14], [653, 210, 16], [737, 162, 9], [527, 352, 10], [781, 424, 10], [684, 475, 10], [12, 478, 20],
   [26, 562, 10], [516, 607, 16], [297, 720, 10], [382, 767, 10], [419, 843, 10], [45, 846, 16], [229, 894, 10],
@@ -33,11 +32,6 @@ const LINHAS = [
   'M242 1003.5 354.9 993.5 462.8 969.5 488.5 957.8 557.2 923.4',
 ];
 
-/**
- * Moldura comum às telas de autenticação: fundo, card de vidro, logo e rodapé.
- * Por ser um único layout, o card fica sempre no mesmo lugar ao trocar de tela.
- * A frase de destaque opcional vem do `data.hero` da rota filha.
- */
 @Component({
   selector: 'app-auth-layout',
   imports: [RouterOutlet],
@@ -51,7 +45,6 @@ export class AuthLayout {
   protected readonly linhas = LINHAS;
   protected readonly ano = new Date().getFullYear();
 
-  /** Dados da rota ativa: frase de destaque. */
   private readonly rota = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),

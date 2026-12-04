@@ -2,10 +2,6 @@ import { Routes } from '@angular/router';
 import { authGuard, lojaGuard, visitanteGuard } from './core/auth/auth.guards';
 import { AuthHero } from './features/auth/auth-layout/auth-layout';
 
-/**
- * Telas de autenticação compartilham o mesmo layout (rota pai).
- * Cada tela é carregada sob demanda (loadComponent) para o primeiro acesso ser leve.
- */
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   {

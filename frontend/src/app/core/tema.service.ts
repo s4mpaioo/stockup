@@ -3,7 +3,6 @@ import { DOCUMENT, Injectable, effect, inject, signal } from '@angular/core';
 export type Tema = 'claro' | 'escuro';
 const CHAVE = 'stockup.tema';
 
-/** Tema da área logada. A escolha fica salva neste navegador. */
 @Injectable({ providedIn: 'root' })
 export class TemaService {
   private readonly raiz = inject(DOCUMENT).documentElement;
@@ -18,7 +17,6 @@ export class TemaService {
     try {
       localStorage.setItem(CHAVE, this.tema());
     } catch {
-      /* storage bloqueado: vale só até recarregar */
     }
   }
 

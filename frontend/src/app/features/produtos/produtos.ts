@@ -52,7 +52,6 @@ export class Produtos {
   protected readonly sucesso = signal<string | null>(
     inject(ActivatedRoute).snapshot.queryParamMap.has('salvo') ? 'Produto e estoque salvos.' : null,
   );
-  /** O produto foi salvo, mas sem o id não dá para gravar o estoque junto. */
   protected readonly faltaEstoque = inject(ActivatedRoute).snapshot.queryParamMap.has('faltaEstoque');
   protected readonly busca = signal('');
   protected readonly soAtencao = signal(false);
@@ -69,14 +68,12 @@ export class Produtos {
         (!termo || [p.nome, p.marca, p.referencia, p.cor].some((c) => c.toLowerCase().includes(termo))),
     );
   });
-  /** 10 por página. Se a página atual deixar de existir (filtro, exclusão), volta para a última. */
   protected readonly visiveis = computed(() => {
     const ultima = Math.max(1, Math.ceil(this.filtrados().length / POR_PAGINA));
     const pagina = Math.min(this.pagina(), ultima);
     return this.filtrados().slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
   });
 
-  // edição
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
   protected readonly editando = signal<Produto | null>(null);
   protected readonly estoques = signal<EstoqueProduto[]>([]);
@@ -88,7 +85,6 @@ export class Produtos {
   protected readonly erroEdicao = signal<string | null>(null);
 
   constructor() {
-    // a mensagem de sucesso some sozinha depois de 5 segundos
     effect((limpar) => {
       if (!this.sucesso()) return;
       const tempo = setTimeout(() => this.sucesso.set(null), 3000);
@@ -144,14 +140,12 @@ export class Produtos {
     });
   }
 
-  /** Só há estoque editável quando existe exatamente um do tipo da loja. */
   protected estoqueEditavel(): EstoqueProduto | null {
     const tipo = this.atacado() ? 'FICHA' : 'PAR';
     const lista = this.estoques().filter((e) => e.tipoEstoque === tipo);
     return lista.length === 1 ? lista[0] : null;
   }
 
-  /** Produto que ainda não tem nenhum estoque: o primeiro é cadastrado nesta mesma tela. */
   protected semEstoque(): boolean {
     return this.estoques().length === 0;
   }
@@ -199,7 +193,6 @@ export class Produtos {
     };
   }
 
-  /** Do 33 ao 44, mais qualquer outra numeração que o produto já tenha (ex.: infantil). */
   private montarGrade(e: EstoqueProduto | null): LinhaTamanho[] {
     const atuais = new Map((e?.tamanhos ?? []).map((t) => [t.tamanho, t.quantidade]));
     return [...new Set([...TAMANHOS_EDICAO, ...atuais.keys()])].sort().map((tamanho) => {
@@ -208,7 +201,6 @@ export class Produtos {
     });
   }
 
-  /** Total do produto depois da edição, somando também estoques que não estão sendo editados. */
   protected totalNovo(r: Rascunho): number {
     const editado = this.estoqueEditavel();
     const outros = this.estoques()
@@ -259,8 +251,6 @@ export class Produtos {
     if (!linhas.length && mudouPreco) {
       linhas = r.tamanhos.filter((t) => e.tamanhos?.some((x) => x.tamanho === t.tamanho)).slice(0, 1);
     }
-    // O backend esconde o produto quando o total chega a zero. Enviar as maiores
-    // quantidades primeiro evita um zero passageiro no meio da gravação.
     return [...linhas]
       .sort((a, b) => (b.quantidade ?? 0) - (a.quantidade ?? 0))
       .map((t) => ({ ...base, tamanho: t.tamanho, quantidade: t.quantidade ?? 0 }));
@@ -288,7 +278,6 @@ export class Produtos {
     }
     this.salvando.set(true);
     this.erroEdicao.set(null);
-    // um por vez: cada edição depende do total deixado pela anterior
     concat(...passos).pipe(last(null, undefined)).subscribe({
       next: () => {
         this.salvando.set(false);

@@ -19,7 +19,6 @@
   top: 12px;
 }
 
-/* ---------- Sidebar ---------- */
 .sidebar {
   position: sticky;
   top: 0;
@@ -128,7 +127,6 @@
   color: var(--side-ink);
 }
 
-/* ---------- Área principal ---------- */
 .principal {
   min-width: 0;
   display: flex;
@@ -183,7 +181,6 @@
   display: none;
 }
 
-/* ---------- Notificações ---------- */
 .sino {
   position: relative;
 }
@@ -301,7 +298,6 @@
   display: none;
 }
 
-/* ---------- Tablet / celular: sidebar vira gaveta ---------- */
 @media (max-width: 960px) {
   :host {
     grid-template-columns: minmax(0, 1fr);
@@ -357,7 +353,6 @@
   }
 }
 
-/* ---------- Menu da conta ---------- */
 .perfil {
   position: relative;
 }

@@ -4,11 +4,6 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 
-/**
- * Anexa o JWT em toda requisição para a API e, se o backend responder 401,
- * encerra a sessão e volta para o login.
- * Hoje o login ainda não devolve token; quando devolver, nada aqui muda.
- */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);

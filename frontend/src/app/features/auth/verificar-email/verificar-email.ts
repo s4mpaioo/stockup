@@ -5,7 +5,6 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/http-error';
 import { CODIGO_TAMANHO, normalizarCodigo } from '../../../shared/validators';
 
-/** Confirma a conta com o código de 6 dígitos enviado após o cadastro. */
 @Component({
   selector: 'app-verificar-email',
   imports: [ReactiveFormsModule, RouterLink],
@@ -23,7 +22,6 @@ export class VerificarEmail {
     codigo: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
 
-  /** Se o e-mail veio do cadastro, não precisamos pedir de novo. */
   protected readonly emailConhecido = !!this.emailDaUrl;
   protected readonly enviando = signal(false);
   protected readonly erro = signal<string | null>(null);
