@@ -1,5 +1,7 @@
 package br.com.stockup.service.impl;
 
+import br.com.stockup.dto.request.AlterarSenhaDTO;
+import br.com.stockup.dto.request.EditarUsuarioDTO;
 import br.com.stockup.dto.request.*;
 import br.com.stockup.dto.response.LoginResponseDTO;
 import br.com.stockup.enums.PerfilUsuario;
@@ -203,5 +205,33 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuarioEncontrado.setExpiracaoCodigo(null);
 
         usuarioRepository.save(usuarioEncontrado);
+    }
+
+    @Override
+    public void editarUsuario(Long id, EditarUsuarioDTO editarUsuarioDTO) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RegraDeNegocioException("Usuário não encontrado."));
+
+        usuario.setNome(editarUsuarioDTO.getNome().trim());
+
+        usuarioRepository.save(usuario);
+    }
+
+    @Override
+    public void alterarSenha(Long id, AlterarSenhaDTO alterarSenhaDTO) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RegraDeNegocioException("Usuário não encontrado."));
+
+        if (!passwordEncoder.matches(alterarSenhaDTO.getSenhaAtual(), usuario.getSenha())) {
+            throw new RegraDeNegocioException("A senha atual está incorreta.");
+        }
+
+        if (!alterarSenhaDTO.getNovaSenha().equals(alterarSenhaDTO.getConfirmarSenha())) {
+            throw new RegraDeNegocioException("As senhas não coincidem.");
+        }
+
+        usuario.setSenha(passwordEncoder.encode(alterarSenhaDTO.getNovaSenha()));
+
+        usuarioRepository.save(usuario);
     }
 }
