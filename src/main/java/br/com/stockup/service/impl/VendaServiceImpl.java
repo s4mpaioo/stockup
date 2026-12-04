@@ -169,7 +169,7 @@ public class VendaServiceImpl implements VendaService {
             return null;
         }
 
-        Cliente cliente = clienteRepository.findById(cadastroVendaDTO.getClienteId())
+        Cliente cliente = clienteRepository.findByIdAndExcluidoFalse(cadastroVendaDTO.getClienteId())
                 .orElseThrow(() -> new RegraDeNegocioException("Cliente não encontrado."));
 
         validarClienteDaLoja(cliente, loja);
