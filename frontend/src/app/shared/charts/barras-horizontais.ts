@@ -19,7 +19,7 @@ export interface ItemBarra {
         <li class="linha" [title]="i.rotulo + ': ' + formatar()(i.valor)">
           <div class="topo">
             <span class="rotulo">{{ i.rotulo }}</span>
-            <span class="valor">{{ formatar()(i.valor) }} <span class="pct">{{ i.pct }}</span></span>
+            <span class="valor">{{ formatar()(i.valor) }} @if (mostrarPorcentagem()) {<span class="pct">{{ i.pct }}</span>}</span>
           </div>
           <div class="trilho" aria-hidden="true">
             <div class="barra" [style.width.%]="i.largura"></div>
@@ -29,7 +29,7 @@ export interface ItemBarra {
           }
         </li>
       } @empty {
-        <li class="vazio">Sem dados no período.</li>
+        <li class="vazio">{{ vazio() }}</li>
       }
     </ul>
   `,
@@ -49,6 +49,8 @@ export class BarrasHorizontais {
   readonly dados = input.required<ItemBarra[]>();
   readonly formatar = input<(v: number) => string>((v) => String(v));
   readonly descricao = input('Comparação');
+  readonly mostrarPorcentagem = input(true);
+  readonly vazio = input('Sem dados no período.');
 
   protected readonly itens = computed(() => {
     const d = [...this.dados()].filter((i) => i.valor > 0).sort((a, b) => b.valor - a.valor);

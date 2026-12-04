@@ -111,9 +111,13 @@
         </section>
 
         <section class="card">
-          <div class="card__head"><h2 class="card__title">Formas de pagamento</h2></div>
+          <div class="card__head"><h2 class="card__title">Produtos mais vendidos</h2><span class="nota">No período</span></div>
           <div class="card__body">
-            <app-barras-horizontais [dados]="porForma()" [formatar]="fmt.brl" descricao="Faturamento por forma de pagamento" />
+            @if (erroRanking()) {
+              <p class="muted">Não foi possível carregar o ranking agora.</p>
+            } @else {
+              <app-barras-horizontais [dados]="maisVendidos()" [formatar]="qtd" [mostrarPorcentagem]="false" vazio="Nenhum produto vendido no período." descricao="Produtos mais vendidos no período" />
+            }
           </div>
         </section>
       </div>

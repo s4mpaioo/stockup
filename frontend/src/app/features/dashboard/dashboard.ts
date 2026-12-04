@@ -1,11 +1,11 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { Divida, Venda } from '../../core/api/dominio.models';
 import { LojaApi } from '../../core/api/loja-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { TemaService } from '../../core/tema.service';
-import { FORMAS, brl, brlCurto, data, dataCurta, dataLonga, num, porcento } from '../../core/format';
+import { brl, brlCurto, data, dataCurta, dataLonga, num, porcento } from '../../core/format';
 import { mensagemDeErro } from '../../core/http-error';
 import { BarrasHorizontais, ItemBarra } from '../../shared/charts/barras-horizontais';
 import { GraficoLinhas, PontoLinha } from '../../shared/charts/grafico-linhas';
@@ -163,17 +163,32 @@ export class Dashboard {
     return pontos;
   });
 
-  protected readonly porForma = computed<ItemBarra[]>(() => {
-    const mapa = new Map<string, { valor: number; qtd: number }>();
-    for (const v of this.noPeriodo()) {
-      const a = mapa.get(v.formaPagamento) ?? { valor: 0, qtd: 0 };
-      mapa.set(v.formaPagamento, { valor: a.valor + v.valorTotal, qtd: a.qtd + 1 });
-    }
-    return [...mapa.entries()].map(([forma, r]) => ({
-      rotulo: FORMAS[forma as keyof typeof FORMAS] ?? forma,
-      valor: r.valor,
-    }));
+  /** Ranking vem do backend e acompanha o período escolhido. */
+  protected readonly maisVendidos = signal<ItemBarra[]>([]);
+  protected readonly qtd = (v: number) => `${num(v)} ${v === 1 ? this.unidade[0] : this.unidade[1]}`;
+  private readonly unidade = this.auth.tipoLoja() === 'ATACADO' ? ['ficha', 'fichas'] : ['par', 'pares'];
+  protected readonly erroRanking = signal(false);
+  private readonly buscaRanking = effect((limpar) => {
+    const lojaId = this.auth.lojaId();
+    const { inicio, fim } = this.intervalo();
+    if (!lojaId) return;
+    const dia = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const pedido = this.api.produtosMaisVendidos(lojaId, dia(inicio), dia(new Date(fim.getTime() - DIA))).subscribe({
+      next: (lista) => {
+        this.erroRanking.set(false);
+        this.maisVendidos.set(
+          lista.map((p) => ({
+            rotulo: `${p.nome} · ${p.cor}`,
+            valor: p.quantidade,
+            detalhe: `${brl(p.valorTotal)} em vendas`,
+          })),
+        );
+      },
+      error: () => this.erroRanking.set(true),
+    });
+    limpar(() => pedido.unsubscribe());
   });
+
 
   /** Parcelas ainda não pagas, de todas as datas. */
   protected readonly dividasAbertas = computed(() => {
