@@ -11,8 +11,8 @@
   <h2 id="c-tema" class="card__title">Aparência</h2>
   <p class="descricao">Escolha o tema do sistema neste navegador.</p>
   <div class="opcoes" role="radiogroup" aria-labelledby="c-tema">
-    <label class="opcao"><input type="radio" name="tema" [checked]="tema.tema() === 'claro'" (change)="tema.tema() !== 'claro' && tema.alternar()" /><span>Claro</span></label>
-    <label class="opcao"><input type="radio" name="tema" [checked]="tema.tema() === 'escuro'" (change)="tema.tema() !== 'escuro' && tema.alternar()" /><span>Escuro</span></label>
+    <label class="opcao"><input type="radio" name="tema" [checked]="tema.tema() === 'claro'" (change)="tema.tema() !== 'claro' && tema.alternar($event.target)" /><span>Claro</span></label>
+    <label class="opcao"><input type="radio" name="tema" [checked]="tema.tema() === 'escuro'" (change)="tema.tema() !== 'escuro' && tema.alternar($event.target)" /><span>Escuro</span></label>
   </div>
 </section>
 

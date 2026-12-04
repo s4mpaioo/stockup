@@ -6,6 +6,7 @@
   align-items: flex-start;
   justify-content: flex-end;
   padding: 32px clamp(16px, calc(16.67vw + 38px), 360px) 32px 16px;
+  overflow-x: clip;
   background-color: #2148c0;
   background-image: url('/assets/auth/bg-1920.jpg');
   background-image: image-set(
@@ -184,5 +185,44 @@
   .auth__logo {
     width: 160px;
     margin-bottom: 20px;
+  }
+}
+
+.auth__card {
+  position: relative;
+  overflow: hidden;
+  animation: cartao-desliza 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.auth__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 45%, rgba(255, 255, 255, 0.16) 50%, transparent 55%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  animation: brilho-passa 0.9s ease-out 0.45s both;
+}
+.auth__hero {
+  animation: cartao-desliza 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards;
+}
+@keyframes cartao-desliza {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+@keyframes brilho-passa {
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth__card,
+  .auth__hero {
+    animation: none;
+  }
+  .auth__card::after {
+    display: none;
   }
 }
