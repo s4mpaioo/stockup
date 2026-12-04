@@ -7,7 +7,7 @@
   </div>
 }
 
-<section class="card bloco" aria-labelledby="c-tema">
+<section id="s-tema" class="card bloco" aria-labelledby="c-tema">
   <h2 id="c-tema" class="card__title">Aparência</h2>
   <p class="descricao">Escolha o tema do sistema neste navegador.</p>
   <div class="opcoes" role="radiogroup" aria-labelledby="c-tema">
@@ -16,7 +16,7 @@
   </div>
 </section>
 
-<section class="card bloco" aria-labelledby="c-avisos">
+<section id="s-avisos" class="card bloco" aria-labelledby="c-avisos">
   <h2 id="c-avisos" class="card__title">Avisos de parcelas</h2>
   <p class="descricao">Com quantos dias de antecedência as parcelas aparecem nas notificações.</p>
   <div class="opcoes" role="radiogroup" aria-labelledby="c-avisos">
@@ -27,13 +27,13 @@
 </section>
 
 @if (recursosDaConta) {
-  <section class="card bloco" aria-labelledby="c-estoque">
+  <section id="s-estoque" class="card bloco" aria-labelledby="c-estoque">
     <h2 id="c-estoque" class="card__title">Estoque baixo</h2>
     <p class="descricao">O produto fica em "Estoque baixo" quando a quantidade chega a este número ou menos.</p>
     <form class="linha" (ngSubmit)="salvarLimite()" novalidate>
       <div class="campo">
         <label class="label" for="c-limite">Limite em {{ atacado() ? 'fichas' : 'pares' }}</label>
-        <app-campo-numero campoId="c-limite" name="limite" [(ngModel)]="limite" />
+        <app-campo-numero campoId="c-limite" name="limite" [ngModel]="limite()" (ngModelChange)="limite.set($event)" />
       </div>
       <button type="submit" class="btn btn--primary" [disabled]="salvandoLimite()">{{ salvandoLimite() ? 'Salvando…' : 'Salvar' }}</button>
     </form>
@@ -42,7 +42,7 @@
     }
   </section>
 
-  <section class="card bloco" aria-labelledby="c-senha">
+  <section id="s-senha" class="card bloco" aria-labelledby="c-senha">
     <h2 id="c-senha" class="card__title">Alterar senha</h2>
     <form class="senha" (ngSubmit)="salvarSenha()" novalidate>
       <div><label class="label" for="c-atual">Senha atual</label><input id="c-atual" name="atual" type="password" class="input" autocomplete="current-password" [(ngModel)]="senha.senhaAtual" /></div>
@@ -56,7 +56,7 @@
   </section>
 }
 
-<section class="card bloco" aria-labelledby="c-exportar">
+<section id="s-exportar" class="card bloco" aria-labelledby="c-exportar">
   <h2 id="c-exportar" class="card__title">Exportar dados</h2>
   <p class="descricao">Baixa duas planilhas (CSV, abre no Excel): vendas e parcelas das dívidas.</p>
   @if (erroExportar(); as e) {

@@ -19,6 +19,7 @@ const diaBr = (iso: string | null) => (iso ? data(iso).toLocaleDateString('pt-BR
   selector: 'app-configuracoes',
   imports: [FormsModule, CampoNumero],
   templateUrl: './configuracoes.html',
+  host: { '[class.sem-conta]': '!recursosDaConta' },
   styleUrl: './configuracoes.css',
 })
 export class Configuracoes {
@@ -34,7 +35,7 @@ export class Configuracoes {
 
   protected readonly sucesso = signal<string | null>(null);
 
-  protected limite: number | null = null;
+  protected readonly limite = signal<number | null>(null);
   protected readonly salvandoLimite = signal(false);
   protected readonly erroLimite = signal<string | null>(null);
 
@@ -53,7 +54,7 @@ export class Configuracoes {
     });
     const lojaId = this.auth.lojaId();
     if (this.recursosDaConta && lojaId) {
-      this.api.loja(lojaId).subscribe({ next: (l) => (this.limite = l.limiteEstoqueBaixo) });
+      this.api.loja(lojaId).subscribe({ next: (l) => this.limite.set(l.limiteEstoqueBaixo) });
     }
   }
 
@@ -64,7 +65,7 @@ export class Configuracoes {
 
   protected salvarLimite(): void {
     const lojaId = this.auth.lojaId();
-    const v = this.limite;
+    const v = this.limite();
     if (!lojaId || this.salvandoLimite()) return;
     const problema = v === null || !Number.isInteger(v) || v < 0 ? 'Informe um número inteiro, a partir de zero.' : null;
     this.erroLimite.set(problema);
@@ -73,7 +74,7 @@ export class Configuracoes {
     this.api.alterarLimiteEstoque(lojaId, v!).subscribe({
       next: (l) => {
         this.salvandoLimite.set(false);
-        this.limite = l.limiteEstoqueBaixo;
+        this.limite.set(l.limiteEstoqueBaixo);
         this.sucesso.set('Limite de estoque baixo salvo.');
         this.avisos.atualizar();
       },
