@@ -652,9 +652,49 @@ button:focus-visible {
 .acoes--aviso .btn { flex: 1; }
 
 /* Mensagem de sucesso: some em 5 segundos */
-.toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 48px); padding: 14px 18px 14px 14px; overflow: hidden; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-surface); color: var(--app-ink); font-size: 14px; font-weight: 600; box-shadow: 0 14px 36px rgba(7, 20, 46, 0.24); animation: toast-entra 0.25s ease-out; }
-.toast__icone { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--st-ok-bg); color: var(--st-ok); }
-@keyframes toast-entra { from { opacity: 0; transform: translateY(12px); } }
+/* Mensagem de sucesso: no topo, ao centro, por 3 segundos */
+.toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 12px 18px 12px 12px;
+  border: 1px solid var(--app-line);
+  border-left: 4px solid var(--st-ok);
+  border-radius: 12px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  box-shadow: 0 12px 32px rgba(7, 20, 46, 0.22), 0 2px 6px rgba(7, 20, 46, 0.12);
+  transform: translateX(-50%);
+  animation: toast-entra 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), toast-sai 0.25s ease-in 2.75s forwards;
+}
+.toast__icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--st-ok);
+  color: var(--app-surface);
+}
+@keyframes toast-entra {
+  from { opacity: 0; transform: translate(-50%, -14px); }
+}
+@keyframes toast-sai {
+  to { opacity: 0; transform: translate(-50%, -10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
 @keyframes toast-tempo { to { transform: scaleX(0); } }
 
 /* O giro de carregamento acompanha a cor do texto do botão */

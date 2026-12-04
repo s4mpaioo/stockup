@@ -46,7 +46,7 @@ export class VendasLista {
     if (this.vendaCriada()) {
       // tira o ?nova=1 do endereço, para a mensagem não voltar ao recarregar
       inject(Router).navigate([], { queryParams: {}, replaceUrl: true });
-      const tempo = setTimeout(() => this.vendaCriada.set(false), 4000);
+      const tempo = setTimeout(() => this.vendaCriada.set(false), 3000);
       inject(DestroyRef).onDestroy(() => clearTimeout(tempo));
     }
     this.carregar();

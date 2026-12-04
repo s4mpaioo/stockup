@@ -39,7 +39,7 @@ export class Clientes {
   constructor() {
     effect((limpar) => {
       if (!this.sucesso()) return;
-      const tempo = setTimeout(() => this.sucesso.set(null), 5000);
+      const tempo = setTimeout(() => this.sucesso.set(null), 3000);
       limpar(() => clearTimeout(tempo));
     });
     this.carregar();
