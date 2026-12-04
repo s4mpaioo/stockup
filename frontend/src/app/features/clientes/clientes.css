@@ -7,3 +7,6 @@
 .dialogo { width: min(460px, calc(100vw - 32px)); }
 .form { display: flex; flex-direction: column; gap: 14px; }
 .acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.acoes-linha { text-align: right; white-space: nowrap; }
+.lixeira { margin-left: 8px; color: var(--app-excluir) !important; }
+.perigo { background: #b91c1c; color: #fff; }
