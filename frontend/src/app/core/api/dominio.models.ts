@@ -96,6 +96,16 @@ export interface LojaDetalhe {
   limiteEstoqueBaixo: number;
 }
 
+/** ProdutoVendidoResponseDTO */
+export interface ProdutoVendido {
+  produtoId: number;
+  nome: string;
+  referencia: string;
+  cor: string;
+  quantidade: number;
+  valorTotal: number;
+}
+
 /** ProdutoResponseDTO */
 export interface Produto {
   id: number;

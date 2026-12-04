@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Cliente, Divida, EdicaoEstoque, EdicaoProduto, EstoqueProduto, NovaDivida, NovaVenda, NovoCliente, NovoEstoqueAtacado, NovoEstoqueVarejo, LojaDetalhe, NovoProduto, Produto, RenegociacaoDivida, Venda } from './dominio.models';
+import { Cliente, Divida, EdicaoEstoque, EdicaoProduto, EstoqueProduto, NovaDivida, NovaVenda, NovoCliente, NovoEstoqueAtacado, NovoEstoqueVarejo, LojaDetalhe, NovoProduto, Produto, ProdutoVendido, RenegociacaoDivida, Venda } from './dominio.models';
 
 /** Acesso aos endpoints de domínio. Um método por endpoint do backend. */
 @Injectable({ providedIn: 'root' })
@@ -20,6 +20,22 @@ export class LojaApi {
 
   clientes(lojaId: number): Observable<Cliente[]> {
     return this.http.get<Cliente[]>(`${this.api}/clientes`, { params: { lojaId } });
+  }
+
+  editarCliente(id: number, dados: { nome: string; email: string | null; telefone: string | null }): Observable<void> {
+    return this.http.put<void>(`${this.api}/clientes/${id}`, dados);
+  }
+
+  excluirCliente(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/clientes/${id}`);
+  }
+
+  editarUsuario(usuarioId: number, nome: string): Observable<void> {
+    return this.http.put<void>(`${this.api}/usuarios/${usuarioId}`, { nome });
+  }
+
+  produtosMaisVendidos(lojaId: number, inicio: string, fim: string): Observable<ProdutoVendido[]> {
+    return this.http.get<ProdutoVendido[]>(`${this.api}/vendas/produtos-mais-vendidos`, { params: { lojaId, inicio, fim } });
   }
 
   cadastrarCliente(dados: NovoCliente): Observable<void> {
