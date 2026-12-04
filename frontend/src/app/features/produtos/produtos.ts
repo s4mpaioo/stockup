@@ -27,9 +27,11 @@ interface Rascunho {
 
 const inteiroValido = (v: number | null): v is number => v !== null && Number.isInteger(v) && v >= 0;
 
+import { CampoNumero } from '../../shared/campo-numero/campo-numero';
+import { CampoMoeda } from '../../shared/campo-moeda/campo-moeda';
 @Component({
   selector: 'app-produtos',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, CampoNumero, CampoMoeda],
   templateUrl: './produtos.html',
   styleUrl: './produtos.css',
 })

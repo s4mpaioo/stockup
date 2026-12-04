@@ -40,8 +40,8 @@
           <th scope="col">Produto</th>
           <th scope="col">Referência</th>
           <th scope="col">Cor</th>
-          <th scope="col" class="num">Estoque</th>
-          <th scope="col">Status</th>
+          <th scope="col" class="centro">Estoque</th>
+          <th scope="col" class="centro">Status</th>
           <th scope="col"><span class="visually-hidden">Ações</span></th>
         </tr>
       </thead>
@@ -56,8 +56,8 @@
               <td><strong>{{ p.nome }}</strong><span class="muted"> · {{ p.marca }}</span></td>
               <td class="maiusculo">{{ p.referencia }}</td>
               <td class="maiusculo">{{ p.cor }}</td>
-              <td class="num">{{ quantidade(p) }}</td>
-              <td>
+              <td class="centro">{{ quantidade(p) }}</td>
+              <td class="centro">
                 @if (p.quantidadeTotal === 0) {
                   <span class="badge badge--erro">Sem estoque</span>
                 } @else if (p.estoqueBaixo) {
@@ -170,8 +170,8 @@
         @if (estoqueEditavel() || semEstoque()) {
           <h3 class="subtitulo">Estoque</h3>
           <div class="grade">
-            <div><label class="label" for="e-custo">Preço de custo (R$)</label><input id="e-custo" name="custo" class="input" type="number" min="0" step="0.01" [(ngModel)]="r.precoCusto" /></div>
-            <div><label class="label" for="e-venda">Preço de venda (R$)</label><input id="e-venda" name="venda" class="input" type="number" min="0" step="0.01" [(ngModel)]="r.precoVenda" /></div>
+            <div><label class="label" for="e-custo">Preço de custo (R$)</label><app-campo-moeda campoId="e-custo" name="custo" [(ngModel)]="r.precoCusto" /></div>
+            <div><label class="label" for="e-venda">Preço de venda (R$)</label><app-campo-moeda campoId="e-venda" name="venda" [(ngModel)]="r.precoVenda" /></div>
             @if (atacado()) {
               <div>
                 <label class="label" for="e-ficha">Pares por ficha (opcional)</label>
@@ -180,7 +180,7 @@
                   @for (f of fichas; track f) { <option [value]="f">{{ fmt.rotuloFicha(f) }}</option> }
                 </select>
               </div>
-              <div><label class="label" for="e-qtd">Quantidade de fichas</label><input id="e-qtd" name="fichas" class="input" type="number" min="0" [(ngModel)]="r.fichas" /></div>
+              <div><label class="label" for="e-qtd">Quantidade de fichas</label><app-campo-numero campoId="e-qtd" name="fichas" [(ngModel)]="r.fichas" /></div>
             }
           </div>
           @if (!atacado()) {
@@ -188,7 +188,7 @@
               @for (t of r.tamanhos; track t.tamanho) {
                 <div>
                   <label class="label" [for]="'e-' + t.tamanho">{{ fmt.rotuloTamanho(t.tamanho) }}</label>
-                  <input [id]="'e-' + t.tamanho" [name]="t.tamanho" class="input" type="number" min="0" placeholder="0" [(ngModel)]="t.quantidade" />
+                  <app-campo-numero [campoId]="'e-' + t.tamanho" [name]="t.tamanho" placeholder="0" [(ngModel)]="t.quantidade" />
                 </div>
               }
             </div>

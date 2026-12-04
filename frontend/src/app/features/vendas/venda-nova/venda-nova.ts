@@ -25,9 +25,10 @@ const semAcento = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLow
 /** Formas que geram crediário no backend (deveCriarDivida). */
 const A_PRAZO: FormaPagamento[] = ['CREDITO_PARCELADO', 'BOLETO'];
 
+import { CampoMoeda } from '../../../shared/campo-moeda/campo-moeda';
 @Component({
   selector: 'app-venda-nova',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, CampoMoeda],
   templateUrl: './venda-nova.html',
   styleUrl: './venda-nova.css',
 })

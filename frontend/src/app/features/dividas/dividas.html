@@ -159,8 +159,8 @@
         @for (c of clientes(); track c.id) { <option [ngValue]="c.id">{{ c.nome }}</option> }
       </select>
     </div>
-    <div><label class="label" for="n-valor">Valor total (R$) *</label><input id="n-valor" name="valor" class="input" type="number" min="0" step="0.01" placeholder="0,00" [(ngModel)]="nova.valorTotal" /></div>
-    <div><label class="label" for="n-parcelas">Parcelas *</label><input id="n-parcelas" name="parcelas" class="input" type="number" min="1" [(ngModel)]="nova.quantidadeParcelas" /></div>
+    <div><label class="label" for="n-valor">Valor total (R$) *</label><app-campo-moeda campoId="n-valor" name="valor" [(ngModel)]="nova.valorTotal" /></div>
+    <div><label class="label" for="n-parcelas">Parcelas *</label><app-campo-numero campoId="n-parcelas" name="parcelas" [min]="1" [(ngModel)]="nova.quantidadeParcelas" /></div>
     <div><label class="label" for="n-venc">Primeiro vencimento *</label><input id="n-venc" name="vencimento" class="input" type="date" [(ngModel)]="nova.primeiroVencimento" /></div>
     <div>
       <label class="label" for="n-per">Intervalo entre parcelas</label>
@@ -189,8 +189,8 @@
     <h2 id="r-titulo" class="titulo">Mudar parcelas de {{ d.clienteNome }}</h2>
     <p class="explica">Falta pagar <strong>{{ fmt.brl(d.falta) }}</strong>. {{ pagas(d) ? 'As parcelas já pagas não mudam.' : '' }}</p>
     <form class="form" (ngSubmit)="salvarRenegociacao()" novalidate>
-      <div><label class="label" for="r-valor">Novo valor a pagar (R$) *</label><input id="r-valor" name="valor" class="input" type="number" min="0" step="0.01" [(ngModel)]="acordo.valorRestante" /></div>
-      <div><label class="label" for="r-parcelas">Novas parcelas *</label><input id="r-parcelas" name="parcelas" class="input" type="number" min="1" [(ngModel)]="acordo.quantidadeParcelas" /></div>
+      <div><label class="label" for="r-valor">Novo valor a pagar (R$) *</label><app-campo-moeda campoId="r-valor" name="valor" [(ngModel)]="acordo.valorRestante" /></div>
+      <div><label class="label" for="r-parcelas">Novas parcelas *</label><app-campo-numero campoId="r-parcelas" name="parcelas" [min]="1" [(ngModel)]="acordo.quantidadeParcelas" /></div>
       <div><label class="label" for="r-venc">Primeiro vencimento *</label><input id="r-venc" name="vencimento" class="input" type="date" [(ngModel)]="acordo.primeiroVencimento" /></div>
       <div>
         <label class="label" for="r-per">Intervalo entre parcelas</label>

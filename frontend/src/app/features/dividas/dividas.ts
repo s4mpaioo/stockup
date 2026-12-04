@@ -37,9 +37,11 @@ const isoHoje = () => {
 };
 const dia = (iso: string) => data(iso).toLocaleDateString('pt-BR');
 
+import { CampoNumero } from '../../shared/campo-numero/campo-numero';
+import { CampoMoeda } from '../../shared/campo-moeda/campo-moeda';
 @Component({
   selector: 'app-dividas',
-  imports: [FormsModule],
+  imports: [FormsModule, CampoNumero, CampoMoeda],
   templateUrl: './dividas.html',
   styleUrl: './dividas.css',
 })

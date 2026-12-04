@@ -21,10 +21,10 @@
     <h2 id="t-estoque" class="card__title">{{ atacado() ? 'Fichas e preços' : 'Preços e numeração' }}</h2>
     <div class="grade">
       @if (atacado()) {
-        <div><label class="label" for="n-qtd">Quantidade de fichas *</label><input id="n-qtd" name="quantidadeFichas" class="input" type="number" min="1" placeholder="0" [(ngModel)]="quantidadeFichas" /></div>
+        <div><label class="label" for="n-qtd">Quantidade de fichas *</label><app-campo-numero campoId="n-qtd" name="quantidadeFichas" [min]="1" placeholder="0" [(ngModel)]="quantidadeFichas" /></div>
       }
-      <div><label class="label" for="n-custo">Valor pago por {{ atacado() ? 'ficha' : 'par' }} (R$) *</label><input id="n-custo" name="custo" class="input" type="number" min="0" step="0.01" placeholder="0,00" [(ngModel)]="precoCusto" /></div>
-      <div><label class="label" for="n-venda">Preço de venda por {{ atacado() ? 'ficha' : 'par' }} (R$) *</label><input id="n-venda" name="venda" class="input" type="number" min="0" step="0.01" placeholder="0,00" [(ngModel)]="precoVenda" /></div>
+      <div><label class="label" for="n-custo">Valor pago por {{ atacado() ? 'ficha' : 'par' }} (R$) *</label><app-campo-moeda campoId="n-custo" name="custo" [(ngModel)]="precoCusto" /></div>
+      <div><label class="label" for="n-venda">Preço de venda por {{ atacado() ? 'ficha' : 'par' }} (R$) *</label><app-campo-moeda campoId="n-venda" name="venda" [(ngModel)]="precoVenda" /></div>
       @if (atacado()) {
         <div>
           <label class="label" for="n-ficha">Pares por ficha (opcional)</label>
@@ -46,7 +46,7 @@
         @for (t of tamanhos; track t) {
           <div>
             <label [for]="'g-' + t">{{ fmt.rotuloTamanho(t) }}</label>
-            <input [id]="'g-' + t" [name]="t" class="input" type="number" min="0" placeholder="0" [(ngModel)]="grade[t]" />
+            <app-campo-numero [campoId]="'g-' + t" [name]="t" placeholder="0" [(ngModel)]="grade[t]" />
           </div>
         }
       </div>

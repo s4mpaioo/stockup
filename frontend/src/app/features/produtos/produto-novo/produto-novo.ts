@@ -11,9 +11,11 @@ import { mensagemDeErro } from '../../../core/http-error';
 /**
  * Cadastro de produto com o primeiro estoque. A parte do estoque muda com o tipo da loja.
  */
+import { CampoNumero } from '../../../shared/campo-numero/campo-numero';
+import { CampoMoeda } from '../../../shared/campo-moeda/campo-moeda';
 @Component({
   selector: 'app-produto-novo',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, CampoNumero, CampoMoeda],
   templateUrl: './produto-novo.html',
   styleUrl: './produto-novo.css',
 })
