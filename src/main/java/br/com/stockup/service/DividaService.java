@@ -14,5 +14,7 @@ public interface DividaService {
     void cadastrarDivida(CadastroDividaDTO cadastroDividaDTO);
     void desfazerPagamento(Long parcelaId);
     void quitarDivida(Long dividaId);
+    void cancelarDivida(Long dividaId);
+    void reativarDivida(Long dividaId);
     void renegociarDivida(Long dividaId, RenegociarDividaDTO renegociarDividaDTO);
 }

@@ -42,6 +42,18 @@ public class DividaController {
         return ResponseEntity.ok().build();
     }
 
+    @PutMapping("/{id}/cancelar")
+    public ResponseEntity<Void> cancelarDivida(@PathVariable Long id) {
+        dividaService.cancelarDivida(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{id}/reativar")
+    public ResponseEntity<Void> reativarDivida(@PathVariable Long id) {
+        dividaService.reativarDivida(id);
+        return ResponseEntity.ok().build();
+    }
+
     @PutMapping("/{id}/renegociar")
     public ResponseEntity<Void> renegociarDivida(@PathVariable Long id,
                                                  @Valid @RequestBody RenegociarDividaDTO renegociarDividaDTO) {
