@@ -14,7 +14,7 @@
   height: 36px;
   padding: 0 14px;
   border: 1px solid var(--app-line-strong);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--app-surface);
   color: var(--app-ink);
   font: 600 13px var(--su-font);
@@ -26,7 +26,7 @@
 .chip.ativo {
   background: var(--app-realce);
   border-color: var(--app-realce);
-  color: #fff;
+  color: var(--app-realce-ink);
 }
 .filtros__nota {
   margin-left: auto;
@@ -46,17 +46,6 @@
   flex-direction: column;
   padding: 20px;
   overflow: hidden;
-  background: radial-gradient(circle at 100% 0, var(--app-primary-soft), transparent 55%) var(--app-surface);
-}
-.kpi::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, #1d4ed8, #15c6f2);
-}
-.kpi--alerta::before {
-  background: linear-gradient(90deg, #dc2626, #f59e0b);
 }
 .kpi__topo {
   display: flex;
@@ -69,8 +58,8 @@
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: linear-gradient(135deg, #1d4ed8, #0e7fb8);
-  color: #fff;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
 }
 .kpi__rotulo {
   margin: 0;

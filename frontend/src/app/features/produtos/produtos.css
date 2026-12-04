@@ -14,11 +14,10 @@ form .notice { margin-top: 18px; }
 .inteira { grid-column: 1 / -1; }
 .tamanhos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 16px; padding: 14px; border: 1px solid var(--app-line-strong); border-radius: 12px; background: var(--app-bg); }
 .tamanhos .label { margin-bottom: 4px; text-align: center; }
-.tamanhos .input { padding: 0 6px; text-align: center; appearance: textfield; }
-.tamanhos .input::-webkit-inner-spin-button { appearance: none; }
 @media (max-width: 520px) {
   .tamanhos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .total { margin: 16px 0 0; }
 .acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 .perigo { background: #b91c1c; color: #fff; }
+.tabela .centro { text-align: center; }

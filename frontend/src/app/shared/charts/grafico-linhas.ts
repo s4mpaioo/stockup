@@ -7,7 +7,7 @@ export interface PontoLinha {
 }
 
 const ALTURA = 300;
-const M = { topo: 16, dir: 14, base: 30, esq: 70 };
+const M = { topo: 16, dir: 14, base: 30, esq: 84 };
 
 /** Escala com números redondos que sempre inclui o zero. */
 function escalaRedonda(min: number, max: number): number[] {

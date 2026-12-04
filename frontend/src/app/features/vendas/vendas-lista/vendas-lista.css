@@ -41,9 +41,9 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #1d4ed8, #0e7fb8);
-  color: #fff;
+  border-radius: 10px;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
 }
 .resumo__item p {
   margin: 0;
