@@ -1,12 +1,13 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { catchError, forkJoin, of } from 'rxjs';
+import { PreferenciasService } from './conta/preferencias.service';
 import { LojaApi } from './api/loja-api.service';
 import { AuthService } from './auth/auth.service';
 import { brl, data, num } from './format';
 
 export interface Notificacao {
   id: string;
-  tipo: 'estoque' | 'zerado' | 'atraso';
+  tipo: 'estoque' | 'zerado' | 'atraso' | 'vencimento' | 'hoje';
   titulo: string;
   texto: string;
   rota: string;
@@ -17,6 +18,7 @@ export interface Notificacao {
 export class NotificacoesService {
   private readonly api = inject(LojaApi);
   private readonly auth = inject(AuthService);
+  private readonly preferencias = inject(PreferenciasService);
 
   private readonly lista = signal<Notificacao[]>([]);
   private readonly lidas = signal<string[]>([]);
@@ -52,18 +54,29 @@ export class NotificacoesService {
         }));
       const agora = new Date();
       const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
-      const atrasos = (dividas ?? []).flatMap((d) =>
+      // atrasada: todo dia; vence hoje: no dia; vence em breve: nos dias escolhidos em Configurações
+      const parcelas = (dividas ?? []).flatMap((d) =>
         (d.parcelas ?? [])
-          .filter((p) => p.statusParcela !== 'PAGA' && (p.statusParcela === 'ATRASADA' || data(p.dataVencimento) < hoje))
-          .map((p): Notificacao => ({
-            id: `parcela-${p.id}`,
-            tipo: 'atraso',
-            titulo: 'Parcela atrasada',
-            texto: `${d.clienteNome} · parcela ${p.numero}/${d.quantidadeParcelas} · ${brl(p.valor)}`,
-            rota: '/app/dividas',
-          })),
+          .filter((p) => p.statusParcela !== 'PAGA')
+          .map((p): Notificacao | null => {
+            const dias = Math.round((data(p.dataVencimento).getTime() - hoje.getTime()) / 86_400_000);
+            const texto = `${d.clienteNome} · parcela ${p.numero}/${d.quantidadeParcelas} · ${brl(p.valor)}`;
+            if (p.statusParcela === 'ATRASADA' || dias < 0) {
+              return { id: `parcela-${p.id}-atrasada`, tipo: 'atraso', titulo: 'Parcela atrasada', texto, rota: '/app/dividas' };
+            }
+            if (dias === 0) {
+              return { id: `parcela-${p.id}-hoje`, tipo: 'hoje', titulo: 'Parcela vence hoje', texto, rota: '/app/dividas' };
+            }
+            if (dias <= this.preferencias.diasAviso()) {
+              const quando = dias === 1 ? 'amanhã' : `em ${dias} dias`;
+              return { id: `parcela-${p.id}-em-breve`, tipo: 'vencimento', titulo: `Parcela vence ${quando}`, texto, rota: '/app/dividas' };
+            }
+            return null;
+          })
+          .filter((n): n is Notificacao => n !== null),
       );
-      this.lista.set([...atrasos, ...estoque]);
+      const ordem = { atraso: 0, hoje: 1, vencimento: 2, zerado: 3, estoque: 4 };
+      this.lista.set([...parcelas, ...estoque].sort((a, b) => ordem[a.tipo] - ordem[b.tipo]));
     });
   }
 
