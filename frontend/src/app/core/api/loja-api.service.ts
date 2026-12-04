@@ -75,6 +75,14 @@ export class LojaApi {
     return this.http.put<void>(`${this.api}/dividas/parcelas/${parcelaId}/desfazer-pagamento`, null);
   }
 
+  cancelarDivida(dividaId: number): Observable<void> {
+    return this.http.put<void>(`${this.api}/dividas/${dividaId}/cancelar`, null);
+  }
+
+  reativarDivida(dividaId: number): Observable<void> {
+    return this.http.put<void>(`${this.api}/dividas/${dividaId}/reativar`, null);
+  }
+
   quitarDivida(dividaId: number): Observable<void> {
     return this.http.put<void>(`${this.api}/dividas/${dividaId}/pagar`, null);
   }

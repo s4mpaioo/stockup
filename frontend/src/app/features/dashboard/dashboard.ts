@@ -193,7 +193,7 @@ export class Dashboard {
   /** Parcelas ainda não pagas, de todas as datas. */
   protected readonly dividasAbertas = computed(() => {
     const hoje = inicioDoDia(new Date());
-    const abertas = this.dividas().flatMap((d) => d.parcelas ?? []).filter((p) => p.statusParcela !== 'PAGA');
+    const abertas = this.dividas().filter((d) => !d.cancelada).flatMap((d) => d.parcelas ?? []).filter((p) => p.statusParcela !== 'PAGA');
     const atrasadas = abertas.filter((p) => p.statusParcela === 'ATRASADA' || data(p.dataVencimento) < hoje);
     const soma = (l: typeof abertas) => l.reduce((t, p) => t + p.valor, 0);
     const total = soma(abertas);

@@ -9,8 +9,8 @@ import { mensagemDeErro } from '../../core/http-error';
 import { NotificacoesService } from '../../core/notificacoes.service';
 
 type Situacao = 'PAGA' | 'PENDENTE' | 'ATRASADA';
-type TipoAcao = 'receber' | 'desfazer' | 'quitar';
-type Filtro = 'abertas' | 'atrasadas' | 'quitadas' | 'todas';
+type TipoAcao = 'receber' | 'desfazer' | 'quitar' | 'cancelar' | 'reativar';
+type Filtro = 'abertas' | 'atrasadas' | 'quitadas' | 'canceladas' | 'todas';
 
 interface LinhaParcela extends Parcela {
   situacao: Situacao;
@@ -60,6 +60,7 @@ export class Dividas {
     { id: 'abertas', rotulo: 'Em aberto' },
     { id: 'atrasadas', rotulo: 'Atrasadas' },
     { id: 'quitadas', rotulo: 'Quitadas' },
+    { id: 'canceladas', rotulo: 'Canceladas' },
     { id: 'todas', rotulo: 'Todas' },
   ];
 
@@ -72,7 +73,7 @@ export class Dividas {
   private readonly dividas = signal<LinhaDivida[]>([]);
 
   protected readonly resumo = computed(() => {
-    const abertas = this.dividas().filter((d) => d.falta > 0);
+    const abertas = this.dividas().filter((d) => d.falta > 0 && !d.cancelada);
     return {
       falta: abertas.reduce((s, d) => s + d.falta, 0),
       atrasado: abertas.reduce((s, d) => s + d.atrasado, 0),
@@ -87,9 +88,10 @@ export class Dividas {
       (d) =>
         (d.clienteNome ?? '').toLowerCase().includes(termo) &&
         (f === 'todas' ||
-          (f === 'abertas' && d.situacao !== 'PAGA') ||
-          (f === 'atrasadas' && d.situacao === 'ATRASADA') ||
-          (f === 'quitadas' && d.situacao === 'PAGA')),
+          (f === 'canceladas' && !!d.cancelada) ||
+          (f === 'abertas' && !d.cancelada && d.situacao !== 'PAGA') ||
+          (f === 'atrasadas' && !d.cancelada && d.situacao === 'ATRASADA') ||
+          (f === 'quitadas' && !d.cancelada && d.situacao === 'PAGA')),
     );
   });
 
@@ -101,7 +103,7 @@ export class Dividas {
   constructor() {
     effect((limpar) => {
       if (!this.sucesso()) return;
-      const tempo = setTimeout(() => this.sucesso.set(null), 5000);
+      const tempo = setTimeout(() => this.sucesso.set(null), 3000);
       limpar(() => clearTimeout(tempo));
     });
     this.carregar();
@@ -115,7 +117,7 @@ export class Dividas {
       next: (lista) => {
         const ordem: Record<Situacao, number> = { ATRASADA: 0, PENDENTE: 1, PAGA: 2 };
         this.dividas.set(
-          lista.map((d) => this.montar(d)).sort((a, b) => ordem[a.situacao] - ordem[b.situacao] || (a.clienteNome ?? '').localeCompare(b.clienteNome ?? '')),
+          lista.map((d) => this.montar(d)).sort((a, b) => Number(!!a.cancelada) - Number(!!b.cancelada) || ordem[a.situacao] - ordem[b.situacao] || (a.clienteNome ?? '').localeCompare(b.clienteNome ?? '')),
         );
         this.carregando.set(false);
       },
@@ -185,11 +187,23 @@ export class Dividas {
     if (!a || this.salvando()) return;
     const { divida: d, parcela: p } = a;
     const pedido =
-      a.tipo === 'quitar' ? this.api.quitarDivida(d.dividaId) : a.tipo === 'desfazer' ? this.api.desfazerPagamento(p!.id) : this.api.pagarParcela(p!.id);
+      a.tipo === 'quitar'
+        ? this.api.quitarDivida(d.dividaId)
+        : a.tipo === 'cancelar'
+          ? this.api.cancelarDivida(d.dividaId)
+          : a.tipo === 'reativar'
+            ? this.api.reativarDivida(d.dividaId)
+            : a.tipo === 'desfazer'
+              ? this.api.desfazerPagamento(p!.id)
+              : this.api.pagarParcela(p!.id);
     const mensagem =
       a.tipo === 'quitar'
         ? `Dívida de ${d.clienteNome} quitada.`
-        : a.tipo === 'desfazer'
+        : a.tipo === 'cancelar'
+          ? `Dívida de ${d.clienteNome} cancelada.`
+          : a.tipo === 'reativar'
+            ? `Dívida de ${d.clienteNome} reativada.`
+            : a.tipo === 'desfazer'
           ? `Pagamento da parcela ${p!.numero} de ${d.clienteNome} desfeito.`
           : `Parcela ${p!.numero} de ${d.clienteNome} marcada como paga.`;
     this.salvando.set(true);

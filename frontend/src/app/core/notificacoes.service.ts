@@ -55,7 +55,7 @@ export class NotificacoesService {
       const agora = new Date();
       const hoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
       // atrasada: todo dia; vence hoje: no dia; vence em breve: nos dias escolhidos em Configurações
-      const parcelas = (dividas ?? []).flatMap((d) =>
+      const parcelas = (dividas ?? []).filter((d) => !d.cancelada).flatMap((d) =>
         (d.parcelas ?? [])
           .filter((p) => p.statusParcela !== 'PAGA')
           .map((p): Notificacao | null => {

@@ -39,3 +39,7 @@
 .explica { margin: -6px 0 18px; font-size: 14px; color: var(--app-muted); }
 .previa { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--app-primary-soft); font-size: 14px; }
 .previa strong { font-size: 17px; }
+.divida--cancelada { opacity: 0.75; }
+.divida--cancelada .divida__cliente strong { text-decoration: line-through; text-decoration-color: var(--app-muted); }
+.cancelar { margin-right: auto; color: var(--st-erro) !important; }
+.perigo { background: #b91c1c; color: #fff; }

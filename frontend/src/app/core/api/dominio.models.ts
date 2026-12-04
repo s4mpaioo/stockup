@@ -60,6 +60,7 @@ export interface Divida {
   quantidadeParcelas: number;
   periodicidade: Periodicidade;
   quitada: boolean;
+  cancelada?: boolean;
   vendaId: number;
   clienteId: number;
   clienteNome: string;
