@@ -45,6 +45,15 @@ export class Perfil {
     });
   }
 
+  protected iniciais(): string {
+    return (this.auth.usuario()?.nome ?? '?')
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join('');
+  }
+
   protected tipo(): string {
     return (this.loja()?.tipo ?? this.auth.tipoLoja()) === 'ATACADO' ? 'Atacado' : 'Varejo';
   }

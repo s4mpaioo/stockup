@@ -8,7 +8,17 @@
 }
 
 <form class="card bloco" (ngSubmit)="salvar()" novalidate>
-  <h2 class="card__title">Sua conta</h2>
+  <header class="identidade">
+    <span class="avatar" aria-hidden="true">{{ iniciais() }}</span>
+    <h2 class="identidade__nome">{{ auth.usuario()?.nome }}</h2>
+    <p class="identidade__email" translate="no">{{ auth.usuario()?.email }}</p>
+    <p class="identidade__loja">
+      <span class="etiqueta">{{ loja()?.nome ?? auth.nomeLoja() ?? 'Sua loja' }}</span>
+      <span class="etiqueta etiqueta--tipo">{{ tipo() }}</span>
+    </p>
+  </header>
+
+  <h2 class="card__title separa">Sua conta</h2>
   <div class="grade">
     <div>
       <label class="label" for="p-nome">Nome</label>
@@ -16,7 +26,7 @@
     </div>
     <div>
       <span class="label" id="p-email-rotulo">E-mail</span>
-      <div class="fixo" aria-labelledby="p-email-rotulo">{{ auth.usuario()?.email }}</div>
+      <div class="fixo" aria-labelledby="p-email-rotulo" translate="no">{{ auth.usuario()?.email }}</div>
       <p class="hint">O e-mail é usado para entrar e não pode ser alterado aqui.</p>
     </div>
   </div>

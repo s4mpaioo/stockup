@@ -7,3 +7,65 @@
 .hint.aviso { color: var(--st-aviso); font-weight: 600; }
 .notice { margin-top: 16px; }
 .acoes { display: flex; justify-content: flex-end; margin-top: 20px; }
+
+.identidade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 22px;
+  text-align: center;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--app-line-strong);
+  border-radius: 50%;
+  background: var(--app-primary-soft);
+  box-shadow: 0 0 0 4px var(--app-surface), 0 0 0 5px var(--app-line);
+  color: var(--app-primary);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+.identidade__nome {
+  margin: 16px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.identidade__email {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--app-muted);
+  overflow-wrap: anywhere;
+}
+.identidade__loja {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.etiqueta {
+  padding: 4px 12px;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: var(--app-bg);
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.etiqueta--tipo {
+  border-color: transparent;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+.separa:first-of-type {
+  margin-top: 0;
+}
