@@ -29,7 +29,7 @@ export const FORMAS: Record<FormaPagamento, string> = {
   DEBITO: 'Débito',
   CREDITO_A_VISTA: 'Crédito à vista',
   CREDITO_PARCELADO: 'Crédito parcelado',
-  BOLETO: 'Boleto / crediário',
+  BOLETO: 'Boleto',
 };
 
 export const PERIODICIDADES: Record<Periodicidade, string> = {
