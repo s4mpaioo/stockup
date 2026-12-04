@@ -27,6 +27,9 @@ public class Cliente {
 
     private String telefone;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean excluido = false;
+
     @ManyToOne
     @JoinColumn(name = "loja_id")
     private Loja loja;

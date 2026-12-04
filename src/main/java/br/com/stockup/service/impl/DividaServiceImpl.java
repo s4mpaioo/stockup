@@ -63,7 +63,7 @@ public class DividaServiceImpl implements DividaService {
         Loja loja = lojaRepository.findById(cadastroDividaDTO.getLojaId())
                 .orElseThrow(() -> new RegraDeNegocioException("Loja não encontrada."));
 
-        Cliente cliente = clienteRepository.findById(cadastroDividaDTO.getClienteId())
+        Cliente cliente = clienteRepository.findByIdAndExcluidoFalse(cadastroDividaDTO.getClienteId())
                 .orElseThrow(() -> new RegraDeNegocioException("Cliente não encontrado."));
 
         if (cliente.getLoja() == null || !cliente.getLoja().getId().equals(loja.getId())) {

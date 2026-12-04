@@ -26,6 +26,11 @@ public class Loja {
     @Enumerated(EnumType.STRING)
     private TipoLoja tipo;
 
+    @Column(nullable = false, columnDefinition = "integer not null default 2")
+    private Integer alteracoesNomeRestantes = 2;
+
+    private Integer limiteEstoqueBaixo;
+
     @OneToOne
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
@@ -38,4 +43,12 @@ public class Loja {
 
     @OneToMany(mappedBy = "loja")
     private List<Venda> vendas;
+
+    public int obterLimiteEstoqueBaixo() {
+        if (limiteEstoqueBaixo != null) {
+            return limiteEstoqueBaixo;
+        }
+
+        return tipo == TipoLoja.ATACADO ? 2 : 3;
+    }
 }

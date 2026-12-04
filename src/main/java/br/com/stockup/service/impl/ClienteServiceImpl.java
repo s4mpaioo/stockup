@@ -1,6 +1,7 @@
 package br.com.stockup.service.impl;
 
 import br.com.stockup.dto.request.CadastroClienteDTO;
+import br.com.stockup.dto.request.EditarClienteDTO;
 import br.com.stockup.dto.response.ClienteResponseDTO;
 import br.com.stockup.exception.RegraDeNegocioException;
 import br.com.stockup.model.Cliente;
@@ -40,10 +41,31 @@ public class ClienteServiceImpl implements ClienteService {
         lojaRepository.findById(lojaId)
                 .orElseThrow(() -> new RegraDeNegocioException("Loja não encontrada."));
 
-        return clienteRepository.findByLojaId(lojaId)
+        return clienteRepository.findByLojaIdAndExcluidoFalse(lojaId)
                 .stream()
                 .map(ClienteResponseDTO::new)
                 .toList();
     }
 
+    @Override
+    public void editarCliente(Long id, EditarClienteDTO editarClienteDTO) {
+        Cliente cliente = clienteRepository.findByIdAndExcluidoFalse(id)
+                .orElseThrow(() -> new RegraDeNegocioException("Cliente não encontrado."));
+
+        cliente.setNome(editarClienteDTO.getNome());
+        cliente.setEmail(editarClienteDTO.getEmail());
+        cliente.setTelefone(editarClienteDTO.getTelefone());
+
+        clienteRepository.save(cliente);
+    }
+
+    @Override
+    public void excluirCliente(Long id) {
+        Cliente cliente = clienteRepository.findByIdAndExcluidoFalse(id)
+                .orElseThrow(() -> new RegraDeNegocioException("Cliente não encontrado."));
+
+        cliente.setExcluido(true);
+
+        clienteRepository.save(cliente);
+    }
 }

@@ -1,5 +1,7 @@
 package br.com.stockup.controller;
 
+import br.com.stockup.dto.response.ProdutoVendidoResponseDTO;
+import java.time.LocalDate;
 import br.com.stockup.dto.request.CadastroVendaDTO;
 import br.com.stockup.service.VendaService;
 import jakarta.validation.Valid;
@@ -32,4 +34,10 @@ public class VendaController {
         return vendaService.listarVendas(lojaId);
     }
 
+    @GetMapping("/produtos-mais-vendidos")
+    public List<ProdutoVendidoResponseDTO> listarProdutosMaisVendidos(@RequestParam Long lojaId,
+                                                                      @RequestParam LocalDate inicio,
+                                                                      @RequestParam LocalDate fim) {
+        return vendaService.listarProdutosMaisVendidos(lojaId, inicio, fim);
+    }
 }

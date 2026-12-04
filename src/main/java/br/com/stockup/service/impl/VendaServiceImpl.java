@@ -1,5 +1,7 @@
 package br.com.stockup.service.impl;
 
+import java.util.Comparator;
+import br.com.stockup.dto.response.ProdutoVendidoResponseDTO;
 import br.com.stockup.dto.request.CadastroItemVendaAtacadoDTO;
 import br.com.stockup.dto.request.CadastroItemVendaVarejoDTO;
 import br.com.stockup.dto.request.CadastroVendaDTO;
@@ -121,6 +123,49 @@ public class VendaServiceImpl implements VendaService {
                 .toList();
     }
 
+    @Override
+    @Transactional
+    public List<ProdutoVendidoResponseDTO> listarProdutosMaisVendidos(Long lojaId, LocalDate inicio, LocalDate fim) {
+        lojaRepository.findById(lojaId)
+                .orElseThrow(() -> new RegraDeNegocioException("Loja não encontrada."));
+
+        Map<Long, ProdutoVendidoResponseDTO> ranking = new HashMap<>();
+
+        for (Venda venda : vendaRepository.findByLojaId(lojaId)) {
+            LocalDate dia = venda.getDataVenda().toLocalDate();
+
+            if (venda.getStatus() != StatusVenda.CONCLUIDA || dia.isBefore(inicio) || dia.isAfter(fim)) {
+                continue;
+            }
+
+            for (ItemVendaVarejo item : venda.getItensVarejo()) {
+                somarNoRanking(ranking, item.getEstoqueTamanho().getEstoqueProduto().getProduto(),
+                        item.getQuantidadePares(), item.getSubtotal());
+            }
+
+            for (ItemVendaAtacado item : venda.getItensAtacado()) {
+                somarNoRanking(ranking, item.getEstoqueProduto().getProduto(),
+                        item.getQuantidadeFichas(), item.getSubtotal());
+            }
+        }
+
+        return ranking.values().stream()
+                .sorted(Comparator.comparing(ProdutoVendidoResponseDTO::getQuantidade).reversed()
+                        .thenComparing(ProdutoVendidoResponseDTO::getValorTotal, Comparator.reverseOrder()))
+                .limit(5)
+                .toList();
+    }
+
+    private void somarNoRanking(Map<Long, ProdutoVendidoResponseDTO> ranking, Produto produto,
+                                Integer quantidade, BigDecimal valor) {
+        ProdutoVendidoResponseDTO atual = ranking.get(produto.getId());
+        int quantidadeAnterior = atual == null ? 0 : atual.getQuantidade();
+        BigDecimal valorAnterior = atual == null ? BigDecimal.ZERO : atual.getValorTotal();
+
+        ranking.put(produto.getId(), new ProdutoVendidoResponseDTO(produto.getId(), produto.getNome(),
+                produto.getReferencia(), produto.getCor(), quantidadeAnterior + quantidade, valorAnterior.add(valor)));
+    }
+
     private BigDecimal obterDesconto(CadastroVendaDTO cadastroVendaDTO) {
         return cadastroVendaDTO.getDesconto() == null
                 ? BigDecimal.ZERO
@@ -169,7 +214,7 @@ public class VendaServiceImpl implements VendaService {
             return null;
         }
 
-        Cliente cliente = clienteRepository.findById(cadastroVendaDTO.getClienteId())
+        Cliente cliente = clienteRepository.findByIdAndExcluidoFalse(cadastroVendaDTO.getClienteId())
                 .orElseThrow(() -> new RegraDeNegocioException("Cliente não encontrado."));
 
         validarClienteDaLoja(cliente, loja);

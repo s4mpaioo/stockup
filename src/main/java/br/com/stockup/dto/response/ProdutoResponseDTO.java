@@ -2,7 +2,6 @@ package br.com.stockup.dto.response;
 
 import br.com.stockup.enums.ModeloProduto;
 import br.com.stockup.enums.StatusProduto;
-import br.com.stockup.enums.TipoLoja;
 import br.com.stockup.model.Produto;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,14 +46,10 @@ public class ProdutoResponseDTO {
         this.estoqueMinimo = produto.getEstoqueMinimo();
         this.descricao = produto.getDescricao();
         this.quantidadeTotal = produto.calcularQuantidadeTotal();
-        this.estoqueBaixo = quantidadeTotal <= obterLimiteEstoqueBaixo(produto);
+        this.estoqueBaixo = quantidadeTotal <= obterLimite(produto);
     }
 
-    private int obterLimiteEstoqueBaixo(Produto produto) {
-        boolean lojaAtacado = produto.getLoja() != null
-                && produto.getLoja().getTipo() == TipoLoja.ATACADO;
-
-        return lojaAtacado ? limiteFichasAtacado : limiteParesVarejo;
+    private int obterLimite(Produto produto) {
+        return produto.getLoja() == null ? 3 : produto.getLoja().obterLimiteEstoqueBaixo();
     }
 }
-
