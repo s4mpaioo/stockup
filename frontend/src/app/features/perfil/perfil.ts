@@ -28,7 +28,7 @@ export class Perfil {
   constructor() {
     effect((limpar) => {
       if (!this.sucesso()) return;
-      const tempo = setTimeout(() => this.sucesso.set(null), 6000);
+      const tempo = setTimeout(() => this.sucesso.set(null), 3000);
       limpar(() => clearTimeout(tempo));
     });
     const lojaId = this.auth.lojaId();

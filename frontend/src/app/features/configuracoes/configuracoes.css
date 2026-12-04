@@ -1,4 +1,4 @@
-:host { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+:host { display: flex; flex-direction: column; gap: 16px; max-width: 760px; margin: 0 auto; }
 .bloco { padding: 20px; }
 .descricao { margin: 6px 0 16px; font-size: 13.5px; color: var(--app-muted); }
 .opcoes { display: flex; flex-wrap: wrap; gap: 8px; }

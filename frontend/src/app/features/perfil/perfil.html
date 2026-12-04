@@ -15,8 +15,8 @@
       <input id="p-nome" name="nome" class="input" maxlength="120" autocomplete="name" [(ngModel)]="nome" />
     </div>
     <div>
-      <label class="label" for="p-email">E-mail</label>
-      <input id="p-email" class="input" [value]="auth.usuario()?.email ?? ''" disabled />
+      <span class="label" id="p-email-rotulo">E-mail</span>
+      <div class="fixo" aria-labelledby="p-email-rotulo">{{ auth.usuario()?.email }}</div>
       <p class="hint">O e-mail é usado para entrar e não pode ser alterado aqui.</p>
     </div>
   </div>
@@ -38,8 +38,8 @@
         </p>
       </div>
       <div>
-        <label class="label" for="p-tipo">Tipo da loja</label>
-        <input id="p-tipo" class="input" [value]="tipo()" disabled />
+        <span class="label" id="p-tipo-rotulo">Tipo da loja</span>
+        <div class="fixo" aria-labelledby="p-tipo-rotulo">{{ tipo() }}</div>
         <p class="hint">O tipo da loja não pode ser alterado.</p>
       </div>
     </div>
