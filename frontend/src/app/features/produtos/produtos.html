@@ -17,10 +17,10 @@
   <div class="busca">
     <label class="label" for="p-busca">Buscar</label>
     <input id="p-busca" class="input" type="search" placeholder="Nome, marca, referência ou cor"
-      [ngModel]="busca()" (ngModelChange)="busca.set($event)" />
+      [ngModel]="busca()" (ngModelChange)="busca.set($event); pagina.set(1)" />
   </div>
   <label class="check">
-    <input type="checkbox" [ngModel]="soAtencao()" (ngModelChange)="soAtencao.set($event)" />
+    <input type="checkbox" [ngModel]="soAtencao()" (ngModelChange)="soAtencao.set($event); pagina.set(1)" />
     Só produtos em atenção ({{ fmt.num(emAtencao()) }})
   </label>
   <a class="btn btn--primary" routerLink="/app/produtos/novo">Cadastrar produto</a>
@@ -85,6 +85,7 @@
         }
       </tbody>
     </table>
+    <app-paginacao [total]="filtrados().length" [(pagina)]="pagina" rotulo="produtos" />
   </section>
 }
 

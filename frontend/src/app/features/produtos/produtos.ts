@@ -29,9 +29,12 @@ const inteiroValido = (v: number | null): v is number => v !== null && Number.is
 
 import { CampoNumero } from '../../shared/campo-numero/campo-numero';
 import { CampoMoeda } from '../../shared/campo-moeda/campo-moeda';
+import { Paginacao } from '../../shared/paginacao/paginacao';
+const POR_PAGINA = 10;
+
 @Component({
   selector: 'app-produtos',
-  imports: [FormsModule, RouterLink, CampoNumero, CampoMoeda],
+  imports: [FormsModule, RouterLink, CampoNumero, CampoMoeda, Paginacao],
   templateUrl: './produtos.html',
   styleUrl: './produtos.css',
 })
@@ -57,13 +60,20 @@ export class Produtos {
 
   protected readonly atacado = computed(() => this.auth.tipoLoja() === 'ATACADO');
   protected readonly emAtencao = computed(() => this.produtos().filter((p) => p.estoqueBaixo).length);
-  protected readonly visiveis = computed(() => {
+  protected readonly pagina = signal(1);
+  protected readonly filtrados = computed(() => {
     const termo = this.busca().trim().toLowerCase();
     return this.produtos().filter(
       (p) =>
         (!this.soAtencao() || p.estoqueBaixo) &&
         (!termo || [p.nome, p.marca, p.referencia, p.cor].some((c) => c.toLowerCase().includes(termo))),
     );
+  });
+  /** 10 por página. Se a página atual deixar de existir (filtro, exclusão), volta para a última. */
+  protected readonly visiveis = computed(() => {
+    const ultima = Math.max(1, Math.ceil(this.filtrados().length / POR_PAGINA));
+    const pagina = Math.min(this.pagina(), ultima);
+    return this.filtrados().slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
   });
 
   // edição
@@ -81,7 +91,7 @@ export class Produtos {
     // a mensagem de sucesso some sozinha depois de 5 segundos
     effect((limpar) => {
       if (!this.sucesso()) return;
-      const tempo = setTimeout(() => this.sucesso.set(null), 5000);
+      const tempo = setTimeout(() => this.sucesso.set(null), 3000);
       limpar(() => clearTimeout(tempo));
     });
     this.carregar();
