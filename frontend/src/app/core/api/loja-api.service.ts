@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Cliente, Divida, EdicaoEstoque, EdicaoProduto, EstoqueProduto, NovaDivida, NovaVenda, NovoCliente, NovoEstoqueAtacado, NovoEstoqueVarejo, NovoProduto, Produto, RenegociacaoDivida, Venda } from './dominio.models';
+import { Cliente, Divida, EdicaoEstoque, EdicaoProduto, EstoqueProduto, NovaDivida, NovaVenda, NovoCliente, NovoEstoqueAtacado, NovoEstoqueVarejo, LojaDetalhe, NovoProduto, Produto, RenegociacaoDivida, Venda } from './dominio.models';
 
 /** Acesso aos endpoints de domínio. Um método por endpoint do backend. */
 @Injectable({ providedIn: 'root' })
@@ -69,6 +69,22 @@ export class LojaApi {
 
   cadastrarDivida(dados: NovaDivida): Observable<void> {
     return this.http.post<void>(`${this.api}/dividas/cadastro`, dados);
+  }
+
+  loja(lojaId: number): Observable<LojaDetalhe> {
+    return this.http.get<LojaDetalhe>(`${this.api}/lojas/${lojaId}`);
+  }
+
+  alterarNomeLoja(lojaId: number, nome: string): Observable<LojaDetalhe> {
+    return this.http.put<LojaDetalhe>(`${this.api}/lojas/${lojaId}/nome`, { nome });
+  }
+
+  alterarLimiteEstoque(lojaId: number, limiteEstoqueBaixo: number): Observable<LojaDetalhe> {
+    return this.http.put<LojaDetalhe>(`${this.api}/lojas/${lojaId}/limite-estoque`, { limiteEstoqueBaixo });
+  }
+
+  alterarSenha(usuarioId: number, dados: { senhaAtual: string; novaSenha: string; confirmarSenha: string }): Observable<void> {
+    return this.http.put<void>(`${this.api}/usuarios/${usuarioId}/senha`, dados);
   }
 
   excluirProduto(id: number): Observable<void> {

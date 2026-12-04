@@ -6,7 +6,7 @@
 
 <aside class="sidebar" [class.aberta]="menuAberto()" aria-label="Menu principal">
   <a class="sidebar__logo" routerLink="/app" (click)="fecharMenu()">
-    <img [src]="'assets/brand/logo-stockup-' + (tema.tema() === 'escuro' ? 'light' : 'dark') + '.svg'" width="132" height="42" alt="StockUp — ir para o dashboard" />
+    <img src="assets/brand/logo-stockup-light.svg" width="132" height="42" alt="StockUp — ir para o dashboard" />
   </a>
 
   <nav class="nav">
@@ -141,7 +141,7 @@
             }
             @for (n of avisos.itens(); track n.id) {
               <a class="aviso" [class.lida]="avisos.foiLida(n.id)" [routerLink]="n.rota" (click)="avisosAbertos.set(false)">
-                <span class="aviso__cor" [class.estoque]="n.tipo === 'estoque'" aria-hidden="true"></span>
+                <span class="aviso__cor" [class.estoque]="n.tipo === 'estoque' || n.tipo === 'hoje'" [class.vencimento]="n.tipo === 'vencimento'" aria-hidden="true"></span>
                 <span><span class="aviso__titulo">{{ n.titulo }}</span><span class="aviso__texto">{{ n.texto }}</span></span>
               </a>
             } @empty {
@@ -152,7 +152,21 @@
           </section>
         }
       </div>
-      <span class="avatar" [title]="auth.usuario()?.nome ?? ''" aria-hidden="true">{{ iniciais() }}</span>
+      <div #perfil class="perfil">
+        <button type="button" class="avatar" (click)="perfilAberto.set(!perfilAberto())" [attr.aria-expanded]="perfilAberto()"
+          [attr.aria-label]="'Menu da conta de ' + (auth.usuario()?.nome ?? '')">{{ iniciais() }}</button>
+        @if (perfilAberto()) {
+          <nav class="menu-perfil" aria-label="Conta">
+            <div class="menu-perfil__topo">
+              <strong>{{ auth.usuario()?.nome }}</strong>
+              <span>{{ auth.usuario()?.email }}</span>
+            </div>
+            <a routerLink="/app/perfil" (click)="perfilAberto.set(false)">Meu perfil</a>
+            <a routerLink="/app/configuracoes" (click)="perfilAberto.set(false)">Configurações</a>
+            <button type="button" (click)="sair()">Sair</button>
+          </nav>
+        }
+      </div>
     </div>
   </header>
 

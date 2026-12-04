@@ -1,0 +1,66 @@
+@if (sucesso(); as s) {
+  <div class="toast" role="status">
+    <span class="toast__icone" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </span>
+    {{ s }}
+  </div>
+}
+
+<section class="card bloco" aria-labelledby="c-tema">
+  <h2 id="c-tema" class="card__title">Aparência</h2>
+  <p class="descricao">Escolha o tema do sistema neste navegador.</p>
+  <div class="opcoes" role="radiogroup" aria-labelledby="c-tema">
+    <label class="opcao"><input type="radio" name="tema" [checked]="tema.tema() === 'claro'" (change)="tema.tema() !== 'claro' && tema.alternar()" /><span>Claro</span></label>
+    <label class="opcao"><input type="radio" name="tema" [checked]="tema.tema() === 'escuro'" (change)="tema.tema() !== 'escuro' && tema.alternar()" /><span>Escuro</span></label>
+  </div>
+</section>
+
+<section class="card bloco" aria-labelledby="c-avisos">
+  <h2 id="c-avisos" class="card__title">Avisos de parcelas</h2>
+  <p class="descricao">Com quantos dias de antecedência as parcelas aparecem nas notificações.</p>
+  <div class="opcoes" role="radiogroup" aria-labelledby="c-avisos">
+    @for (d of opcoesDias; track d) {
+      <label class="opcao"><input type="radio" name="dias" [checked]="preferencias.diasAviso() === d" (change)="escolherDias(d)" /><span>{{ d }} dias antes</span></label>
+    }
+  </div>
+</section>
+
+@if (recursosDaConta) {
+  <section class="card bloco" aria-labelledby="c-estoque">
+    <h2 id="c-estoque" class="card__title">Estoque baixo</h2>
+    <p class="descricao">O produto fica em "Estoque baixo" quando a quantidade chega a este número ou menos.</p>
+    <form class="linha" (ngSubmit)="salvarLimite()" novalidate>
+      <div class="campo">
+        <label class="label" for="c-limite">Limite em {{ atacado() ? 'fichas' : 'pares' }}</label>
+        <app-campo-numero campoId="c-limite" name="limite" [(ngModel)]="limite" />
+      </div>
+      <button type="submit" class="btn btn--primary" [disabled]="salvandoLimite()">{{ salvandoLimite() ? 'Salvando…' : 'Salvar' }}</button>
+    </form>
+    @if (erroLimite(); as e) {
+      <div class="notice notice--erro" role="alert">{{ e }}</div>
+    }
+  </section>
+
+  <section class="card bloco" aria-labelledby="c-senha">
+    <h2 id="c-senha" class="card__title">Alterar senha</h2>
+    <form class="senha" (ngSubmit)="salvarSenha()" novalidate>
+      <div><label class="label" for="c-atual">Senha atual</label><input id="c-atual" name="atual" type="password" class="input" autocomplete="current-password" [(ngModel)]="senha.senhaAtual" /></div>
+      <div><label class="label" for="c-nova">Nova senha</label><input id="c-nova" name="nova" type="password" class="input" autocomplete="new-password" [(ngModel)]="senha.novaSenha" /><p class="hint">Mínimo de {{ senhaMin }} caracteres.</p></div>
+      <div><label class="label" for="c-conf">Confirmar nova senha</label><input id="c-conf" name="conf" type="password" class="input" autocomplete="new-password" [(ngModel)]="senha.confirmarSenha" /></div>
+      @if (erroSenha(); as e) {
+        <div class="notice notice--erro inteira" role="alert">{{ e }}</div>
+      }
+      <div class="inteira"><button type="submit" class="btn btn--primary" [disabled]="salvandoSenha()">{{ salvandoSenha() ? 'Salvando…' : 'Alterar senha' }}</button></div>
+    </form>
+  </section>
+}
+
+<section class="card bloco" aria-labelledby="c-exportar">
+  <h2 id="c-exportar" class="card__title">Exportar dados</h2>
+  <p class="descricao">Baixa duas planilhas (CSV, abre no Excel): vendas e parcelas das dívidas.</p>
+  @if (erroExportar(); as e) {
+    <div class="notice notice--erro" role="alert">{{ e }}</div>
+  }
+  <button type="button" class="btn btn--ghost" [disabled]="exportando()" (click)="exportar()">{{ exportando() ? 'Preparando…' : 'Baixar planilhas' }}</button>
+</section>

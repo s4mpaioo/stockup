@@ -1,0 +1,58 @@
+@if (sucesso(); as s) {
+  <div class="toast" role="status">
+    <span class="toast__icone" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </span>
+    {{ s }}
+  </div>
+}
+
+<section class="card bloco" aria-labelledby="p-conta">
+  <h2 id="p-conta" class="card__title">Sua conta</h2>
+  <dl class="dados">
+    <div><dt>Nome</dt><dd>{{ auth.usuario()?.nome }}</dd></div>
+    <div><dt>E-mail</dt><dd>{{ auth.usuario()?.email }}</dd></div>
+  </dl>
+</section>
+
+<section class="card bloco" aria-labelledby="p-loja">
+  <h2 id="p-loja" class="card__title">Loja</h2>
+  @if (editando()) {
+    <form class="editar" (ngSubmit)="salvar()" novalidate>
+      <label class="label" for="p-nome">Nome da loja</label>
+      <input id="p-nome" name="nome" class="input" maxlength="100" autocomplete="organization" [(ngModel)]="novoNome" />
+      <p class="hint">Depois desta, você poderá alterar mais {{ restantes() - 1 }} {{ restantes() - 1 === 1 ? 'vez' : 'vezes' }}.</p>
+      @if (erro(); as e) {
+        <div class="notice notice--erro" role="alert">{{ e }}</div>
+      }
+      <div class="acoes">
+        <button type="button" class="btn btn--ghost" [disabled]="salvando()" (click)="editando.set(false)">Cancelar</button>
+        <button type="submit" class="btn btn--primary" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Salvar nome' }}</button>
+      </div>
+    </form>
+  } @else {
+    <dl class="dados">
+      <div>
+        <dt>Nome</dt>
+        <dd>{{ loja()?.nome ?? auth.nomeLoja() ?? '—' }}</dd>
+      </div>
+      <div>
+        <dt>Tipo</dt>
+        <dd>{{ tipo() }} <span class="muted">· não pode ser alterado</span></dd>
+      </div>
+    </dl>
+    @if (podeEditar) {
+      @if (erro(); as e) {
+        <div class="notice notice--erro" role="alert">{{ e }}</div>
+      }
+      @if (loja()) {
+        <div class="rodape">
+          <span class="muted">
+            {{ restantes() > 0 ? 'Você pode alterar o nome mais ' + restantes() + (restantes() === 1 ? ' vez.' : ' vezes.') : 'Você já usou as 2 alterações de nome.' }}
+          </span>
+          <button type="button" class="btn btn--ghost" [disabled]="restantes() === 0" (click)="editar()">Alterar nome</button>
+        </div>
+      }
+    }
+  }
+</section>

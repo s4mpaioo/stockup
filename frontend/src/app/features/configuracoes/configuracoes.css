@@ -1,0 +1,16 @@
+:host { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+.bloco { padding: 20px; }
+.descricao { margin: 6px 0 16px; font-size: 13.5px; color: var(--app-muted); }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcao { position: relative; }
+.opcao input { position: absolute; opacity: 0; }
+.opcao span { display: flex; align-items: center; height: 38px; padding: 0 14px; border: 1px solid var(--app-line-strong); border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.opcao span:hover { border-color: var(--app-primary); }
+.opcao input:checked + span { border-color: var(--app-realce); background: var(--app-realce); color: var(--app-realce-ink); }
+.opcao input:focus-visible + span { box-shadow: var(--app-focus); }
+.linha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.campo { width: 180px; }
+.senha { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.inteira { grid-column: 1 / -1; }
+.notice { margin-top: 12px; }
+.bloco > .btn { margin-top: 4px; }

@@ -87,6 +87,15 @@ export interface RenegociacaoDivida {
   formaPagamento: FormaPagamento;
 }
 
+/** LojaResponseDTO (backend ainda vai ser feito) */
+export interface LojaDetalhe {
+  id: number;
+  nome: string;
+  tipo: 'VAREJO' | 'ATACADO';
+  alteracoesNomeRestantes: number;
+  limiteEstoqueBaixo: number;
+}
+
 /** ProdutoResponseDTO */
 export interface Produto {
   id: number;

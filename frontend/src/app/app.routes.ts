@@ -57,7 +57,7 @@ export const routes: Routes = [
         path: '',
         title: 'Dashboard · StockUp',
         canActivate: [lojaGuard],
-        data: { titulo: 'Dashboard', subtitulo: 'Como sua loja está indo' },
+        data: { titulo: 'Dashboard', subtitulo: 'Resumo de vendas e dívidas' },
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
@@ -71,7 +71,7 @@ export const routes: Routes = [
         path: 'produtos/novo',
         title: 'Cadastrar produto · StockUp',
         canActivate: [lojaGuard],
-        data: { titulo: 'Cadastrar produto', subtitulo: 'Dados, preços e estoque', acaoNovaVenda: false },
+        data: { titulo: 'Cadastrar produto', subtitulo: 'Dados, preços e quantidades', acaoNovaVenda: false },
         loadComponent: () => import('./features/produtos/produto-novo/produto-novo').then((m) => m.ProdutoNovo),
       },
       {
@@ -85,8 +85,20 @@ export const routes: Routes = [
         path: 'dividas',
         title: 'Dívidas · StockUp',
         canActivate: [lojaGuard],
-        data: { titulo: 'Dívidas', subtitulo: 'O que seus clientes ainda devem' },
+        data: { titulo: 'Dívidas', subtitulo: 'Parcelas a receber dos clientes' },
         loadComponent: () => import('./features/dividas/dividas').then((m) => m.Dividas),
+      },
+      {
+        path: 'perfil',
+        title: 'Meu perfil · StockUp',
+        data: { titulo: 'Meu perfil', subtitulo: 'Seus dados e os da loja', acaoNovaVenda: false },
+        loadComponent: () => import('./features/perfil/perfil').then((m) => m.Perfil),
+      },
+      {
+        path: 'configuracoes',
+        title: 'Configurações · StockUp',
+        data: { titulo: 'Configurações', subtitulo: 'Preferências da conta e da loja', acaoNovaVenda: false },
+        loadComponent: () => import('./features/configuracoes/configuracoes').then((m) => m.Configuracoes),
       },
       {
         path: 'vendas',
@@ -99,7 +111,7 @@ export const routes: Routes = [
         path: 'vendas/nova',
         title: 'Nova venda · StockUp',
         canActivate: [lojaGuard],
-        data: { titulo: 'Nova venda', subtitulo: 'Monte o carrinho e escolha o pagamento', acaoNovaVenda: false },
+        data: { titulo: 'Nova venda', subtitulo: 'Itens e forma de pagamento', acaoNovaVenda: false },
         loadComponent: () => import('./features/vendas/venda-nova/venda-nova').then((m) => m.VendaNova),
       },
     ],

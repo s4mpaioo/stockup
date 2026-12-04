@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { NotificacoesService } from '../../core/notificacoes.service';
+import { PreferenciasService } from '../../core/conta/preferencias.service';
 import { TemaService } from '../../core/tema.service';
 
 interface ItemMenu {
@@ -25,7 +26,7 @@ interface ItemMenu {
   host: {
     class: 'app-theme',
     '(document:click)': 'clicouFora($event)',
-    '(document:keydown.escape)': 'avisosAbertos.set(false)',
+    '(document:keydown.escape)': 'avisosAbertos.set(false); perfilAberto.set(false)',
   },
 })
 export class AppShell {
@@ -34,9 +35,12 @@ export class AppShell {
   protected readonly avisos = inject(NotificacoesService);
   private readonly router = inject(Router);
   private readonly sino = viewChild.required<ElementRef<HTMLElement>>('sino');
+  private readonly perfil = viewChild.required<ElementRef<HTMLElement>>('perfil');
   protected readonly avisosAbertos = signal(false);
+  protected readonly perfilAberto = signal(false);
 
   constructor() {
+    inject(PreferenciasService).recarregar();
     this.avisos.atualizar();
     this.router.events
       .pipe(
@@ -48,6 +52,7 @@ export class AppShell {
 
   protected clicouFora(evento: Event): void {
     if (!this.sino().nativeElement.contains(evento.target as Node)) this.avisosAbertos.set(false);
+    if (!this.perfil().nativeElement.contains(evento.target as Node)) this.perfilAberto.set(false);
   }
 
   protected readonly menu: ItemMenu[] = [
