@@ -125,6 +125,8 @@ public class DividaServiceImpl implements DividaService {
             throw new RegraDeNegocioException("A parcela não está paga.");
         }
 
+        validarNaoCancelada(parcela.getDivida());
+
         parcela.setPaga(false);
         parcela.setDataPagamento(null);
         parcela.setStatusParcela(obterStatusEmAberto(parcela.getDataVencimento()));
@@ -177,9 +179,40 @@ public class DividaServiceImpl implements DividaService {
         dividaRepository.save(divida);
     }
 
+    @Override
+    @Transactional
+    public void cancelarDivida(Long dividaId) {
+        Divida divida = buscarDividaEmAberto(dividaId);
+        divida.setCancelada(true);
+
+        dividaRepository.save(divida);
+    }
+
+    @Override
+    @Transactional
+    public void reativarDivida(Long dividaId) {
+        Divida divida = dividaRepository.findById(dividaId)
+                .orElseThrow(() -> new RegraDeNegocioException("Dívida não encontrada."));
+
+        if (!divida.isCancelada()) {
+            throw new RegraDeNegocioException("A dívida não está cancelada.");
+        }
+
+        divida.setCancelada(false);
+        dividaRepository.save(divida);
+    }
+
+    private void validarNaoCancelada(Divida divida) {
+        if (divida.isCancelada()) {
+            throw new RegraDeNegocioException("A dívida está cancelada.");
+        }
+    }
+
     private Divida buscarDividaEmAberto(Long dividaId) {
         Divida divida = dividaRepository.findById(dividaId)
                 .orElseThrow(() -> new RegraDeNegocioException("Dívida não encontrada."));
+
+        validarNaoCancelada(divida);
 
         boolean possuiParcelaEmAberto = divida.getParcelas().stream()
                 .anyMatch(parcela -> !Boolean.TRUE.equals(parcela.getPaga()));
@@ -202,6 +235,8 @@ public class DividaServiceImpl implements DividaService {
         }
 
         Divida divida = parcela.getDivida();
+        validarNaoCancelada(divida);
+
         boolean possuiAnteriorEmAberto = divida.getParcelas().stream()
                 .anyMatch(item -> item.getNumero() < parcela.getNumero() && !Boolean.TRUE.equals(item.getPaga()));
 

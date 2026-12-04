@@ -22,6 +22,8 @@ public class DividaResponseDTO {
 
     private Boolean quitada;
 
+    private boolean cancelada;
+
     private FormaPagamento formaPagamento;
 
     private Long vendaId;
@@ -40,6 +42,7 @@ public class DividaResponseDTO {
         this.quantidadeParcelas = divida.getQuantidadeParcelas();
         this.periodicidade = divida.getPeriodicidade();
         this.quitada = divida.getQuitada();
+        this.cancelada = divida.isCancelada();
         this.formaPagamento = divida.getFormaPagamento();
         this.clienteId = divida.getCliente().getId();
         this.clienteNome = divida.getCliente().getNome();

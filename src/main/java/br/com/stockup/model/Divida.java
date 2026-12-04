@@ -32,6 +32,9 @@ public class Divida {
     @Column(nullable = false)
     private Boolean quitada = false;
 
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean cancelada = false;
+
     @OneToOne
     @JoinColumn(name = "venda_id")
     private Venda venda;
