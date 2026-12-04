@@ -7,52 +7,48 @@
   </div>
 }
 
-<section class="card bloco" aria-labelledby="p-conta">
-  <h2 id="p-conta" class="card__title">Sua conta</h2>
-  <dl class="dados">
-    <div><dt>Nome</dt><dd>{{ auth.usuario()?.nome }}</dd></div>
-    <div><dt>E-mail</dt><dd>{{ auth.usuario()?.email }}</dd></div>
-  </dl>
-</section>
+<form class="card bloco" (ngSubmit)="salvar()" novalidate>
+  <h2 class="card__title">Sua conta</h2>
+  <div class="grade">
+    <div>
+      <label class="label" for="p-nome">Nome</label>
+      <input id="p-nome" name="nome" class="input" maxlength="120" autocomplete="name" [(ngModel)]="nome" />
+    </div>
+    <div>
+      <label class="label" for="p-email">E-mail</label>
+      <input id="p-email" class="input" [value]="auth.usuario()?.email ?? ''" disabled />
+      <p class="hint">O e-mail é usado para entrar e não pode ser alterado aqui.</p>
+    </div>
+  </div>
 
-<section class="card bloco" aria-labelledby="p-loja">
-  <h2 id="p-loja" class="card__title">Loja</h2>
-  @if (editando()) {
-    <form class="editar" (ngSubmit)="salvar()" novalidate>
-      <label class="label" for="p-nome">Nome da loja</label>
-      <input id="p-nome" name="nome" class="input" maxlength="100" autocomplete="organization" [(ngModel)]="novoNome" />
-      <p class="hint">Depois desta, você poderá alterar mais {{ restantes() - 1 }} {{ restantes() - 1 === 1 ? 'vez' : 'vezes' }}.</p>
-      @if (erro(); as e) {
-        <div class="notice notice--erro" role="alert">{{ e }}</div>
-      }
-      <div class="acoes">
-        <button type="button" class="btn btn--ghost" [disabled]="salvando()" (click)="editando.set(false)">Cancelar</button>
-        <button type="submit" class="btn btn--primary" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Salvar nome' }}</button>
-      </div>
-    </form>
+  <h2 class="card__title separa">Loja</h2>
+  @if (carregando()) {
+    <div class="skeleton" style="height: 64px; margin-top: 14px"></div>
   } @else {
-    <dl class="dados">
+    <div class="grade">
       <div>
-        <dt>Nome</dt>
-        <dd>{{ loja()?.nome ?? auth.nomeLoja() ?? '—' }}</dd>
+        <label class="label" for="p-loja">Nome da loja</label>
+        <input id="p-loja" name="loja" class="input" maxlength="100" autocomplete="organization" [(ngModel)]="nomeLoja" [disabled]="restantes() === 0" />
+        <p class="hint" [class.aviso]="restantes() < 2">
+          @switch (restantes()) {
+            @case (2) { Você pode alterar o nome da loja 2 vezes. }
+            @case (1) { Você só pode alterar o nome da loja mais 1 vez. }
+            @default { Você já usou as 2 alterações do nome da loja. }
+          }
+        </p>
       </div>
       <div>
-        <dt>Tipo</dt>
-        <dd>{{ tipo() }} <span class="muted">· não pode ser alterado</span></dd>
+        <label class="label" for="p-tipo">Tipo da loja</label>
+        <input id="p-tipo" class="input" [value]="tipo()" disabled />
+        <p class="hint">O tipo da loja não pode ser alterado.</p>
       </div>
-    </dl>
-    @if (podeEditar) {
-      @if (erro(); as e) {
-        <div class="notice notice--erro" role="alert">{{ e }}</div>
-      }
-      @if (loja()) {
-        <div class="rodape">
-          <span class="muted">
-            {{ restantes() > 0 ? 'Você pode alterar o nome mais ' + restantes() + (restantes() === 1 ? ' vez.' : ' vezes.') : 'Você já usou as 2 alterações de nome.' }}
-          </span>
-          <button type="button" class="btn btn--ghost" [disabled]="restantes() === 0" (click)="editar()">Alterar nome</button>
-        </div>
-      }
-    }
+    </div>
   }
-</section>
+
+  @if (erro(); as e) {
+    <div class="notice notice--erro" role="alert">{{ e }}</div>
+  }
+  <div class="acoes">
+    <button type="submit" class="btn btn--primary" [disabled]="salvando() || carregando()">{{ salvando() ? 'Salvando…' : 'Salvar alterações' }}</button>
+  </div>
+</form>

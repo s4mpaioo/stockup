@@ -1,11 +1,12 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { environment } from '../../../environments/environment';
+import { Observable, concat, last } from 'rxjs';
 import { LojaDetalhe } from '../../core/api/dominio.models';
 import { LojaApi } from '../../core/api/loja-api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { mensagemDeErro } from '../../core/http-error';
 
+/** Seus dados e os da loja num formulário só. O nome da loja pode mudar 2 vezes. */
 @Component({
   selector: 'app-perfil',
   imports: [FormsModule],
@@ -15,59 +16,91 @@ import { mensagemDeErro } from '../../core/http-error';
 export class Perfil {
   private readonly api = inject(LojaApi);
   protected readonly auth = inject(AuthService);
-  protected readonly podeEditar = environment.recursosDaConta;
 
   protected readonly loja = signal<LojaDetalhe | null>(null);
-  protected readonly editando = signal(false);
+  protected readonly carregando = signal(true);
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly sucesso = signal<string | null>(null);
-  protected novoNome = '';
-
-  protected readonly restantes = computed(() => this.loja()?.alteracoesNomeRestantes ?? 0);
-  protected readonly tipo = computed(() => ((this.loja()?.tipo ?? this.auth.tipoLoja()) === 'ATACADO' ? 'Atacado' : 'Varejo'));
+  protected nome = this.auth.usuario()?.nome ?? '';
+  protected nomeLoja = this.auth.nomeLoja() ?? '';
 
   constructor() {
     effect((limpar) => {
       if (!this.sucesso()) return;
-      const tempo = setTimeout(() => this.sucesso.set(null), 5000);
+      const tempo = setTimeout(() => this.sucesso.set(null), 6000);
       limpar(() => clearTimeout(tempo));
     });
     const lojaId = this.auth.lojaId();
-    if (this.podeEditar && lojaId) {
-      this.api.loja(lojaId).subscribe({
-        next: (l) => this.loja.set(l),
-        error: (e) => this.erro.set(mensagemDeErro(e, 'Não foi possível carregar os dados da loja.')),
-      });
-    }
+    if (!lojaId) return;
+    this.api.loja(lojaId).subscribe({
+      next: (l) => {
+        this.loja.set(l);
+        this.nomeLoja = l.nome;
+        this.carregando.set(false);
+      },
+      error: (e) => {
+        this.carregando.set(false);
+        this.erro.set(mensagemDeErro(e, 'Não foi possível carregar os dados da loja.'));
+      },
+    });
   }
 
-  protected editar(): void {
-    this.novoNome = this.loja()?.nome ?? this.auth.nomeLoja() ?? '';
-    this.erro.set(null);
-    this.editando.set(true);
+  protected tipo(): string {
+    return (this.loja()?.tipo ?? this.auth.tipoLoja()) === 'ATACADO' ? 'Atacado' : 'Varejo';
+  }
+
+  protected restantes(): number {
+    return this.loja()?.alteracoesNomeRestantes ?? 0;
   }
 
   protected salvar(): void {
-    const lojaId = this.auth.lojaId();
-    const nome = this.novoNome.trim().replace(/\s+/g, ' ');
-    if (!lojaId || this.salvando()) return;
-    const problema = nome.length < 2 ? 'Informe o nome da loja.' : nome === this.loja()?.nome ? 'O nome é igual ao atual.' : null;
+    const usuario = this.auth.usuario();
+    const loja = this.loja();
+    if (!usuario || !loja || this.salvando()) return;
+    const nome = this.nome.trim().replace(/\s+/g, ' ');
+    const nomeLoja = this.nomeLoja.trim().replace(/\s+/g, ' ');
+    const mudouNome = nome !== usuario.nome;
+    const mudouLoja = nomeLoja !== loja.nome;
+
+    const problema = !/(\p{L}.*){3}/u.test(nome)
+      ? 'Seu nome precisa ter pelo menos 3 letras.'
+      : !nomeLoja
+        ? 'Informe o nome da loja.'
+        : !mudouNome && !mudouLoja
+          ? 'Nada foi alterado.'
+          : null;
     this.erro.set(problema);
     if (problema) return;
+
+    const pedidos: Observable<unknown>[] = [];
+    if (mudouNome) pedidos.push(this.api.editarUsuario(usuario.id, nome));
+    if (mudouLoja) pedidos.push(this.api.alterarNomeLoja(loja.id, nomeLoja));
     this.salvando.set(true);
-    this.api.alterarNomeLoja(lojaId, nome).subscribe({
-      next: (l) => {
-        this.salvando.set(false);
-        this.loja.set(l);
-        this.auth.atualizarNomeLoja(l.nome);
-        this.editando.set(false);
-        this.sucesso.set('Nome da loja alterado.');
-      },
-      error: (e) => {
-        this.salvando.set(false);
-        this.erro.set(mensagemDeErro(e, 'Não foi possível alterar o nome da loja.'));
-      },
-    });
+    concat(...pedidos)
+      .pipe(last())
+      .subscribe({
+        next: () => {
+          this.salvando.set(false);
+          if (mudouNome) this.auth.atualizarNome(nome);
+          let mensagem = 'Dados salvos.';
+          if (mudouLoja) {
+            const resta = loja.alteracoesNomeRestantes - 1;
+            this.loja.set({ ...loja, nome: nomeLoja, alteracoesNomeRestantes: resta });
+            this.auth.atualizarNomeLoja(nomeLoja);
+            mensagem =
+              resta === 1
+                ? 'Dados salvos. Você só poderá alterar o nome da loja mais 1 vez.'
+                : 'Dados salvos. Você não poderá mais alterar o nome da loja.';
+          }
+          this.sucesso.set(mensagem);
+        },
+        error: (e) => {
+          this.salvando.set(false);
+          this.erro.set(mensagemDeErro(e, 'Não foi possível salvar.'));
+          // o nome pode ter sido salvo antes do erro na loja: recarrega a loja para mostrar o estado real
+          this.api.loja(loja.id).subscribe({ next: (l) => this.loja.set(l) });
+        },
+      });
   }
 }

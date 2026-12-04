@@ -88,11 +88,20 @@ export class AuthService {
     return this.http.post(`${this.base}/nova-senha`, dados, { responseType: 'text' });
   }
 
+  /** Atualiza o nome do usuário guardado na sessão, depois que o backend confirmar. */
+  atualizarNome(nome: string): void {
+    this.atualizarSessao({ nome });
+  }
+
   /** Atualiza o nome da loja guardado na sessão, depois que o backend confirmar. */
   atualizarNomeLoja(nome: string): void {
+    this.atualizarSessao({ nomeLoja: nome });
+  }
+
+  private atualizarSessao(mudanca: Partial<UsuarioLogado>): void {
     const usuario = this._usuario();
     if (!usuario) return;
-    const atualizado = { ...usuario, nomeLoja: nome };
+    const atualizado = { ...usuario, ...mudanca };
     this._usuario.set(atualizado);
     this.storage((s) => {
       if (s.getItem(STORAGE_KEY)) s.setItem(STORAGE_KEY, JSON.stringify(atualizado));
